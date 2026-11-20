@@ -1,0 +1,462 @@
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -72,9 +72,6 @@
+ #define MESON_VENC_DEFAULT_PEAK_BITRATE	8000000U
+ #define MESON_VENC_MIN_BITRATE	64000U
+ #define MESON_VENC_MAX_BITRATE	50000000U
+-#define MESON_VENC_RC_MIN_QP	16U
+-#define MESON_VENC_RC_MAX_QP	51U
+-#define MESON_VENC_FILLER_MIN_SIZE	6U
+ #define MESON_VENC_CMD_TIMEOUT_MS	2000U
+ #define MESON8B_HCODEC_BASE		0xd0050000ULL
+ #define MESON8B_HCODEC_SIZE		SZ_64K
+@@ -414,19 +411,10 @@
+ 	struct meson_venc_workspace workspace;
+ 	struct meson_wave_ctx *wave;
+ 	u32 gop_size;
+-	u32 i_qp;
+-	u32 p_qp;
+-	u32 bitrate_mode;
+-	u32 bitrate;
+-	u32 peak_bitrate;
++	u32 h264_initial_qp;
++	u32 hevc_initial_qp;
+ 	u32 frame_rate;
+-	u32 active_qp;
+ 	u32 stream_qp;
+-	u32 rc_qp;
+-	s64 rc_bucket_bits;
+-	u64 rc_actual_bits;
+-	u64 rc_frames;
+-	atomic_t rc_reset_pending;
+ 	u32 frame_count;
+ 	u32 frame_number;
+ 	u32 pic_order_cnt_lsb;
+@@ -438,7 +426,6 @@
+ 	bool owns_hw;
+ 	bool aborting;
+ 	bool force_keyframe;
+-	bool frame_rc_enable;
+ };
+ 
+ #include "meson-wave420l.h"
+@@ -584,7 +571,7 @@
+ {
+ 	struct meson_venc_dev *venc = ctx->venc;
+ 	struct meson_venc_q_data *out;
+-	u32 qp = ctx->active_qp;
++	u32 qp = ctx->stream_qp;
+ 	u32 chroma_qp = meson_venc_chroma_qp(qp);
+ 	u32 quant;
+ 	unsigned int i;
+@@ -1392,199 +1379,6 @@
+ 	return ret;
+ }
+ 
+-static int meson_venc_append_filler(struct vb2_v4l2_buffer *dst,
+-				    size_t offset, size_t length)
+-{
+-	struct dma_buf *dbuf = dst->vb2_buf.planes[0].dbuf;
+-	u8 *data;
+-	int ret = 0;
+-
+-	if (length < MESON_VENC_FILLER_MIN_SIZE)
+-		return -EINVAL;
+-
+-	if (dbuf) {
+-		ret = dma_buf_begin_cpu_access(dbuf, DMA_BIDIRECTIONAL);
+-		if (ret)
+-			return ret;
+-	}
+-
+-	data = vb2_plane_vaddr(&dst->vb2_buf, 0);
+-	if (!data) {
+-		ret = -EFAULT;
+-	} else {
+-		data += offset;
+-		data[0] = 0;
+-		data[1] = 0;
+-		data[2] = 0;
+-		data[3] = 1;
+-		data[4] = 12;
+-		memset(data + 5, 0xff, length - 6);
+-		data[length - 1] = 0x80;
+-	}
+-
+-	if (dbuf) {
+-		int end_ret;
+-
+-		end_ret = dma_buf_end_cpu_access(dbuf, DMA_BIDIRECTIONAL);
+-		if (!ret)
+-			ret = end_ret;
+-	}
+-
+-	return ret;
+-}
+-
+-static bool meson_venc_rate_control_active(struct meson_venc_ctx *ctx)
+-{
+-	return READ_ONCE(ctx->frame_rc_enable) &&
+-	       READ_ONCE(ctx->bitrate_mode) !=
+-		V4L2_MPEG_VIDEO_BITRATE_MODE_CQ;
+-}
+-
+-static u64 meson_venc_target_bits(struct meson_venc_ctx *ctx, u32 bitrate)
+-{
+-	u32 frame_rate = max_t(u32, READ_ONCE(ctx->frame_rate), 1);
+-
+-	return max_t(u64, div_u64(bitrate, frame_rate), 8);
+-}
+-
+-static void meson_venc_rate_control_reset(struct meson_venc_ctx *ctx)
+-{
+-	ctx->rc_bucket_bits = 0;
+-	ctx->rc_actual_bits = 0;
+-	ctx->rc_frames = 0;
+-}
+-
+-static void meson_venc_rate_control_begin(struct meson_venc_ctx *ctx,
+-					  bool keyframe)
+-{
+-	if (atomic_xchg(&ctx->rc_reset_pending, 0))
+-		meson_venc_rate_control_reset(ctx);
+-
+-	/* Meson8b's fixed PPS QP is shared by every slice in the stream. */
+-	if (!ctx->venc->variant->has_gx_protocol) {
+-		ctx->active_qp = ctx->stream_qp;
+-		return;
+-	}
+-
+-	if (meson_venc_rate_control_active(ctx))
+-		ctx->active_qp = ctx->rc_qp;
+-	else
+-		ctx->active_qp = keyframe ? READ_ONCE(ctx->i_qp) :
+-			READ_ONCE(ctx->p_qp);
+-}
+-
+-static void meson_venc_rc_update_qp(struct meson_venc_ctx *ctx, u64 real_bits,
+-				    u64 target_bits, u64 peak_bits,
+-				    bool keyframe)
+-{
+-	s64 bucket_limit;
+-	s64 error;
+-	u64 qp_target = keyframe ? target_bits * 4 : target_bits;
+-	int delta = 0;
+-
+-	error = (s64)real_bits - (s64)target_bits;
+-	bucket_limit = (s64)target_bits *
+-		max_t(u32, READ_ONCE(ctx->frame_rate), 1) * 2;
+-	ctx->rc_bucket_bits += error;
+-	if (ctx->rc_bucket_bits > bucket_limit)
+-		ctx->rc_bucket_bits = bucket_limit;
+-	else if (ctx->rc_bucket_bits < -bucket_limit)
+-		ctx->rc_bucket_bits = -bucket_limit;
+-
+-	if (real_bits > qp_target * 8)
+-		delta = 8;
+-	else if (real_bits > qp_target * 4)
+-		delta = 6;
+-	else if (real_bits > qp_target * 2)
+-		delta = 4;
+-	else if (real_bits * 4 > qp_target * 5)
+-		delta = 2;
+-	else if (real_bits * 8 > qp_target * 9)
+-		delta = 1;
+-	else if (real_bits * 8 < qp_target)
+-		delta = -6;
+-	else if (real_bits * 4 < qp_target)
+-		delta = -4;
+-	else if (real_bits * 2 < qp_target)
+-		delta = -2;
+-	else if (real_bits * 8 < qp_target * 7)
+-		delta = -1;
+-
+-	if (real_bits > peak_bits && delta < 4)
+-		delta = 4;
+-	if (ctx->rc_bucket_bits > (s64)target_bits * 8)
+-		delta++;
+-	else if (ctx->rc_bucket_bits < -(s64)target_bits * 8)
+-		delta--;
+-
+-	/*
+-	 * Amlogic's GXL rate-control implementation keeps adaptive QP in the
+-	 * 16..51 range.  QP values below that remain valid for fixed-CQ use,
+-	 * but repeated adaptive transitions into the lossless range can leave
+-	 * the full microcode waiting in ENCODER_MB_HEADER on a later IDR.
+-	 */
+-	ctx->rc_qp = clamp_t(int, (int)ctx->rc_qp + delta,
+-			     MESON_VENC_RC_MIN_QP, MESON_VENC_RC_MAX_QP);
+-}
+-
+-static int meson_venc_rate_control_finish(struct meson_venc_ctx *ctx,
+-					  struct vb2_v4l2_buffer *dst,
+-					  size_t *payload, bool keyframe)
+-{
+-	u32 bitrate;
+-	u32 peak_bitrate;
+-	u32 mode;
+-	u64 target_bits;
+-	u64 peak_bits;
+-	u64 real_bits;
+-	u64 desired_bits;
+-	u64 projected_bits;
+-	u64 deficit_bits;
+-	size_t dst_size;
+-	size_t filler = 0;
+-	int ret;
+-
+-	if (!meson_venc_rate_control_active(ctx))
+-		return 0;
+-
+-	bitrate = READ_ONCE(ctx->bitrate);
+-	peak_bitrate = max_t(u32, READ_ONCE(ctx->peak_bitrate), bitrate);
+-	mode = READ_ONCE(ctx->bitrate_mode);
+-	target_bits = meson_venc_target_bits(ctx, bitrate);
+-	peak_bits = meson_venc_target_bits(ctx, peak_bitrate);
+-	real_bits = (u64)*payload * 8;
+-
+-	if (ctx->venc->variant->has_gx_protocol)
+-		meson_venc_rc_update_qp(ctx, real_bits, target_bits, peak_bits,
+-					keyframe);
+-
+-	if (mode == V4L2_MPEG_VIDEO_BITRATE_MODE_CBR) {
+-		desired_bits = div_u64((ctx->rc_frames + 1) *
+-					(u64)bitrate,
+-					max_t(u32, READ_ONCE(ctx->frame_rate), 1));
+-		projected_bits = ctx->rc_actual_bits + real_bits;
+-		if (desired_bits > projected_bits) {
+-			deficit_bits = desired_bits - projected_bits;
+-			filler = div_u64(deficit_bits + 4, 8);
+-			dst_size = vb2_plane_size(&dst->vb2_buf, 0);
+-			filler = min_t(size_t, filler, dst_size - *payload);
+-			if (filler < MESON_VENC_FILLER_MIN_SIZE)
+-				filler = 0;
+-		}
+-	}
+-
+-	if (filler) {
+-		ret = meson_venc_append_filler(dst, *payload, filler);
+-		if (ret)
+-			return ret;
+-		*payload += filler;
+-	}
+-
+-	ctx->rc_actual_bits += (u64)*payload * 8;
+-	ctx->rc_frames++;
+-	return 0;
+-}
+-
+ static void meson_venc_advance_reference(struct meson_venc_ctx *ctx, bool idr)
+ {
+ 	u8 index = ctx->recon_index;
+@@ -1782,49 +1576,22 @@
+ 	case V4L2_CID_MPEG_VIDEO_GOP_SIZE:
+ 		WRITE_ONCE(ctx->gop_size, ctrl->val);
+ 		break;
++	case V4L2_CID_MPEG_VIDEO_H264_I_FRAME_QP:
++		WRITE_ONCE(ctx->h264_initial_qp, ctrl->val);
++		break;
+ 	case V4L2_CID_MPEG_VIDEO_HEVC_I_FRAME_QP:
+-	case V4L2_CID_MPEG_VIDEO_H264_I_FRAME_QP:
+-		WRITE_ONCE(ctx->i_qp, ctrl->val);
+-		atomic_set(&ctx->rc_reset_pending, 1);
++		WRITE_ONCE(ctx->hevc_initial_qp, ctrl->val);
+ 		break;
++	case V4L2_CID_MPEG_VIDEO_H264_P_FRAME_QP:
+ 	case V4L2_CID_MPEG_VIDEO_HEVC_P_FRAME_QP:
+-	case V4L2_CID_MPEG_VIDEO_H264_P_FRAME_QP:
+-		WRITE_ONCE(ctx->p_qp, ctrl->val);
+-		WRITE_ONCE(ctx->rc_qp,
+-			   clamp_t(u32, ctrl->val, MESON_VENC_RC_MIN_QP,
+-				   MESON_VENC_RC_MAX_QP));
+-		atomic_set(&ctx->rc_reset_pending, 1);
+-		break;
+ 	case V4L2_CID_MPEG_VIDEO_BITRATE_MODE:
+-		WRITE_ONCE(ctx->bitrate_mode, ctrl->val);
+-		atomic_set(&ctx->rc_reset_pending, 1);
+-		break;
+-	case V4L2_CID_MPEG_VIDEO_BITRATE: {
+-		u32 derived_peak;
+-
+-		WRITE_ONCE(ctx->bitrate, ctrl->val);
+-		/*
+-		 * FFmpeg's v4l2m2m encoder sets the target bitrate but does not
+-		 * expose the standard bitrate-mode and peak-bitrate controls. Keep
+-		 * the default VBR policy useful for those clients by allowing a
+-		 * bounded 2x burst. A later explicit PEAK control still overrides it.
++	case V4L2_CID_MPEG_VIDEO_BITRATE:
++	case V4L2_CID_MPEG_VIDEO_BITRATE_PEAK:
++	case V4L2_CID_MPEG_VIDEO_FRAME_RC_ENABLE:
++		/* Compatibility with clients that unconditionally set these.
++		 * Every picture uses the initial I-frame QP latched at STREAMON;
++		 * bitrate requests never change quantization or add filler.
+ 		 */
+-		if (READ_ONCE(ctx->bitrate_mode) ==
+-		    V4L2_MPEG_VIDEO_BITRATE_MODE_VBR) {
+-			derived_peak = min_t(u64, (u64)ctrl->val * 2,
+-					     MESON_VENC_MAX_BITRATE);
+-			WRITE_ONCE(ctx->peak_bitrate, derived_peak);
+-		}
+-		atomic_set(&ctx->rc_reset_pending, 1);
+-		break;
+-	}
+-	case V4L2_CID_MPEG_VIDEO_BITRATE_PEAK:
+-		WRITE_ONCE(ctx->peak_bitrate, ctrl->val);
+-		atomic_set(&ctx->rc_reset_pending, 1);
+-		break;
+-	case V4L2_CID_MPEG_VIDEO_FRAME_RC_ENABLE:
+-		WRITE_ONCE(ctx->frame_rc_enable, ctrl->val);
+-		atomic_set(&ctx->rc_reset_pending, 1);
+ 		break;
+ 	case V4L2_CID_MPEG_VIDEO_FORCE_KEY_FRAME:
+ 		WRITE_ONCE(ctx->force_keyframe, true);
+@@ -1861,7 +1628,7 @@
+ 	v4l2_ctrl_new_std_menu(handler, &meson_venc_ctrl_ops,
+ 			       V4L2_CID_MPEG_VIDEO_BITRATE_MODE,
+ 			       V4L2_MPEG_VIDEO_BITRATE_MODE_CQ, 0,
+-			       V4L2_MPEG_VIDEO_BITRATE_MODE_VBR);
++			       V4L2_MPEG_VIDEO_BITRATE_MODE_CQ);
+ 	v4l2_ctrl_new_std(handler, &meson_venc_ctrl_ops,
+ 			  V4L2_CID_MPEG_VIDEO_BITRATE,
+ 			  MESON_VENC_MIN_BITRATE, MESON_VENC_MAX_BITRATE,
+@@ -1872,7 +1639,7 @@
+ 			  1000, MESON_VENC_DEFAULT_PEAK_BITRATE);
+ 	v4l2_ctrl_new_std(handler, &meson_venc_ctrl_ops,
+ 			  V4L2_CID_MPEG_VIDEO_FRAME_RC_ENABLE,
+-			  0, 1, 1, 1);
++			  0, 1, 1, 0);
+ 	v4l2_ctrl_new_std(handler, &meson_venc_ctrl_ops,
+ 			  V4L2_CID_MPEG_VIDEO_FORCE_KEY_FRAME, 0, 0, 0, 0);
+ 	v4l2_ctrl_new_std_menu(handler, NULL,
+@@ -2133,7 +1900,6 @@
+ 		frame_rate = clamp_t(u32, frame_rate, 1, MESON_VENC_MAX_FPS);
+ 	}
+ 	WRITE_ONCE(ctx->frame_rate, frame_rate);
+-	atomic_set(&ctx->rc_reset_pending, 1);
+ 
+ 	return meson_venc_g_parm(file, priv, parm);
+ }
+@@ -2242,11 +2008,9 @@
+ 	ctx->idr_pic_id = 0;
+ 	ctx->recon_index = 0;
+ 	ctx->reference_index = 1;
+-	ctx->rc_qp = clamp_t(u32, READ_ONCE(ctx->p_qp),
+-			     MESON_VENC_RC_MIN_QP, MESON_VENC_RC_MAX_QP);
+-	ctx->stream_qp = READ_ONCE(ctx->i_qp);
+-	meson_venc_rate_control_reset(ctx);
+-	atomic_set(&ctx->rc_reset_pending, 0);
++	/* Latch once per session, including across IDRs and error recovery. */
++	ctx->stream_qp = meson_venc_is_hevc(ctx) ?
++		READ_ONCE(ctx->hevc_initial_qp) : READ_ONCE(ctx->h264_initial_qp);
+ }
+ 
+ static int meson_venc_start_streaming(struct vb2_queue *vq,
+@@ -2430,15 +2194,12 @@
+ 		if (!ret)
+ 			ret = meson_wave_encode(ctx, src, dst, keyframe, &payload);
+ 	} else {
+-		meson_venc_rate_control_begin(ctx, keyframe);
+ 		if (keyframe) {
+ 			WRITE_ONCE(ctx->force_keyframe, false);
+ 			ret = meson_venc_encode_idr(ctx, src, dst, &payload);
+ 		} else {
+ 			ret = meson_venc_encode_p(ctx, src, dst, &payload);
+ 		}
+-		if (!ret)
+-			ret = meson_venc_rate_control_finish(ctx, dst, &payload, keyframe);
+ 	}
+ 	if (ret) {
+ 		WRITE_ONCE(ctx->force_keyframe, true);
+@@ -2497,7 +2258,6 @@
+ 	ctx->venc = venc;
+ 	mutex_init(&ctx->q_lock);
+ 	ctx->frame_rate = MESON_VENC_DEFAULT_FPS;
+-	atomic_set(&ctx->rc_reset_pending, 0);
+ 	meson_venc_set_default_formats(ctx);
+ 
+ 	v4l2_fh_init(&ctx->fh, video_devdata(file));
+--- a/drivers/media/platform/amlogic/meson-venc/meson-wave420l.h
++++ b/drivers/media/platform/amlogic/meson-venc/meson-wave420l.h
+@@ -39,8 +39,7 @@
+ 	struct meson_wave_buf refs[WAVE_MAX_REFS];
+ 	struct meson_wave_buf ltable, ctable, mv, subsample;
+ 	u32 refs_count;
+-	u32 bitrate, peak_bitrate, fps, gop, i_qp, p_qp;
+-	bool rc;
++	u32 fps, gop;
+ 	bool instance;
+ };
+ 
+@@ -337,20 +336,20 @@
+ 	/* Preset 2: low-delay IPPP, no reordering. */
+ 	wave_write(v, W4_CMD_ENC_SEQ_GOP_PARAM, 2);
+ 	wave_write(v, W4_CMD_ENC_SEQ_INTRA_PARAM,
+-		   (w->gop << 16) | (w->i_qp << 3) | 2);
++		   (w->gop << 16) | (ctx->stream_qp << 3) | 2);
+ 	wave_write(v, W4_CMD_ENC_SEQ_CONF_WIN_TOP_BOT,
+ 		   (ALIGN(out->height, 8) - out->height) << 16);
+ 	wave_write(v, W4_CMD_ENC_SEQ_FRAME_RATE, w->fps);
+ 	wave_write(v, W4_CMD_ENC_PARAM, 0x080104b0);
+-	wave_write(v, W4_CMD_ENC_RC_PARAM, w->rc ? 0xbb8fc22f : 0);
++	/* Fixed QP: disable frame/CTU rate control regardless of client bitrate. */
++	wave_write(v, W4_CMD_ENC_RC_PARAM, 0);
+ 	wave_write(v, W4_CMD_ENC_RC_MIN_MAX_QP, 0x0000acc8);
+ 	wave_write(v, W4_CMD_ENC_RC_BIT_RATIO_LAYER_0_3, 0x01010101);
+ 	wave_write(v, W4_CMD_ENC_RC_BIT_RATIO_LAYER_4_7, 0x01010101);
+ 	wave_write(v, W4_CMD_ENC_NR_PARAM, 8);
+ 	wave_write(v, W4_CMD_ENC_NR_WEIGHT, 0x08421ce7);
+-	wave_write(v, W4_CMD_ENC_RC_TRANS_RATE,
+-		   min(w->peak_bitrate, w->bitrate * 6 / 5));
+-	wave_write(v, W4_CMD_ENC_RC_TARGET_RATE, w->bitrate);
++	wave_write(v, W4_CMD_ENC_RC_TRANS_RATE, 0);
++	wave_write(v, W4_CMD_ENC_RC_TARGET_RATE, 0);
+ 	ret = wave_command(ctx, WAVE_SET_PARAM, false);
+ 	if (ret)
+ 		return ret;
+@@ -422,14 +421,8 @@
+ 	if (!w)
+ 		return -ENOMEM;
+ 	ctx->wave = w;
+-	w->bitrate = READ_ONCE(ctx->bitrate);
+-	w->peak_bitrate = max(w->bitrate, READ_ONCE(ctx->peak_bitrate));
+ 	w->fps = READ_ONCE(ctx->frame_rate);
+ 	w->gop = READ_ONCE(ctx->gop_size);
+-	w->i_qp = READ_ONCE(ctx->i_qp);
+-	w->p_qp = READ_ONCE(ctx->p_qp);
+-	w->rc = READ_ONCE(ctx->frame_rc_enable) &&
+-		READ_ONCE(ctx->bitrate_mode) != V4L2_MPEG_VIDEO_BITRATE_MODE_CQ;
+ 	ret = wave_alloc(ctx, &w->code, WAVE_CODE_SIZE);
+ 	if (ret)
+ 		goto fail;
+@@ -465,16 +458,9 @@
+ static int meson_wave_reconfigure(struct meson_venc_ctx *ctx, bool *keyframe)
+ {
+ 	struct meson_wave_ctx *w = ctx->wave;
+-	bool rc = READ_ONCE(ctx->frame_rc_enable) &&
+-		READ_ONCE(ctx->bitrate_mode) != V4L2_MPEG_VIDEO_BITRATE_MODE_CQ;
+-
+-	if (w && w->bitrate == READ_ONCE(ctx->bitrate) &&
+-	    w->peak_bitrate == max(READ_ONCE(ctx->bitrate),
+-				  READ_ONCE(ctx->peak_bitrate)) &&
+-	    w->fps == READ_ONCE(ctx->frame_rate) &&
+-	    w->gop == READ_ONCE(ctx->gop_size) &&
+-	    w->i_qp == READ_ONCE(ctx->i_qp) && w->p_qp == READ_ONCE(ctx->p_qp) &&
+-	    w->rc == rc)
++
++	if (w && w->fps == READ_ONCE(ctx->frame_rate) &&
++	    w->gop == READ_ONCE(ctx->gop_size))
+ 		return 0;
+ 	/* Apply sequence changes at an IDR boundary, including fresh headers. */
+ 	meson_wave_release(ctx);
+@@ -547,9 +533,8 @@
+ 		wave_write(v, reg, 0);
+ 	wave_write(v, W4_CMD_ENC_CODE_OPTION, 3);
+ 	pic_param = keyframe ? (3 << 21) | BIT(20) : 0;
+-	if (!ctx->wave->rc)
+-		pic_param |= BIT(1) | (ctx->wave->i_qp << 2) |
+-			     (ctx->wave->p_qp << 8) | (ctx->wave->p_qp << 14);
++	pic_param |= BIT(1) | (ctx->stream_qp << 2) |
++		     (ctx->stream_qp << 8) | (ctx->stream_qp << 14);
+ 	wave_write(v, W4_CMD_ENC_PIC_PARAM, pic_param);
+ 	wave_write(v, W4_CMD_ENC_SRC_PIC_IDX, 0);
+ 	wave_write(v, W4_CMD_ENC_SRC_ADDR_Y, dma);

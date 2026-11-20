@@ -1,0 +1,7 @@
+{
+  "data-root": "/mnt/shared/docker",
+  "storage-driver": "overlay2",
+  "features": {"containerd-snapshotter": false},
+  "log-driver": "json-file",
+  "log-opts": {"max-size": "10m", "max-file": "3"}
+}

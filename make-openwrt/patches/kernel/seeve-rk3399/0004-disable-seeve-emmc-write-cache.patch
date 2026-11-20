@@ -1,0 +1,34 @@
+--- a/drivers/mmc/core/mmc.c
++++ b/drivers/mmc/core/mmc.c
+@@ -1961,10 +1961,21 @@
+ 	 */
+ 	if (card->ext_csd.cache_size > 0) {
+ 		unsigned int timeout_ms = MIN_CACHE_EN_TIMEOUT_MS;
++		bool enable_cache = true;
++
++		/* Avoid eMMC data corruption reported on Seeve boards. */
++		if (!mmc_card_is_removable(host) &&
++		    of_machine_is_compatible("seeve,seeve"))
++			enable_cache = false;
+ 
+ 		timeout_ms = max(card->ext_csd.generic_cmd6_time, timeout_ms);
+ 		err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+-				EXT_CSD_CACHE_CTRL, 1, timeout_ms);
++				EXT_CSD_CACHE_CTRL, enable_cache, timeout_ms);
++		if (!enable_cache && err) {
++			pr_err("%s: Failed to disable eMMC cache (%d)\n",
++			       mmc_hostname(host), err);
++			goto free_card;
++		}
+ 		if (err && err != -EBADMSG)
+ 			goto free_card;
+ 
+@@ -1976,7 +1987,7 @@
+ 				mmc_hostname(card->host), err);
+ 			card->ext_csd.cache_ctrl = 0;
+ 		} else {
+-			card->ext_csd.cache_ctrl = 1;
++			card->ext_csd.cache_ctrl = enable_cache;
+ 		}
+ 	}
+ 

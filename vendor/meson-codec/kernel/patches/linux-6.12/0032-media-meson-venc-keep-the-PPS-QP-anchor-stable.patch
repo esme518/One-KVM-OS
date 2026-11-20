@@ -1,0 +1,12 @@
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -610,7 +610,8 @@
+ 	meson_venc_write(venc, HCODEC_HENC_SCRATCH_8, 4);
+ 	meson_venc_write(venc, HCODEC_HENC_SCRATCH_9, 4);
+ 	meson_venc_write(venc, HCODEC_HENC_SCRATCH_A, 0);
+-	meson_venc_write(venc, HCODEC_HENC_SCRATCH_B, qp);
++	/* QPPICTURE is the PPS anchor, not the per-picture quantizer. */
++	meson_venc_write(venc, HCODEC_HENC_SCRATCH_B, ctx->stream_qp);
+ 	if (venc->variant->has_gx_protocol) {
+ 		meson_venc_write(venc, HCODEC_HENC_SCRATCH_D,
+ 				 idr ? 0x9 : U32_MAX);

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "reference_application_commit": "66a13d3d8c13533086f32fab40f1376a24e11423",
+  "upstream_build": {
+    "path": "build/cross/Dockerfile.arm64",
+    "sha256": "adb46f4af4e326e48b6732e8d51333f930a67c72d6a27a3917dd33e259216eaa"
+  },
+  "upstream_ffmpeg_patch": {
+    "path": "build/cross/patches/0001-v4l2-m2m-reject-undersized-encoder-format.patch",
+    "sha256": "a3ce7a7eb8c4796e6ea996a3c0209bfee0ba9623e119594252f789265030ecf8"
+  },
+  "sources": {
+    "ffmpeg": {
+      "repository": "https://github.com/nyanmisaka/ffmpeg-rockchip.git",
+      "commit": "40c412daccf08164493da0de990eb99a8948116b",
+      "archive_url": "https://codeload.github.com/nyanmisaka/ffmpeg-rockchip/tar.gz/40c412daccf08164493da0de990eb99a8948116b",
+      "archive_sha256": "709d870e88e5f21cafa3f95ff9c2da9782aba47bc348c6302e28208713e7e22e",
+      "archive": "ffmpeg-40c412daccf08164493da0de990eb99a8948116b.tar.gz",
+      "version": "6.1~40c412da",
+      "source_directory": "ffmpeg-rockchip-40c412daccf08164493da0de990eb99a8948116b",
+      "reference": "40c412daccf08164493da0de990eb99a8948116b",
+      "resolution": "fixed-upstream"
+    },
+    "rockchip-mpp": {
+      "repository": "https://github.com/nyanmisaka/mpp.git",
+      "commit": "a9380ef333102ac318628f83b5f7a460d377749e",
+      "archive_url": "https://codeload.github.com/nyanmisaka/mpp/tar.gz/a9380ef333102ac318628f83b5f7a460d377749e",
+      "archive_sha256": "3f117218f712fdb782dbc0897e29bf32e001091e0ab65febb50f48eb82614082",
+      "archive": "rockchip-mpp-a9380ef333102ac318628f83b5f7a460d377749e.tar.gz",
+      "version": "0~a9380ef3",
+      "source_directory": "mpp-a9380ef333102ac318628f83b5f7a460d377749e",
+      "reference": "jellyfin-mpp",
+      "resolution": "upstream-floating-ref-resolved-2026-10-12"
+    },
+    "librga": {
+      "repository": "https://github.com/nyanmisaka/rk-mirrors.git",
+      "commit": "1d330cc28551943bed3380261a5a9c6fbd58ff53",
+      "archive_url": "https://codeload.github.com/nyanmisaka/rk-mirrors/tar.gz/1d330cc28551943bed3380261a5a9c6fbd58ff53",
+      "archive_sha256": "30bd712507fcc6be075cd4aaa2622d46fde203fa6f3418b85d0fc1e2136b8ec4",
+      "archive": "librga-1d330cc28551943bed3380261a5a9c6fbd58ff53.tar.gz",
+      "version": "2.1.0~1d330cc2",
+      "source_directory": "rk-mirrors-1d330cc28551943bed3380261a5a9c6fbd58ff53",
+      "reference": "jellyfin-rga",
+      "resolution": "upstream-floating-ref-resolved-2026-10-12"
+    },
+    "libx264": {
+      "repository": "https://github.com/mirror/x264.git",
+      "commit": "c24e06c2e184345ceb33eb20a15d1024d9fd3497",
+      "archive_url": "https://codeload.github.com/mirror/x264/tar.gz/c24e06c2e184345ceb33eb20a15d1024d9fd3497",
+      "archive_sha256": "090d730e867fc63631782a1287974635d1237d0fa7c6fd1d09fd543620a56689",
+      "archive": "libx264-c24e06c2e184345ceb33eb20a15d1024d9fd3497.tar.gz",
+      "version": "0.164~c24e06c2",
+      "source_directory": "x264-c24e06c2e184345ceb33eb20a15d1024d9fd3497",
+      "reference": "master",
+      "resolution": "upstream-floating-ref-resolved-2026-10-12"
+    },
+    "libx265": {
+      "repository": "https://github.com/videolan/x265.git",
+      "commit": "07295ba7ab551bb9c1580fdaee3200f1b45711b7",
+      "archive_url": "https://codeload.github.com/videolan/x265/tar.gz/07295ba7ab551bb9c1580fdaee3200f1b45711b7",
+      "archive_sha256": "1c72293fad0517f2eb24e19c3bc9edd988a7304bac897e372915a6052d7d253e",
+      "archive": "libx265-07295ba7ab551bb9c1580fdaee3200f1b45711b7.tar.gz",
+      "version": "3.4",
+      "source_directory": "x265-07295ba7ab551bb9c1580fdaee3200f1b45711b7",
+      "reference": "3.4",
+      "resolution": "fixed-upstream"
+    },
+    "libjpeg-turbo": {
+      "repository": "https://github.com/libjpeg-turbo/libjpeg-turbo.git",
+      "commit": "9217719d3a58633923b096af4c1d50d304768a64",
+      "archive_url": "https://codeload.github.com/libjpeg-turbo/libjpeg-turbo/tar.gz/9217719d3a58633923b096af4c1d50d304768a64",
+      "archive_sha256": "7cf1ad7af15e3c4bf0694334f9682d862f81d8cacb93f8daf37fd9e5adbe5984",
+      "archive": "libjpeg-turbo-9217719d3a58633923b096af4c1d50d304768a64.tar.gz",
+      "version": "3.1.4.1",
+      "source_directory": "libjpeg-turbo-9217719d3a58633923b096af4c1d50d304768a64",
+      "reference": "3.1.4.1",
+      "resolution": "fixed-upstream"
+    },
+    "libvpx": {
+      "repository": "https://github.com/webmproject/libvpx.git",
+      "commit": "1024874c5919305883187e2953de8fcb4c3d7fa6",
+      "archive_url": "https://codeload.github.com/webmproject/libvpx/tar.gz/1024874c5919305883187e2953de8fcb4c3d7fa6",
+      "archive_sha256": "274c00c0b21f03a9152e324b1989f73b74268aa8545b39ef5faccc50fdb56393",
+      "archive": "libvpx-1024874c5919305883187e2953de8fcb4c3d7fa6.tar.gz",
+      "version": "1.16.0",
+      "source_directory": "libvpx-1024874c5919305883187e2953de8fcb4c3d7fa6",
+      "reference": "v1.16.0",
+      "resolution": "fixed-upstream"
+    }
+  },
+  "unchanged_sources": {
+    "libyuv": {
+      "commit": "957f295ea946cbbd13fcfc46e7066f2efa801233",
+      "recipe": "package/libyuv/Makefile"
+    },
+    "opus": {
+      "version": "1.5.2",
+      "recipe": "feeds/packages/libs/opus/Makefile"
+    }
+  },
+  "platform_libraries": {
+    "provider": "locked OpenWrt musl toolchain and feeds",
+    "libraries": [
+      "alsa-lib",
+      "libdrm",
+      "libudev-zero",
+      "libsodium",
+      "openssl",
+      "zlib"
+    ],
+    "reason": "One-KVM uses distro-provided platform libraries without fixed source versions; build and runtime use one musl sysroot here."
+  },
+  "linkage": "shared OpenWrt packages; all headers and libraries built together with musl",
+  "upstream_build_inputs": [
+    {
+      "path": "build/cross/versions.env",
+      "sha256": "b4d35c022c2def5284f3408e642e94649ea97594db67b37804dc1f16be9b547f"
+    },
+    {
+      "path": "build/cross/build-native.sh",
+      "sha256": "3e19aa2ac92ab1adf7f8ec1cc547cf91d277b32a35cd86ed919f3b14372c283a"
+    },
+    {
+      "path": "build/cross/build-ffmpeg.sh",
+      "sha256": "2afde7a5072cf4c77f8314cd75aeb247fd8351c442c8268c4ded07562acd0096"
+    },
+    {
+      "path": "build/cross/libyuv-pkgconfig.sh",
+      "sha256": "692e4bd4398b5ab91e93250125bc983d3d9140ef42a116e2b8b1011308a422d5"
+    }
+  ]
+}

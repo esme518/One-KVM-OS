@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/* Common Linux 6.12 Meson8b HCODEC node; include from meson8b.dtsi. */
+
+venc: video-codec@50000 {
+	compatible = "amlogic,meson8b-hcodec";
+	reg = <0x50000 0x10000>;
+	reg-names = "dos";
+	interrupts = <GIC_SPI 45 IRQ_TYPE_EDGE_RISING>;
+	interrupt-names = "venc";
+	clocks = <&clkc CLKID_DOS>, <&clkc CLKID_VDEC_HCODEC>;
+	clock-names = "dos", "hcodec";
+	amlogic,ao-sysctrl = <&pmu>;
+	amlogic,hhi-sysctrl = <&hhi>;
+	amlogic,canvas = <&canvas>;
+	status = "disabled";
+};

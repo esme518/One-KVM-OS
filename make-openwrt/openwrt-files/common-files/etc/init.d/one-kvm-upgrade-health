@@ -1,0 +1,5 @@
+#!/bin/sh /etc/rc.common
+START=99
+start() {
+    /usr/libexec/one-kvm-upgrade boot-check || logger -t one-kvm-upgrade 'Boot result check failed'
+}

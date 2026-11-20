@@ -1,0 +1,8 @@
+{
+  "id": "n1",
+  "architecture": "aarch64",
+  "platform": "amlogic",
+  "layout_version": 3,
+  "upgrade_layout": "n1-ophub-boot-rootfs1-rootfs2-shared-ext4-v1",
+  "upgrade_engine": "one-kvm-ophub-amlogic-v1"
+}

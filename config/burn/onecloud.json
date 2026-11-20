@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "board": "onecloud",
+  "soc": "s805",
+  "template": {
+    "filename": "Armbian-unofficial_25.11.0-trunk_Onecloud_bookworm_6.12.98-ipkvm-release.burn.img",
+    "sha256": "0e216a5c910c7afcc2e6775469a2645dc468854d1408c81383d50f5e3a3eb211"
+  },
+  "aml_tool": {
+    "filename": "AmlImg_v0.3.1_linux_amd64",
+    "sha256": "b4c72e35b3ff45fb76c6ed2fd7b4b9235a73cd8558b2b432af3efd5aac78f622"
+  },
+  "commands_sha256": "a8a0a17e4f3a6a5c6420fba914ab033ddef85effbfb393b2cf930cca64813e30",
+  "items": {
+    "USB:DDR:normal": {
+      "file": "0.DDR.USB",
+      "sha256": "295836b364704a96f973178cb971bbf593f1e180108132074624f73acf502822"
+    },
+    "USB:UBOOT_COMP:normal": {
+      "file": "1.UBOOT_COMP.USB",
+      "sha256": "e09b2600e9a27e49aa025cc3adecd94605f92f4ac2cea18e84e545356cde913b"
+    },
+    "ini:aml_sdc_burn:normal": {
+      "file": "2.aml_sdc_burn.ini",
+      "sha256": "d8208817e361c07df43ac98d6106d1c5156528eb295106f1de1693fe73a284bc"
+    },
+    "conf:platform:normal": {
+      "file": "3.platform.conf",
+      "sha256": "4059dd892b339b31af1bbe25dd322c454524416c2f99f72cc6cb0086866c04c3"
+    },
+    "PARTITION:bootloader:normal": {
+      "file": "4.bootloader.PARTITION",
+      "sha256": "71bce8509b33069b55a928b0ea297eba4b27974a1e0f6c50bec3ff6595acc5cc"
+    },
+    "PARTITION:resource:normal": {
+      "file": "5.resource.PARTITION",
+      "sha256": "1510180fdb610954e5de0c4de76f48072b300555bfaac4b567305368682ed93c"
+    },
+    "PARTITION:boot:sparse": {
+      "file": "6.boot.PARTITION.sparse"
+    },
+    "PARTITION:rootfs:sparse": {
+      "file": "7.rootfs.PARTITION.sparse"
+    }
+  },
+  "reference": "../One-KVM-RUST-build/lib/package.sh:pack_onecloud_burn_image",
+  "boot_mib": 256,
+  "root_filesystem": "btrfs",
+  "rootfs_slots": 2,
+  "shared_partition": 4,
+  "online_upgrade": true
+}

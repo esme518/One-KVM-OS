@@ -1,0 +1,14 @@
+#!/bin/sh
+
+# Signal that system initialization has finished with a steady green LED.
+for color in red blue green; do
+	led="/sys/class/leds/$color"
+	[ -d "$led" ] || continue
+	# Override the power, storage and USB activity triggers from the device tree.
+	printf '%s\n' none > "$led/trigger"
+	brightness=0
+	[ "$color" != green ] || brightness=1
+	printf '%s\n' "$brightness" > "$led/brightness"
+done
+
+exit 0

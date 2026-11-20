@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs in S10boot before factory networking and S20network/netifd.
+/usr/libexec/one-kvm-stable-mac

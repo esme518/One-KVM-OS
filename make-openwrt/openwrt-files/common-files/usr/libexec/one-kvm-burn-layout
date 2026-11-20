@@ -1,0 +1,38 @@
+#!/usr/bin/python3
+"""Trim unused ROOTFS1 partition space before creating ROOTFS2 and SHARED."""
+import os
+from pathlib import Path
+import re
+import struct
+import subprocess
+import sys
+
+
+def shrink(disk, partition, size):
+    # The caller already selected the boot disk and checked for existing slots.
+    # A smaller partition must still contain the complete Btrfs filesystem.
+    superblock = subprocess.check_output(
+        ['btrfs', 'inspect-internal', 'dump-super', str(partition)], text=True)
+    match = re.search(r'^dev_item.total_bytes\s+(\d+)$', superblock, re.M)
+    if not match or not 0 < int(match[1]) <= size:
+        raise ValueError('Btrfs exceeds target partition size; refusing to truncate filesystem')
+    with Path(disk).open('r+b', buffering=0) as stream:
+        sector = bytearray(stream.read(512))
+        if len(sector) != 512 or sector[510:] != b'\x55\xaa':
+            raise ValueError('Expected a DOS partition table')
+        start, length = struct.unpack_from('<II', sector, 470)
+        if not start or not 0 < size // 512 < length:
+            raise ValueError('Invalid ROOTFS1 partition size')
+        struct.pack_into('<I', sector, 474, size // 512)
+        stream.seek(0)
+        stream.write(sector)
+        os.fsync(stream.fileno())
+    # The caller refreshes the kernel geometry with partprobe.
+
+
+if __name__ == '__main__':
+    try:
+        disk, partition, size_mib = sys.argv[1:]
+        shrink(disk, partition, int(size_mib) * 1024 * 1024)
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        sys.exit('Burn layout: ' + str(error))

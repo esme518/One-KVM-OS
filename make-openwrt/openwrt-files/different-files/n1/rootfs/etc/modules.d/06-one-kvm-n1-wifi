@@ -1,0 +1,3 @@
+cfg80211
+brcmutil
+brcmfmac feature_disable=0x282000

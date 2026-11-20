@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+uci set one-kvm.main.enabled=1
+uci commit one-kvm
+uci set system.@system[0].hostname=one-kvm
+uci commit system
+for service in one-kvm-shared one-kvm-modalias one-kvm-platform one-kvm; do
+    /etc/init.d/"$service" enable
+done
+/etc/init.d/one-kvm-upgrade-health enable
+mkdir -p /etc/modprobe.d
+ln -sf ../modules.conf /etc/modprobe.d/00-openwrt.conf
+for command in modprobe depmod insmod rmmod lsmod modinfo; do
+    ln -sf /sbin/kmod /sbin/"$command"
+done
+exit 0

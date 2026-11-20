@@ -1,0 +1,8 @@
+#!/bin/sh /etc/rc.common
+# Ophub-style shared partition initialization, before One-KVM and Docker.
+START=12
+STOP=98
+
+start() {
+	/usr/libexec/one-kvm-shared-prepare
+}

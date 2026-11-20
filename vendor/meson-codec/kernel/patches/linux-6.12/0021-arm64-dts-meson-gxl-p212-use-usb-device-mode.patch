@@ -1,0 +1,32 @@
+From: Meson Codec contributors <noreply@example.com>
+Date: Sun, 6 Sep 2026 10:20:00 +0800
+Subject: [PATCH 21/23] arm64: dts: meson-gxl-p212: use USB device mode
+
+The P212 device tree forces the Amlogic USB glue into host mode even though
+the DWC2 child is configured as a peripheral.  That leaves a ConfigFS gadget
+bound to the UDC but electrically detached until userspace changes the USB
+role.
+
+Select peripheral mode at the glue node so the OTG PHY is routed to DWC2
+during probe.  This is the mode required by the One-KVM/IP-KVM image, whose
+USB port presents HID, mass-storage and audio functions to a managed host.
+
+Signed-off-by: Meson Codec contributors <noreply@example.com>
+---
+ arch/arm64/boot/dts/amlogic/meson-gxl-s905x-p212.dtsi | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/amlogic/meson-gxl-s905x-p212.dtsi b/arch/arm64/boot/dts/amlogic/meson-gxl-s905x-p212.dtsi
+--- a/arch/arm64/boot/dts/amlogic/meson-gxl-s905x-p212.dtsi
++++ b/arch/arm64/boot/dts/amlogic/meson-gxl-s905x-p212.dtsi
+@@ -204,7 +204,7 @@ &uart_AO {
+ 
+ &usb {
+ 	status = "okay";
+-	dr_mode = "host";
++	dr_mode = "peripheral";
+ };
+ 
+ &usb2_phy0 {
+-- 
+2.47.2

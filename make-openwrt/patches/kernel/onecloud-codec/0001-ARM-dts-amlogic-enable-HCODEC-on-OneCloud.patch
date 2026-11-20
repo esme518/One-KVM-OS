@@ -1,0 +1,30 @@
+From 3ef4e8c4c8f01a90841fb53f03c6bb102ce2f35f Mon Sep 17 00:00:00 2001
+From: Meson Codec contributors <noreply@example.com>
+Date: Sun, 24 Aug 2026 00:30:00 +0800
+Subject: [PATCH] ARM: dts: amlogic: enable HCODEC on OneCloud
+
+Enable the Meson8b HCODEC node after the common meson-codec Linux 6.12 patch
+series has established the standalone DOS resource owner.
+
+This patch applies after Armbian's onecloud-0001-add-dts.patch.
+
+Signed-off-by: Meson Codec contributors <noreply@example.com>
+---
+ arch/arm/boot/dts/amlogic/meson8b-onecloud.dts | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/arch/arm/boot/dts/amlogic/meson8b-onecloud.dts b/arch/arm/boot/dts/amlogic/meson8b-onecloud.dts
+index 111111111111..222222222222 100644
+--- a/arch/arm/boot/dts/amlogic/meson8b-onecloud.dts
++++ b/arch/arm/boot/dts/amlogic/meson8b-onecloud.dts
+@@ -402,3 +402,7 @@
+ &usb1_phy {
+ 	status = "okay";
+ };
++
++&venc {
++	status = "okay";
++};
+-- 
+2.51.0
+

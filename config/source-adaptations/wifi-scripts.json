@@ -1,0 +1,9 @@
+{
+  "component": "wifi-scripts",
+  "upstream_file": "usr/share/hostap/common.uc",
+  "source_sha256": "517d3202c1a75fca80aaf1cfcbb6ee0c7fa130403dc948dbb8518315f2dd70eb",
+  "adapted_sha256": "0b9f1027ecf53c32c55369b285fd6e3bae2f705abb3cc42147e08afc1e6650ff",
+  "patch": "make-openwrt/patches/wifi-scripts/0001-handle-empty-rtnetlink-ack.patch",
+  "patch_sha256": "52de2911512840ab33475c6ddb34bb931c0498d38acae9090c400caddba7d20d",
+  "reason": "Pinned ucode rtnl returns null and no error for successful mutation ACK. Preserve actual errors, continue STA authentication and MAC updates on empty success ACK."
+}

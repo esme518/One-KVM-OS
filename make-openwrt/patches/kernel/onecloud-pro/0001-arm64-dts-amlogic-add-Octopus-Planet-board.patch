@@ -1,0 +1,81 @@
+From: One-KVM RUST build <build@localhost>
+Subject: [PATCH] arm64: dts: amlogic: add Octopus Planet (OneCloud Pro / S912) board
+
+The ophub/unifreq kernel tree ships this GXM board DTS; the mainline
+tarball used by the onecloud-pro profile does not.  Restore it so the
+resulting linux-image package provides meson-gxm-octopus-planet.dtb,
+which the base-image and integration layers activate and patch.
+
+Based on the vendor/unifreq meson-gxm-octopus-planet.dts (Flippy, 2020).
+---
+--- /dev/null
++++ b/arch/arm64/boot/dts/amlogic/meson-gxm-octopus-planet.dts
+@@ -0,0 +1,58 @@
++// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
++/*
++ * Copyright (c) 2020 Flippy
++ */
++
++/dts-v1/;
++
++#include "meson-gxm-q200.dts"
++
++/ {
++	model = "Octopus Planet";
++
++	leds {
++		compatible = "gpio-leds";
++
++		green_led {
++			label = "green";
++			gpios = <&gpio_ao GPIOAO_9 GPIO_ACTIVE_HIGH>;
++			linux,default-trigger = "usb-host";
++		};
++
++		blue_led {
++			label = "blue";
++			gpios = <&gpio_ao GPIOAO_6 GPIO_ACTIVE_HIGH>;
++			//linux,default-trigger = "mdio_mux-0.2009087f:00:link";
++			linux,default-trigger = "mmc2";
++		};
++
++		red_led {
++			label = "red";
++			gpios = <&gpio_ao GPIOAO_5 GPIO_ACTIVE_HIGH>;
++			default-state = "on";
++		};
++
++	};
++};
++
++&ethmac {
++	snps,aal;
++	snps,txpbl = <0x8>;
++	snps,rxpbl = <0x8>;
++};
++
++&sd_emmc_a {
++        status = "disabled";
++};
++
++&sd_emmc_b {
++        status = "okay";
++};
++
++&sd_emmc_c {
++        status = "okay";
++};
++
++&uart_A {
++	status = "disabled";
++};
+--- a/arch/arm64/boot/dts/amlogic/Makefile
++++ b/arch/arm64/boot/dts/amlogic/Makefile
+@@ -72,6 +72,7 @@
+ dtb-$(CONFIG_ARCH_MESON) += meson-gxm-mecool-kiii-pro.dtb
+ dtb-$(CONFIG_ARCH_MESON) += meson-gxm-minix-neo-u9h.dtb
+ dtb-$(CONFIG_ARCH_MESON) += meson-gxm-nexbox-a1.dtb
++dtb-$(CONFIG_ARCH_MESON) += meson-gxm-octopus-planet.dtb
+ dtb-$(CONFIG_ARCH_MESON) += meson-gxm-q200.dtb
+ dtb-$(CONFIG_ARCH_MESON) += meson-gxm-q201.dtb
+ dtb-$(CONFIG_ARCH_MESON) += meson-gxm-rbox-pro.dtb

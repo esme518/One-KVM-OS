@@ -1,0 +1,77 @@
+#!/bin/sh /etc/rc.common
+
+START=95
+STOP=10
+USE_PROCD=1
+
+fail_start() {
+	logger -t one-kvm "Refusing to start: $*"
+	return 1
+}
+
+start_service() {
+	local enabled data_mount data_dir log_level resolved_mount resolved_dir v4l2m2m_allow resource
+	config_load one-kvm
+	config_get_bool enabled main enabled 0
+	[ "$enabled" -eq 1 ] || return 0
+	config_get data_mount main data_mount /mnt/shared
+	config_get data_dir main data_dir /mnt/shared/one-kvm
+	config_get log_level main log_level info
+	config_get_bool v4l2m2m_allow main v4l2m2m_allow 0
+
+	[ -x /usr/bin/one-kvm ] || { fail_start 'binary unavailable'; return 1; }
+	case "$data_mount" in /*) ;; *) fail_start 'data_mount must be absolute'; return 1 ;; esac
+	case "$data_mount" in /|*[!A-Za-z0-9_./-]*) fail_start 'invalid data_mount'; return 1 ;; esac
+	resolved_mount="$(readlink -f "$data_mount")" || return 1
+	# Require an actual writable disk mount. A directory on rootfs or tmpfs is insufficient.
+	awk -v path="$resolved_mount" '
+		$2 == path && $3 ~ /^(ext4|ext3|ext2|f2fs|btrfs|xfs)$/ && $1 ~ /^\/dev\// && $4 ~ /(^|,)rw(,|$)/ { found=1 }
+		END { exit !found }
+	' /proc/mounts || { fail_start 'persistent disk data_mount not mounted writable'; return 1; }
+	case "$data_dir" in /*) ;; *) fail_start 'data_dir must be absolute'; return 1 ;; esac
+	# Canonicalize before creating so existing symlinks cannot escape the mounted disk.
+	resolved_dir="$(readlink -f "$data_dir")" || { fail_start 'cannot resolve data_dir'; return 1; }
+	case "$resolved_dir" in "$resolved_mount"/*) ;; *) fail_start 'data_dir escapes data_mount'; return 1 ;; esac
+	case "$log_level" in error|warn|info|debug|trace) ;; *) fail_start 'invalid log_level'; return 1 ;; esac
+	mkdir -p "$resolved_dir" || return 1
+	chmod 700 "$resolved_dir" || return 1
+	# SHARED is provisioned on first boot. Install the packaged boot resources
+	# into the configured data directory only after its disk mount is ready.
+	mkdir -p "$resolved_dir/ventoy" || return 1
+	for resource in boot.img core.img ventoy.disk.img; do
+		[ -r "/usr/share/one-kvm/ventoy/$resource" ] || {
+			fail_start "Ventoy resource missing: /usr/share/one-kvm/ventoy/$resource"
+			return 1
+		}
+		[ "$(readlink -f "$resolved_dir/ventoy/$resource")" = "/usr/share/one-kvm/ventoy/$resource" ] || \
+			cp -f "/usr/share/one-kvm/ventoy/$resource" "$resolved_dir/ventoy/$resource" || {
+				fail_start "Cannot copy Ventoy resource to $resolved_dir/ventoy/$resource"
+				return 1
+			}
+	done
+
+	# procd opens the single-owner hardware watchdog during early boot.
+	# Write the driver's magic-close marker before releasing it so One-KVM
+	# can manage the device without leaving an unfed reset timer behind.
+	ubus call system watchdog '{"magicclose":true,"stop":true}' >/dev/null 2>&1 || {
+		fail_start 'cannot release the system watchdog'
+		return 1
+	}
+
+	procd_open_instance
+	# The application's web settings own the public address, port and TLS.
+	# CLI overrides would silently undo changes made through its settings page.
+	procd_set_param command /usr/bin/one-kvm --data-dir "$resolved_dir" --log-level "$log_level"
+	procd_set_param env ONE_KVM_OPENWRT=1
+	[ "$v4l2m2m_allow" -eq 0 ] || procd_append_param env ONE_KVM_V4L2M2M_ALLOW=1
+	procd_set_param respawn 3600 5 5
+	procd_set_param stdout 1
+	procd_set_param stderr 1
+	procd_set_param term_timeout 30
+	procd_set_param file /etc/config/one-kvm
+	procd_close_instance
+}
+
+service_triggers() {
+	procd_add_reload_trigger one-kvm
+}

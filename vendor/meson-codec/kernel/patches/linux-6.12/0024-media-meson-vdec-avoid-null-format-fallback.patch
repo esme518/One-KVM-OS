@@ -1,0 +1,36 @@
+From: Meson Codec contributors <noreply@example.com>
+Date: Sun, 6 Sep 2026 14:10:00 +0800
+Subject: [PATCH 24/24] media: meson: vdec: avoid NULL format fallback
+
+vdec_try_fmt_common() falls back to MPEG-2 for an unsupported OUTPUT pixel
+format.  That assumes every platform format table includes MPEG-2.  Locally
+configured MJPEG-only tables do not, so the second lookup returns NULL and
+the following fmt_out->max_width access dereferences NULL during
+VIDIOC_TRY_FMT.
+
+Use the first entry of the selected platform's non-empty format table as the
+fallback.  This retains V4L2's format-normalization behaviour while ensuring
+that the selected descriptor belongs to the platform.
+
+Fixes: 3e7f51bd9607 ("media: meson: add v4l2 m2m video decoder driver")
+Signed-off-by: Meson Codec contributors <noreply@example.com>
+---
+ drivers/staging/media/meson/vdec/vdec.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/staging/media/meson/vdec/vdec.c b/drivers/staging/media/meson/vdec/vdec.c
+--- a/drivers/staging/media/meson/vdec/vdec.c
++++ b/drivers/staging/media/meson/vdec/vdec.c
+@@ -504,8 +504,8 @@ vdec_try_fmt_common(struct amvdec_session *sess, u32 size,
+ 	case V4L2_BUF_TYPE_VIDEO_OUTPUT_MPLANE:
+ 		fmt_out = find_format(fmts, size, pixmp->pixelformat);
+ 		if (!fmt_out) {
+-			pixmp->pixelformat = V4L2_PIX_FMT_MPEG2;
+-			fmt_out = find_format(fmts, size, pixmp->pixelformat);
++			pixmp->pixelformat = fmts[0].pixfmt;
++			fmt_out = &fmts[0];
+ 		}
+ 		break;
+ 	case V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE:
+-- 
+2.47.2

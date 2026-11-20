@@ -1,0 +1,97 @@
+CONFIG_TARGET_x86=y
+CONFIG_TARGET_x86_64=y
+CONFIG_TARGET_x86_64_DEVICE_generic=y
+CONFIG_TARGET_ROOTFS_TARGZ=y
+# CONFIG_TARGET_ROOTFS_INITRAMFS is not set
+# CONFIG_TARGET_ROOTFS_CPIOGZ is not set
+CONFIG_TARGET_ROOTFS_EXT4FS=y
+# CONFIG_TARGET_ROOTFS_SQUASHFS is not set
+CONFIG_GRUB_EFI_IMAGES=y
+# CONFIG_PACKAGE_grub2-efi-arm is not set
+# CONFIG_PACKAGE_u-boot-qemu_armv8 is not set
+CONFIG_USE_MUSL=y
+CONFIG_USE_APK=y
+CONFIG_PACKAGE_one-kvm=y
+CONFIG_PACKAGE_ca-bundle=y
+CONFIG_PACKAGE_ip-full=y
+CONFIG_PACKAGE_audio-support=y
+CONFIG_PACKAGE_input-support=y
+CONFIG_PACKAGE_uhttpd=y
+CONFIG_PACKAGE_uhttpd-mod-ubus=y
+CONFIG_PACKAGE_uhttpd-mod-ucode=y
+CONFIG_PACKAGE_rpcd=y
+CONFIG_PACKAGE_rpcd-mod-file=y
+CONFIG_PACKAGE_rpcd-mod-iwinfo=y
+CONFIG_PACKAGE_px5g-mbedtls=y
+CONFIG_PACKAGE_luci=y
+CONFIG_PACKAGE_luci-ssl=y
+CONFIG_PACKAGE_luci-compat=y
+CONFIG_PACKAGE_luci-theme-argon=y
+CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
+CONFIG_LUCI_LANG_zh_Hans=y
+# CONFIG_PACKAGE_luci-app-dockerman is not set
+# CONFIG_PACKAGE_luci-i18n-dockerman-zh-cn is not set
+CONFIG_PACKAGE_python3-light=y
+CONFIG_PACKAGE_python3-openssl=y
+CONFIG_PACKAGE_python3-sqlite3=y
+CONFIG_PACKAGE_python3-lzma=y
+CONFIG_PACKAGE_losetup=y
+CONFIG_PACKAGE_htop=y
+CONFIG_PACKAGE_ttyd=y
+CONFIG_PACKAGE_usbutils=y
+CONFIG_PACKAGE_kmod=y
+CONFIG_PACKAGE_net-tools-netstat=y
+CONFIG_PACKAGE_net-tools-route=y
+CONFIG_PACKAGE_mii-tool=y
+CONFIG_BUSYBOX_CUSTOM=y
+CONFIG_BUSYBOX_CONFIG_ARP=y
+CONFIG_PACKAGE_iw=y
+CONFIG_PACKAGE_iwinfo=y
+CONFIG_PACKAGE_wifi-scripts=y
+CONFIG_PACKAGE_wpad-basic-mbedtls=y
+CONFIG_PACKAGE_openssh-sftp-server=y
+# Docker userland is built separately; keep kernel support for later installation.
+# CONFIG_PACKAGE_docker is not set
+# CONFIG_PACKAGE_dockerd is not set
+# CONFIG_PACKAGE_containerd is not set
+# CONFIG_PACKAGE_runc is not set
+# CONFIG_PACKAGE_docker-compose is not set
+CONFIG_PACKAGE_kmod-br-netfilter=y
+CONFIG_PACKAGE_kmod-ipt-nat=y
+CONFIG_PACKAGE_kmod-ipt-nat6=y
+CONFIG_PACKAGE_kmod-ipt-physdev=y
+CONFIG_PACKAGE_kmod-nf-ipvs=y
+CONFIG_PACKAGE_kmod-veth=y
+CONFIG_PACKAGE_kmod-ikconfig=y
+CONFIG_PACKAGE_bash=y
+CONFIG_PACKAGE_lsblk=y
+CONFIG_PACKAGE_parted=y
+CONFIG_PACKAGE_e2fsprogs=y
+CONFIG_PACKAGE_resize2fs=y
+CONFIG_PACKAGE_btrfs-progs=y
+CONFIG_PACKAGE_fdisk=y
+CONFIG_PACKAGE_uuidgen=y
+CONFIG_PACKAGE_blkid=y
+CONFIG_PACKAGE_blockdev=y
+CONFIG_PACKAGE_dosfstools=y
+# CONFIG_DOCKER_CHECK_CONFIG is not set
+CONFIG_GRUB_IMAGES=y
+CONFIG_GRUB_CONSOLE=y
+CONFIG_GRUB_TIMEOUT="2"
+CONFIG_TARGET_ROOTFS_PARTSIZE=1024
+CONFIG_TARGET_KERNEL_PARTSIZE=64
+# CONFIG_TARGET_IMAGES_GZIP is not set
+# CONFIG_VDI_IMAGES is not set
+# CONFIG_VMDK_IMAGES is not set
+# CONFIG_VHDX_IMAGES is not set
+CONFIG_PACKAGE_kmod-tun=y
+CONFIG_PACKAGE_kmod-usb2=y
+CONFIG_PACKAGE_kmod-usb3=y
+CONFIG_PACKAGE_kmod-usb-storage=y
+CONFIG_PACKAGE_kmod-usb-serial-ch341=y
+CONFIG_PACKAGE_kmod-usb-hid=y
+CONFIG_PACKAGE_kmod-video-uvc=y
+CONFIG_PACKAGE_kmod-video-core=y
+CONFIG_PACKAGE_kmod-usb-audio=y
+CONFIG_PACKAGE_kmod-sound-core=y
+CONFIG_PACKAGE_kmod-fs-configfs=y

@@ -1,0 +1,3 @@
+# HID children can need a class driver after the USB transport is bound.
+[ "$ACTION" = 'add' ] && [ -n "$MODALIAS" ] || return 0
+/usr/libexec/one-kvm-modalias "$MODALIAS" || :

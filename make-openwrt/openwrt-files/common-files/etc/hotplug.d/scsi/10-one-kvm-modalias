@@ -1,0 +1,3 @@
+# USB storage can expose SCSI children requiring a separate class driver.
+[ "$ACTION" = 'add' ] && [ -n "$MODALIAS" ] || return 0
+/usr/libexec/one-kvm-modalias "$MODALIAS" || :

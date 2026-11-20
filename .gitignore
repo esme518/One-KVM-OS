@@ -1,0 +1,16 @@
+work/
+output/
+openwrt-armsr/
+openwrt/
+make-openwrt/kernel/
+make-openwrt/tmp/
+__pycache__/
+*.pyc
+*.log
+node_modules/
+upgrade-server/data/
+upgrade-server/.venv/
+.agents/
+documents/
+.codex-chat-rpc.jsonl
+.oil-ui/

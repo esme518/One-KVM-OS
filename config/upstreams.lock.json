@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "resolved_on": "2026-10-08",
+  "sources": {
+    "luci_argon": {
+      "url": "https://github.com/jjm2473/luci-theme-argon.git",
+      "commit": "138463ca22a19b2007e8ad1303ed6b199f3edb94"
+    },
+    "ophub_openwrt": {
+      "url": "https://github.com/ophub/amlogic-s9xxx-openwrt.git",
+      "commit": "30f81d60774bfc00865e16bfb33d6c80a1261033"
+    },
+    "luci_amlogic": {
+      "url": "https://github.com/ophub/luci-app-amlogic.git",
+      "commit": "d37c196887b2513e76d894798486b0bd00ea819b"
+    },
+    "ophub_armbian": {
+      "url": "https://github.com/ophub/amlogic-s9xxx-armbian.git",
+      "commit": "7d81e3444ce98a4ce358835b71b806350c84d985"
+    },
+    "uboot": {
+      "url": "https://github.com/ophub/u-boot.git",
+      "commit": "79577c51da4fafb53a91b6482daafd356aba05ac"
+    },
+    "firmware": {
+      "url": "https://github.com/ophub/firmware.git",
+      "commit": "df08385ee3440292731706ffb8143722d357c82f"
+    },
+    "openwrt": {
+      "url": "https://github.com/openwrt/openwrt.git",
+      "commit": "ad1802486260568778bdf45cbf3125029fc8029f",
+      "branch": "main"
+    }
+  },
+  "feeds": {
+    "packages": {
+      "url": "https://github.com/openwrt/packages.git",
+      "commit": "607b3dd1b5bb9c4f01f724eb3788fd21517f2250"
+    },
+    "luci": {
+      "url": "https://github.com/openwrt/luci.git",
+      "commit": "37e6a6bb654984bfaaeff18bcd7cfa8d9c568a52"
+    },
+    "routing": {
+      "url": "https://github.com/openwrt/routing.git",
+      "commit": "4b9891b9136259f93294a424507ed24c5e8c1cbd"
+    },
+    "telephony": {
+      "url": "https://github.com/openwrt/telephony.git",
+      "commit": "5d68d53c160a325ea9d03fce393e051573bcc736"
+    },
+    "video": {
+      "url": "https://github.com/openwrt/video.git",
+      "commit": "8d4551ceb287527f6a2ba99f9e86ded782a937bb"
+    }
+  },
+  "selected_source": "openwrt_main"
+}

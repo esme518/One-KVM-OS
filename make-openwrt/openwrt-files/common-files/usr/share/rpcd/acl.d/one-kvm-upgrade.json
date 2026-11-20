@@ -1,0 +1,20 @@
+{
+  "one-kvm-upgrade": {
+    "description": "Project firmware catalog, verified online downloads and local image upgrades",
+    "read": {
+      "ubus": {"file": ["exec"]},
+      "file": {
+        "/usr/libexec/one-kvm-upgrade status": ["exec"],
+        "/usr/libexec/one-kvm-upgrade info": ["exec"],
+        "/usr/libexec/one-kvm-upgrade releases": ["exec"]
+      }
+    },
+    "write": {
+      "ubus": {"file": ["exec", "write"]},
+      "file": {
+        "/usr/libexec/one-kvm-upgrade": ["exec"],
+        "/mnt/shared/firmware/upload.img": ["write"]
+      }
+    }
+  }
+}

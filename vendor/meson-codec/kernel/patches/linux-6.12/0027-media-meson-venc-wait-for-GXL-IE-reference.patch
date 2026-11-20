@@ -1,0 +1,36 @@
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -283,6 +283,7 @@
+ 	u32 ao_pwr_mask;
+ 	struct meson_venc_mfdin_regs mfdin;
+ 	bool has_cbr_tables;
++	bool wait_ie_reference;
+ 	bool has_gx_protocol;
+ 	bool full_power_reset;
+ 	bool direct_hhi_clock;
+@@ -356,6 +357,7 @@
+ 		.width_shift = 14,
+ 	},
+ 	.has_cbr_tables = true,
++	.wait_ie_reference = true,
+ 	.has_gx_protocol = true,
+ };
+ 
+@@ -598,11 +600,16 @@
+ 		meson_venc_write(venc, HCODEC_VLC_ADV_CONFIG,
+ 				 BIT(9) | BIT(8) | BIT(5) | BIT(4) |
+ 				 BIT(3) | BIT(2) | BIT(1));
++		/* On GXL, allowing IE to ignore reference-busy can stall the
++		 * pipeline in MB_HEADER on complex, low-QP input. Keep the
++		 * reference handshake enabled for both IDR and P pictures.
++		 */
+ 		meson_venc_write(venc, HCODEC_QDCT_ADV_CONFIG,
+ 				 GENMASK(29, 24) | BIT(22) | BIT(21) |
+ 				 BIT(19) | BIT(18) | BIT(14) |
+ 				 BIT(12) | BIT(10) | BIT(9) | BIT(8) |
+-				 BIT(6) | BIT(5) | BIT(4) | BIT(3) |
++				 BIT(6) | BIT(5) | BIT(4) |
++				 (venc->variant->wait_ie_reference ? 0 : BIT(3)) |
+ 				 BIT(2) | 3);
+ 		meson_venc_write(venc, HCODEC_IE_WEIGHT, 0x5600655);
+ 		meson_venc_write(venc, HCODEC_ME_WEIGHT, 0x520);

@@ -1,0 +1,14 @@
+{
+  "kernel": "6.12.111-ipkvm-release",
+  "module": "brcmfmac",
+  "parameter": "feature_disable=0x282000",
+  "disabled_features": {
+    "FWSUP": 13,
+    "SAE": 19,
+    "DUMP_OBSS": 21
+  },
+  "reference": "ophub_armbian/build-armbian/armbian-files/common-files/etc/modprobe.d/brcmfmac.conf",
+  "reference_sha256": "32e8c8c714191070587e61861f0cfb812ed9860660357b43dd280e69c6ac376f",
+  "live_reference": "Read-only Armbian eMMC /etc/modprobe.d/brcmfmac.conf; firmware/NVRAM/CLM SHA256 match",
+  "review_policy": "Recheck feature.h bit indices and firmware support before upgrading the kernel"
+}

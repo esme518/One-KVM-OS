@@ -1,0 +1,13 @@
+--- a/drivers/gpu/drm/rockchip/dw_hdmi-rockchip.c
++++ b/drivers/gpu/drm/rockchip/dw_hdmi-rockchip.c
+@@ -5232,7 +5232,9 @@
+ {
+ 	struct rockchip_hdmi *hdmi = dev_get_drvdata(&pdev->dev);
+ 
+-	if (!hdmi || !hdmi->drm_dev)
++	if (!hdmi || !hdmi->drm_dev ||
++	    (hdmi->is_hdmi_qp ? IS_ERR_OR_NULL(hdmi->hdmi_qp) :
++				 IS_ERR_OR_NULL(hdmi->hdmi)))
+ 		return;
+ 
+ 	if (hdmi->is_hdmi_qp) {

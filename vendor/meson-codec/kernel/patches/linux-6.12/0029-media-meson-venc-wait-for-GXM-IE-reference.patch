@@ -1,0 +1,12 @@
+diff --git a/drivers/media/platform/amlogic/meson-venc/meson-venc.c b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+index 937dfd764..66009c89d 100644
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -378,6 +378,7 @@ static const struct meson_venc_variant meson_venc_gxm_variant = {
+ 		.width_shift = 14,
+ 	},
+ 	.has_cbr_tables = true,
++	.wait_ie_reference = true,
+ 	.has_gx_protocol = true,
+ };
+ 

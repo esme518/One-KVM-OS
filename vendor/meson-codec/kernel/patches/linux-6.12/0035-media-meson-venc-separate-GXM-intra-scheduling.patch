@@ -1,0 +1,128 @@
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -281,6 +281,7 @@
+ 	struct meson_venc_mfdin_regs mfdin;
+ 	bool has_cbr_tables;
+ 	bool wait_ie_reference;
++	bool wait_intra_quant;
+ 	bool has_gx_protocol;
+ 	bool full_power_reset;
+ 	bool direct_hhi_clock;
+@@ -379,6 +380,7 @@
+ 	},
+ 	.has_cbr_tables = true,
+ 	.wait_ie_reference = true,
++	.wait_intra_quant = true,
+ 	.has_gx_protocol = true,
+ };
+ 
+@@ -426,6 +428,7 @@
+ 	bool owns_hw;
+ 	bool aborting;
+ 	bool force_keyframe;
++	bool hcodec_needs_start;
+ };
+ 
+ #include "meson-wave420l.h"
+@@ -565,6 +568,27 @@
+ 	meson_venc_write(venc, regs->endian,
+ 			 7 | 6 << 3 | 5 << 6 | 4 << 9 |
+ 			 3 << 12 | 2 << 15 | 1 << 18);
++}
++
++static u32 meson_venc_gx_qdct_config(struct meson_venc_ctx *ctx, bool idr)
++{
++	const struct meson_venc_variant *variant = ctx->venc->variant;
++	u32 config = GENMASK(29, 24) | BIT(22) | BIT(21) |
++		     BIT(18) | BIT(14) | BIT(12) | BIT(10) | BIT(9) |
++		     BIT(8) | BIT(6) | BIT(5) | BIT(4) | BIT(2) | 3;
++
++	/* The GX firmware needs different IE/quant scheduling for I and P.
++	 * On GXM, starting intra prediction while quant is merely "not full"
++	 * can deadlock at MB_HEADER (QDCT_Q_STATUS=0x69a5, INT_STATUS=9).
++	 * Wait for quant on IDRs. P pictures must retain the overlapping
++	 * schedule: clearing bit 19 for them stalls at their first macroblock.
++	 */
++	if (!variant->wait_intra_quant || !idr)
++		config |= BIT(19); /* ie_start_when_quant_not_full */
++	if (!variant->wait_ie_reference)
++		config |= BIT(3); /* ie_not_wait_ref_busy */
++
++	return config;
+ }
+ 
+ static void meson_venc_protocol_init(struct meson_venc_ctx *ctx, bool idr)
+@@ -600,8 +624,6 @@
+ 	/* QPPICTURE is the PPS anchor, not the per-picture quantizer. */
+ 	meson_venc_write(venc, HCODEC_HENC_SCRATCH_B, ctx->stream_qp);
+ 	if (venc->variant->has_gx_protocol) {
+-		meson_venc_write(venc, HCODEC_HENC_SCRATCH_D,
+-				 idr ? 0x9 : U32_MAX);
+ 		meson_venc_write(venc, HCODEC_HENC_SCRATCH_E, 12);
+ 		meson_venc_write(venc, HCODEC_HENC_SCRATCH_F, 0);
+ 		meson_venc_write(venc, HCODEC_HENC_SCRATCH_K, 0x8410);
+@@ -612,17 +634,8 @@
+ 		meson_venc_write(venc, HCODEC_VLC_ADV_CONFIG,
+ 				 BIT(9) | BIT(8) | BIT(5) | BIT(4) |
+ 				 BIT(3) | BIT(2) | BIT(1));
+-		/* On GXL/GXM, allowing IE to ignore reference-busy can stall the
+-		 * pipeline in MB_HEADER on complex, low-QP input. Keep the
+-		 * reference handshake enabled for both IDR and P pictures.
+-		 */
+ 		meson_venc_write(venc, HCODEC_QDCT_ADV_CONFIG,
+-				 GENMASK(29, 24) | BIT(22) | BIT(21) |
+-				 BIT(19) | BIT(18) | BIT(14) |
+-				 BIT(12) | BIT(10) | BIT(9) | BIT(8) |
+-				 BIT(6) | BIT(5) | BIT(4) |
+-				 (venc->variant->wait_ie_reference ? 0 : BIT(3)) |
+-				 BIT(2) | 3);
++				 meson_venc_gx_qdct_config(ctx, idr));
+ 		meson_venc_write(venc, HCODEC_IE_WEIGHT, 0x5600655);
+ 		meson_venc_write(venc, HCODEC_ME_WEIGHT, 0x520);
+ 		meson_venc_write(venc, HCODEC_SAD_CONTROL_0, 0x5600655);
+@@ -731,7 +744,6 @@
+ 	meson_venc_write(venc, HCODEC_VLC_CONFIG,
+ 			 meson_venc_read(venc, HCODEC_VLC_CONFIG) | BIT(0));
+ 	meson_venc_write(venc, HCODEC_ASSIST_MBOX2_CLR_REG, 1);
+-	meson_venc_write(venc, HCODEC_ASSIST_MBOX2_MASK, 1);
+ }
+ 
+ static void meson_venc_workspace_free(struct meson_venc_ctx *ctx)
+@@ -1261,7 +1273,7 @@
+ 	dma_wmb();
+ 	meson_venc_write(venc, HCODEC_HENC_SCRATCH_0,
+ 			 MESON_VENC_CMD_IDLE);
+-	meson_venc_start_cpu(venc);
++	ctx->hcodec_needs_start = true;
+ 
+ 	return 0;
+ }
+@@ -1275,7 +1287,28 @@
+ 
+ 	reinit_completion(&venc->irq_done);
+ 	WRITE_ONCE(venc->irq_status, MESON_VENC_CMD_IDLE);
++	if (venc->variant->has_gx_protocol) {
++		u32 mb_type = 0;
++
++		/* BSP IE_ME_MB_TYPE: automatic skip run in bits 31:16,
++		 * automatic inter/intra modes in bits 7:4 and 3:0. Bits 15:8
++		 * are not part of either mode. Header commands use no MB mode.
++		 */
++		if (command == MESON_VENC_CMD_IDR)
++			mb_type = 0x9;
++		else if (command == MESON_VENC_CMD_NON_IDR)
++			mb_type = 0xffff00ff;
++		meson_venc_write(venc, HCODEC_HENC_SCRATCH_D, mb_type);
++	}
++	meson_venc_write(venc, HCODEC_ASSIST_MBOX2_MASK, 1);
+ 	meson_venc_write(venc, HCODEC_HENC_SCRATCH_0, command);
++	/* Publish parameters and the command before releasing the RISC CPU,
++	 * as in the BSP. Only SEQUENCE -> PICTURE continues without reset.
++	 */
++	if (ctx->hcodec_needs_start) {
++		meson_venc_start_cpu(venc);
++		ctx->hcodec_needs_start = false;
++	}
+ 
+ 	timeout = msecs_to_jiffies(MESON_VENC_CMD_TIMEOUT_MS);
+ 	timeout = wait_for_completion_timeout(&venc->irq_done, timeout);

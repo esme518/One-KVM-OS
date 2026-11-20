@@ -1,0 +1,3 @@
+# Sourced by OpenWrt hotplug-call: never exit the caller on an ignored event.
+[ "$ACTION" = 'add' ] && [ -n "$MODALIAS" ] || return 0
+/usr/libexec/one-kvm-modalias "$MODALIAS" || :

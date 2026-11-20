@@ -1,0 +1,304 @@
+From: One-KVM contributors <noreply@example.com>
+Date: Sat, 26 Sep 2026 11:00:00 +0800
+Subject: [PATCH] media: meson: restore validated Meson8b HCODEC bring-up fixes
+
+Synchronize the integration series with the Meson8b implementation already
+validated in the vendor tree. clk_set_rate(hcodec, 319 MHz) can propagate
+through CLK_SET_RATE_PARENT into shared clocks and hang the S805. Configure
+the vendor 318.75 MHz HHI divider directly on Meson8b, retaining CCF gate
+accounting and the existing GXL/GXM rate path.
+
+Require the matching HHI syscon phandle, reject an incorrectly translated
+DOS MMIO range before touching hardware, retain the power stabilization
+delay, and expose trace_power for staged hardware diagnostics.
+
+The source and DT binding must stay synchronized with kernel/drivers and
+kernel/Documentation in vendor/meson-codec; the image builder previously
+applied only the older patch series and silently omitted these fixes.
+
+---
+diff --git a/drivers/media/platform/amlogic/meson-venc/meson-venc.c b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -76,9 +76,14 @@
+ #define MESON_VENC_RC_MAX_QP	51U
+ #define MESON_VENC_FILLER_MIN_SIZE	6U
+ #define MESON_VENC_CMD_TIMEOUT_MS	2000U
++#define MESON8B_HCODEC_BASE		0xd0050000ULL
++#define MESON8B_HCODEC_SIZE		SZ_64K
+ 
+ #define HCODEC_PWR_SLEEP_MASK	GENMASK(1, 0)
+ #define HCODEC_PWR_ISO_MASK	GENMASK(5, 4)
++#define HHI_VDEC_CLK_CNTL	0x1e0
++#define HHI_VDEC_HCODEC_MASK	(GENMASK(26, 24) | GENMASK(22, 16))
++#define HHI_VDEC_HCODEC_319M	(BIT(24) | BIT(16))
+ 
+ #define HCODEC_CORE_RESET_MASK	(BIT(2) | BIT(6) | BIT(7) | BIT(8) | \
+ 				 BIT(14) | BIT(16) | BIT(17))
+@@ -280,6 +285,7 @@
+ 	bool has_cbr_tables;
+ 	bool has_gx_protocol;
+ 	bool full_power_reset;
++	bool direct_hhi_clock;
+ };
+ 
+ struct meson_venc_dev {
+@@ -296,9 +302,21 @@
+ 	struct video_device vdev;
+ 	struct v4l2_m2m_dev *m2m_dev;
+ 	struct completion irq_done;
++	struct regmap *regmap_hhi;
+ 	u32 irq_status;
+ 	bool powered;
+ };
++
++static bool meson_venc_trace_power;
++module_param_named(trace_power, meson_venc_trace_power, bool, 0600);
++MODULE_PARM_DESC(trace_power, "log HCODEC power and firmware stages");
++
++static void meson_venc_trace_stage(struct meson_venc_dev *venc,
++				   const char *stage)
++{
++	if (meson_venc_trace_power)
++		dev_info(venc->dev, "trace: %s\n", stage);
++}
+ 
+ static const struct meson_venc_variant meson_venc_meson8b_variant = {
+ 	.name = "meson8b",
+@@ -309,6 +327,7 @@
+ 	.ao_iso_reg = 0x0c,
+ 	.ao_pwr_mask = 0x18,
+ 	.full_power_reset = true,
++	.direct_hhi_clock = true,
+ 	.mfdin = {
+ 		.ctrl = HCODEC_MFDIN_CTRL_MESON8B,
+ 		.canvas = HCODEC_MFDIN_CANVAS_MESON8B,
+@@ -982,26 +1001,40 @@
+ 	u32 val;
+ 	int ret;
+ 
++	meson_venc_trace_stage(venc, "entering HCODEC power-on");
+ 	ret = clk_prepare_enable(venc->core->dos_clk);
+ 	if (ret)
+ 		return dev_err_probe(venc->dev, ret,
+ 				     "failed to enable DOS clock\n");
+-
+-	ret = clk_set_rate(venc->core->hcodec_clk, venc->variant->clock_rate);
++	meson_venc_trace_stage(venc, "DOS clock enabled");
++
++	if (venc->variant->direct_hhi_clock) {
++		ret = regmap_update_bits(venc->regmap_hhi, HHI_VDEC_CLK_CNTL,
++					 HHI_VDEC_HCODEC_MASK,
++					 HHI_VDEC_HCODEC_319M);
++	} else {
++		ret = clk_set_rate(venc->core->hcodec_clk,
++				   venc->variant->clock_rate);
++	}
+ 	if (ret)
+ 		goto disable_dos;
++	meson_venc_trace_stage(venc, "HCODEC rate configured");
+ 	if (venc->variant->ao_pwr_mask) {
+ 		regmap_update_bits(venc->core->regmap_ao, 0,
+ 				   venc->variant->ao_pwr_mask, 0);
+ 		usleep_range(10, 20);
++		meson_venc_trace_stage(venc, "AO power control enabled");
+ 	}
+ 
+ 	regmap_update_bits(venc->core->regmap_ao, venc->variant->ao_sleep_reg,
+ 			   HCODEC_PWR_SLEEP_MASK, 0);
+ 	usleep_range(10, 20);
+-
++	meson_venc_trace_stage(venc, "AO sleep cleared");
++
++	meson_venc_trace_stage(venc, "asserting full HCODEC reset");
+ 	meson_venc_pulse_reset(venc, venc->variant->full_power_reset ?
+ 			       U32_MAX : HCODEC_STOP_RESET_MASK);
++	meson_venc_trace_stage(venc, "full HCODEC reset complete");
+ 
+ 	ret = clk_prepare_enable(venc->core->hcodec_clk);
+ 	if (ret) {
+@@ -1011,23 +1044,32 @@
+ 				   HCODEC_PWR_SLEEP_MASK);
+ 		goto disable_dos;
+ 	}
++	meson_venc_trace_stage(venc, "HCODEC clock enabled");
+ 
+ 	val = meson_venc_read(venc, DOS_GCLK_EN0);
+ 	meson_venc_write(venc, DOS_GCLK_EN0,
+ 			 val | DOS_GCLK_EN0_HCODEC);
++	meson_venc_trace_stage(venc, "HCODEC internal gates enabled");
+ 
+ 	meson_venc_write(venc, DOS_MEM_PD_HCODEC, 0);
++	meson_venc_trace_stage(venc, "HCODEC memory powered");
+ 	regmap_update_bits(venc->core->regmap_ao, venc->variant->ao_iso_reg,
+ 			   HCODEC_PWR_ISO_MASK, 0);
+ 	usleep_range(10, 20);
++	meson_venc_trace_stage(venc, "HCODEC isolation cleared");
+ 
+ 	val = meson_venc_read(venc, DOS_GEN_CTRL0);
+ 	meson_venc_write(venc, DOS_GEN_CTRL0, val | BIT(0));
+ 	meson_venc_write(venc, DOS_GEN_CTRL0, val & ~BIT(0));
++	meson_venc_trace_stage(venc, "HCODEC automatic gate reset");
++	if (!venc->variant->has_gx_protocol)
++		usleep_range(10000, 11000);
++	meson_venc_trace_stage(venc, "HCODEC power stable");
+ 
+ 	meson_venc_write(venc, HCODEC_ASSIST_MBOX2_MASK, 0);
+ 	meson_venc_write(venc, HCODEC_ASSIST_MBOX2_CLR_REG, 1);
+ 	WRITE_ONCE(venc->powered, true);
++	meson_venc_trace_stage(venc, "HCODEC mailbox initialized");
+ 
+ 	return 0;
+ 
+@@ -1042,6 +1084,7 @@
+ 	u32 val;
+ 	int ret;
+ 
++	meson_venc_trace_stage(venc, "stopping HCODEC CPU");
+ 	meson_venc_write(venc, HCODEC_ASSIST_MBOX2_MASK, 0);
+ 	meson_venc_write(venc, HCODEC_ASSIST_MBOX2_CLR_REG, 1);
+ 	meson_venc_write(venc, HCODEC_MPSR, 0);
+@@ -1052,6 +1095,7 @@
+ 					 !(val & BIT(15)), 10,
+ 					 MESON_VENC_DMA_TIMEOUT_US);
+ 	meson_venc_pulse_reset(venc, HCODEC_STOP_RESET_MASK);
++	meson_venc_trace_stage(venc, "HCODEC CPU stopped");
+ 
+ 	return ret;
+ }
+@@ -1063,6 +1107,7 @@
+ 
+ 	if (!READ_ONCE(venc->powered))
+ 		return;
++	meson_venc_trace_stage(venc, "powering HCODEC off");
+ 
+ 	ret = meson_venc_stop_cpu(venc);
+ 	if (ret)
+@@ -1079,6 +1124,7 @@
+ 	regmap_update_bits(venc->core->regmap_ao, venc->variant->ao_sleep_reg,
+ 			   HCODEC_PWR_SLEEP_MASK, HCODEC_PWR_SLEEP_MASK);
+ 	clk_disable_unprepare(venc->core->dos_clk);
++	meson_venc_trace_stage(venc, "HCODEC powered off");
+ }
+ 
+ static int meson_venc_load_firmware(struct meson_venc_dev *venc)
+@@ -1089,6 +1135,7 @@
+ 	u32 val;
+ 	int ret;
+ 
++	meson_venc_trace_stage(venc, "requesting firmware");
+ 	ret = request_firmware(&fw, venc->variant->firmware, venc->dev);
+ 	if (ret)
+ 		return dev_err_probe(venc->dev, ret,
+@@ -1122,6 +1169,7 @@
+ 	memset(mc_addr, 0, MESON_VENC_MC_SIZE);
+ 	memcpy(mc_addr, fw->data, fw->size);
+ 	dma_wmb();
++	meson_venc_trace_stage(venc, "starting firmware DMA");
+ 	meson_venc_write(venc, HCODEC_MPSR, 0);
+ 	meson_venc_write(venc, HCODEC_CPSR, 0);
+ 	meson_venc_write(venc, HCODEC_ASSIST_MMC_CTRL1, 0x32);
+@@ -1137,6 +1185,8 @@
+ 					 MESON_VENC_DMA_TIMEOUT_US);
+ 	if (ret)
+ 		dev_err(venc->dev, "firmware DMA timed out\n");
++	else
++		meson_venc_trace_stage(venc, "firmware DMA complete");
+ 
+ free_dma:
+ 	dma_free_coherent(venc->core->dma_dev, MESON_VENC_MC_SIZE,
+@@ -1151,6 +1201,7 @@
+ 	struct meson_venc_dev *venc = ctx->venc;
+ 	int ret;
+ 
++	meson_venc_trace_stage(venc, "preparing HCODEC hardware");
+ 	ret = meson_venc_power_on(venc);
+ 	if (ret)
+ 		return ret;
+@@ -2134,7 +2185,11 @@
+ 		ctx->owns_hw = true;
+ 		meson_venc_reset_stream_state(ctx);
+ 
++		meson_venc_trace_stage(ctx->venc, "allocating encoder workspace");
+ 		ret = meson_venc_workspace_alloc(ctx);
++		if (!ret)
++			meson_venc_trace_stage(ctx->venc,
++					       "encoder workspace ready");
+ 		if (!ret)
+ 			ret = meson_venc_hw_prepare(ctx);
+ 		if (ret) {
+@@ -2387,8 +2442,18 @@
+ {
+ 	struct device *dev = &pdev->dev;
+ 	struct meson_codec_child_data *core = &venc->core_data;
+-
+-	core->dos_base = devm_platform_ioremap_resource_byname(pdev, "dos");
++	struct resource *res;
++
++	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "dos");
++	if (!res)
++		return dev_err_probe(dev, -EINVAL,
++				     "missing DOS register resource\n");
++	if (res->start != MESON8B_HCODEC_BASE ||
++	    resource_size(res) != MESON8B_HCODEC_SIZE)
++		return dev_err_probe(dev, -EINVAL,
++				     "invalid Meson8b DOS range %pr\n", res);
++
++	core->dos_base = devm_ioremap_resource(dev, res);
+ 	if (IS_ERR(core->dos_base))
+ 		return PTR_ERR(core->dos_base);
+ 
+@@ -2398,6 +2463,13 @@
+ 	if (IS_ERR(core->regmap_ao))
+ 		return dev_err_probe(dev, PTR_ERR(core->regmap_ao),
+ 				     "failed to get AO sysctrl\n");
++
++	venc->regmap_hhi =
++		syscon_regmap_lookup_by_phandle(dev->of_node,
++						"amlogic,hhi-sysctrl");
++	if (IS_ERR(venc->regmap_hhi))
++		return dev_err_probe(dev, PTR_ERR(venc->regmap_hhi),
++				     "failed to get HHI sysctrl\n");
+ 
+ 	core->canvas = meson_canvas_get(dev);
+ 	if (IS_ERR(core->canvas))
+diff --git a/Documentation/devicetree/bindings/media/amlogic,meson8b-hcodec.yaml b/Documentation/devicetree/bindings/media/amlogic,meson8b-hcodec.yaml
+--- a/Documentation/devicetree/bindings/media/amlogic,meson8b-hcodec.yaml
++++ b/Documentation/devicetree/bindings/media/amlogic,meson8b-hcodec.yaml
+@@ -44,6 +44,10 @@
+     $ref: /schemas/types.yaml#/definitions/phandle
+     description: Phandle to the always-on power control syscon
+ 
++  amlogic,hhi-sysctrl:
++    $ref: /schemas/types.yaml#/definitions/phandle
++    description: Phandle to the HHI clock-control syscon
++
+   amlogic,canvas:
+     $ref: /schemas/types.yaml#/definitions/phandle
+     description: Phandle to the Canvas LUT provider
+@@ -57,6 +61,7 @@
+   - clocks
+   - clock-names
+   - amlogic,ao-sysctrl
++  - amlogic,hhi-sysctrl
+   - amlogic,canvas
+ 
+ additionalProperties: false
+@@ -76,5 +81,6 @@
+         clocks = <&clkc CLKID_DOS>, <&clkc CLKID_VDEC_HCODEC>;
+         clock-names = "dos", "hcodec";
+         amlogic,ao-sysctrl = <&pmu>;
++        amlogic,hhi-sysctrl = <&hhi>;
+         amlogic,canvas = <&canvas>;
+     };
+diff --git a/arch/arm/boot/dts/amlogic/meson8b.dtsi b/arch/arm/boot/dts/amlogic/meson8b.dtsi
+--- a/arch/arm/boot/dts/amlogic/meson8b.dtsi
++++ b/arch/arm/boot/dts/amlogic/meson8b.dtsi
+@@ -267,6 +267,7 @@
+ 				 <&clkc CLKID_VDEC_HCODEC>;
+ 			clock-names = "dos", "hcodec";
+ 			amlogic,ao-sysctrl = <&pmu>;
++			amlogic,hhi-sysctrl = <&hhi>;
+ 			amlogic,canvas = <&canvas>;
+ 			status = "disabled";
+ 		};

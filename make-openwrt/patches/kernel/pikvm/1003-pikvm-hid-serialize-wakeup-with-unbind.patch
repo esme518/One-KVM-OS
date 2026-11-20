@@ -1,0 +1,128 @@
+Subject: [PATCH] usb: gadget: f_hid: serialize remote wakeup with unbind
+
+An open HID fd can outlive the configfs UDC binding. The PiKVM wakeup
+extension dereferences func.config->cdev->gadget before checking whether
+HID requests are still available, passing NULL to usb_gadget_wakeup()
+after configfs_composite_unbind() clears the gadget pointer.
+
+Keep a referenced gadget in the HID instance and serialize wakeup with
+bind/unbind using a separate mutex. Publish the reference before exposing
+the cdev, drain and detach it at unbind, and release it on bind failure.
+Detached writes return ESHUTDOWN without following the config/cdev chain.
+Keep wakeup best-effort and do not hold write_spinlock across controller
+callbacks. The entire fix lives in usb_f_hid; no core/DWC2 ABI changes.
+
+---
+diff --git a/drivers/usb/gadget/function/f_hid.c b/drivers/usb/gadget/function/f_hid.c
+--- a/drivers/usb/gadget/function/f_hid.c
++++ b/drivers/usb/gadget/function/f_hid.c
+@@ -73,6 +73,9 @@
+ 	bool				use_out_ep;
+ 	/* attempt to wake up the host before write */
+ 	bool				wakeup_on_write;
++	/* Serialize remote wakeup with bind/unbind, independently of I/O. */
++	struct mutex			wakeup_lock;
++	struct usb_gadget		*wakeup_gadget;
+ 
+ 	/* recv report */
+ 	spinlock_t			read_spinlock;
+@@ -465,22 +468,50 @@
+ 	wake_up(&hidg->write_queue);
+ }
+ 
++static void hidg_set_wakeup_gadget(struct f_hidg *hidg,
++				   struct usb_gadget *gadget)
++{
++	struct usb_gadget *old;
++
++	mutex_lock(&hidg->wakeup_lock);
++	old = hidg->wakeup_gadget;
++	hidg->wakeup_gadget = gadget ? usb_get_gadget(gadget) : NULL;
++	mutex_unlock(&hidg->wakeup_lock);
++
++	if (old)
++		usb_put_gadget(old);
++}
++
++static int hidg_wakeup_host(struct f_hidg *hidg)
++{
++	int ret = 0;
++
++	if (mutex_lock_interruptible(&hidg->wakeup_lock))
++		return -ERESTARTSYS;
++
++	/* An open HID fd can outlive its configfs UDC binding. */
++	if (!hidg->wakeup_gadget)
++		ret = -ESHUTDOWN;
++	else if (hidg->wakeup_on_write)
++		/* Wakeup is best-effort; the host may not have enabled it. */
++		usb_gadget_wakeup(hidg->wakeup_gadget);
++
++	mutex_unlock(&hidg->wakeup_lock);
++	return ret;
++}
++
+ static ssize_t f_hidg_write(struct file *file, const char __user *buffer,
+ 			    size_t count, loff_t *offp)
+ {
+ 	struct f_hidg *hidg  = file->private_data;
+-	struct usb_composite_dev *cdev = hidg->func.config->cdev;
+ 	struct usb_request *req;
+ 	unsigned long flags;
+ 	ssize_t status = -ENOMEM;
+ 
+-	/*
+-	 * remote wakeup is allowed only when the corresponding bit
+-	 * in config descriptor is set and wakeup_on_write is enabled.
+-     * FIXME: cdev->config can be NULLed on disconnect.
+-	 */
+-	if (hidg->wakeup_on_write /*&& cdev->config->bmAttributes & 0x20*/)
+-		usb_gadget_wakeup(cdev->gadget);
++	/* Do not hold write_spinlock: wakeup may invoke gadget resume. */
++	status = hidg_wakeup_host(hidg);
++	if (status)
++		return status;
+ 
+ 	spin_lock_irqsave(&hidg->write_spinlock, flags);
+ 
+@@ -1294,12 +1325,15 @@
+ 		goto fail_free_all;
+ 	hidg->cdev->ops = &f_hidg_fops;
+ 
++	/* Publish a referenced gadget before userspace can open the cdev. */
++	hidg_set_wakeup_gadget(hidg, c->cdev->gadget);
+ 	status = cdev_device_add(hidg->cdev, &hidg->dev);
+ 	if (status)
+ 		goto fail_free_all;
+ 
+ 	return 0;
+ fail_free_all:
++	hidg_set_wakeup_gadget(hidg, NULL);
+ 	destroy_workqueue(hidg->workqueue);
+ fail_free_descs:
+ 	usb_free_all_descriptors(f);
+@@ -1546,6 +1580,8 @@
+ {
+ 	struct f_hidg *hidg = func_to_hidg(f);
+ 
++	/* Drain wakeup before configfs clears or frees the composite device. */
++	hidg_set_wakeup_gadget(hidg, NULL);
+ 	cdev_device_del(hidg->cdev, &hidg->dev);
+ 	destroy_workqueue(hidg->workqueue);
+ 	usb_free_all_descriptors(f);
+@@ -1566,6 +1602,7 @@
+ 
+ 	mutex_lock(&opts->lock);
+ 
++	mutex_init(&hidg->wakeup_lock);
+ 	spin_lock_init(&hidg->write_spinlock);
+ 	spin_lock_init(&hidg->read_spinlock);
+ 	spin_lock_init(&hidg->get_report_spinlock);
+@@ -1624,6 +1661,7 @@
+ 
+ DECLARE_USB_FUNCTION_INIT(hid, hidg_alloc_inst, hidg_alloc);
+ MODULE_DESCRIPTION("USB HID function driver");
++MODULE_VERSION("wakeup-lifecycle-1");
+ MODULE_LICENSE("GPL");
+ MODULE_AUTHOR("Fabien Chouteau");
+ 

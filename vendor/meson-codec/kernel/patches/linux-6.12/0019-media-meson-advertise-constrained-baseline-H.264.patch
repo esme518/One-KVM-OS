@@ -1,0 +1,135 @@
+From: Meson Codec contributors <noreply@example.com>
+Date: Fri, 4 Sep 2026 07:30:00 +0800
+Subject: [PATCH 19/23] media: meson: advertise constrained baseline H.264
+
+The encoder firmware emits a Baseline stream using CAVLC, no B slices and a
+single reference frame, but leaves constraint_set0_flag and
+constraint_set1_flag clear. FFmpeg therefore classifies the SPS as ordinary
+Baseline. Its DXVA/D3D11 hardware decoder accepts Constrained Baseline,
+Main and High profiles, so it rejects this otherwise compatible stream
+during hardware decoder initialization.
+
+Set the two constraint flags in each firmware-generated SPS before the
+driver returns the IDR access unit. Expose the matching standard V4L2
+profile control.
+Fail the job if the firmware unexpectedly stops returning a Baseline SPS
+rather than silently advertising incorrect stream capabilities.
+
+Signed-off-by: Meson Codec contributors <noreply@example.com>
+---
+ .../amlogic/meson-venc/meson-venc.c          | 59 ++++++++++++++++----
+ 1 file changed, 50 insertions(+), 9 deletions(-)
+
+diff --git a/drivers/media/platform/amlogic/meson-venc/meson-venc.c b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+index 7e8cdcb..7442f18 100644
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -1233,36 +1233,76 @@ static int meson_venc_command(struct meson_venc_ctx *ctx, u32 command,
+ 	return 0;
+ }
+ 
+-static int meson_venc_clear_capture(struct vb2_v4l2_buffer *dst,
+-				    size_t offset, size_t length)
++static int meson_venc_finalize_headers(struct vb2_v4l2_buffer *dst,
++				       size_t headers, size_t header_span)
+ {
+ 	struct dma_buf *dbuf = dst->vb2_buf.planes[0].dbuf;
+-	void *vaddr;
++	u8 *data;
++	size_t offset;
++	bool found_sps = false;
+ 	int ret = 0;
+ 
+-	if (!length)
+-		return 0;
+-
+ 	if (dbuf) {
+ 		ret = dma_buf_begin_cpu_access(dbuf, DMA_BIDIRECTIONAL);
+ 		if (ret)
+ 			return ret;
+ 	}
+ 
+-	vaddr = vb2_plane_vaddr(&dst->vb2_buf, 0);
+-	if (!vaddr)
++	data = vb2_plane_vaddr(&dst->vb2_buf, 0);
++	if (!data) {
+ 		ret = -EFAULT;
+-	else
+-		memset(vaddr + offset, 0, length);
++		goto end_access;
++	}
+ 
++	/*
++	 * The Amlogic firmware emits Baseline syntax but leaves both Baseline
++	 * constraint bits clear. FFmpeg consequently classifies the stream as
++	 * unrestricted Baseline, while its DXVA/D3D11 hardware path accepts
++	 * Constrained Baseline, Main and High only. The generated stream already
++	 * obeys Constrained Baseline (CAVLC, no B slices, one reference frame), so
++	 * make the SPS declaration match the actual bitstream capabilities.
++	 */
++	for (offset = 0; offset + 7 <= headers; offset++) {
++		size_t nal;
++
++		if (data[offset] || data[offset + 1])
++			continue;
++		if (data[offset + 2] == 1)
++			nal = offset + 3;
++		else if (offset + 4 <= headers && !data[offset + 2] &&
++			 data[offset + 3] == 1)
++			nal = offset + 4;
++		else
++			continue;
++
++		if (nal + 4 > headers || (data[nal] & 0x1f) != 7)
++			continue;
++		if (data[nal + 1] != 66) {
++			ret = -EPROTO;
++			goto end_access;
++		}
++
++		data[nal + 2] |= BIT(7) | BIT(6);
++		found_sps = true;
++		break;
++	}
++
++	if (!found_sps) {
++		ret = -EPROTO;
++		goto end_access;
++	}
++
++	memset(data + headers, 0, header_span - headers);
++
++end_access:
+ 	if (dbuf) {
+ 		int end_ret;
+ 
+ 		end_ret = dma_buf_end_cpu_access(dbuf, DMA_BIDIRECTIONAL);
+ 		if (!ret)
+ 			ret = end_ret;
+ 	}
+ 
+ 	return ret;
+ }
+ 
+@@ -1514,6 +1554,6 @@ static int meson_venc_encode_idr(struct meson_venc_ctx *ctx,
+ 		return -EOVERFLOW;
+ 	}
+-	ret = meson_venc_clear_capture(dst, headers, header_span - headers);
++	ret = meson_venc_finalize_headers(dst, headers, header_span);
+ 	if (ret)
+ 		return ret;
+ 
+@@ -1718,8 +1758,9 @@ static int meson_venc_ctrls_init(struct meson_venc_ctx *ctx)
+ 			  V4L2_CID_MPEG_VIDEO_FORCE_KEY_FRAME, 0, 0, 0, 0);
+ 	v4l2_ctrl_new_std_menu(handler, NULL,
+ 			       V4L2_CID_MPEG_VIDEO_H264_PROFILE,
+-			       V4L2_MPEG_VIDEO_H264_PROFILE_BASELINE, 0,
+-			       V4L2_MPEG_VIDEO_H264_PROFILE_BASELINE);
++			       V4L2_MPEG_VIDEO_H264_PROFILE_CONSTRAINED_BASELINE,
++			       ~BIT_ULL(V4L2_MPEG_VIDEO_H264_PROFILE_CONSTRAINED_BASELINE),
++			       V4L2_MPEG_VIDEO_H264_PROFILE_CONSTRAINED_BASELINE);
+ 	v4l2_ctrl_new_std_menu(handler, NULL,
+ 			       V4L2_CID_MPEG_VIDEO_H264_LEVEL,
+ 			       V4L2_MPEG_VIDEO_H264_LEVEL_4_0,
+-- 
+2.39.5

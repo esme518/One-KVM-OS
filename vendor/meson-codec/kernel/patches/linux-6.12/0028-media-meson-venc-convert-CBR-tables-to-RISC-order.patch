@@ -1,0 +1,26 @@
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -491,6 +491,7 @@
+ {
+ 	struct meson_venc_workspace *ws = &ctx->workspace;
+ 	u8 *base = ws->vaddr + ws->cbr_offset;
++	u16 *risc = (u16 *)base;
+ 	unsigned int i;
+ 
+ 	/* The full GXL microcode selects macroblock QP and mode costs from
+@@ -518,6 +519,15 @@
+ 	 */
+ 	memset(base + MESON_VENC_CBR_TABLE_SIZE, 0xff,
+ 	       MESON_VENC_CBR_SIZE - MESON_VENC_CBR_TABLE_SIZE);
++
++	/* Match the BSP's ConvertTable2Risc(): the firmware reads four
++	 * 16-bit entries in reverse order within each 64-bit word. Uniform
++	 * QP/budget entries hide this requirement, but mode weights do not.
++	 */
++	for (i = 0; i < MESON_VENC_CBR_SIZE / sizeof(*risc); i += 4) {
++		swap(risc[i], risc[i + 3]);
++		swap(risc[i + 1], risc[i + 2]);
++	}
+ }
+ 
+ static void meson_venc_program_mfdin(struct meson_venc_ctx *ctx)

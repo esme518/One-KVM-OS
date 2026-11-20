@@ -1,0 +1,14 @@
+.git
+.codex*
+.agents
+work
+output
+node_modules
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.venv
+**/.env
+upgrade-server/data
+documents
+.oil-ui

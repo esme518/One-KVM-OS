@@ -1,0 +1,59 @@
+From: Meson Codec contributors <noreply@example.com>
+Date: Fri, 4 Sep 2026 08:15:00 +0800
+Subject: [PATCH 20/23] media: meson: default to bounded VBR
+
+Remote desktop streams are commonly static for long periods. Padding those
+frames to a constant bitrate wastes bandwidth without improving quality.
+
+Default the encoder to VBR. FFmpeg's v4l2m2m encoder currently sets the
+standard target-bitrate control but not bitrate mode or peak bitrate, so
+derive a peak of twice the target for clients which retain the default VBR
+mode. An explicit peak-bitrate control issued after the target still takes
+precedence.
+
+Signed-off-by: Meson Codec contributors <noreply@example.com>
+---
+ .../amlogic/meson-venc/meson-venc.c          | 19 +++++++++++++++++--
+ 1 file changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/media/platform/amlogic/meson-venc/meson-venc.c b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -1746,10 +1746,25 @@ static int meson_venc_s_ctrl(struct v4l2_ctrl *ctrl)
+ 		WRITE_ONCE(ctx->bitrate_mode, ctrl->val);
+ 		atomic_set(&ctx->rc_reset_pending, 1);
+ 		break;
+-	case V4L2_CID_MPEG_VIDEO_BITRATE:
++	case V4L2_CID_MPEG_VIDEO_BITRATE: {
++		u32 derived_peak;
++
+ 		WRITE_ONCE(ctx->bitrate, ctrl->val);
++		/*
++		 * FFmpeg's v4l2m2m encoder sets the target bitrate but does not
++		 * expose the standard bitrate-mode and peak-bitrate controls. Keep
++		 * the default VBR policy useful for those clients by allowing a
++		 * bounded 2x burst. A later explicit PEAK control still overrides it.
++		 */
++		if (READ_ONCE(ctx->bitrate_mode) ==
++		    V4L2_MPEG_VIDEO_BITRATE_MODE_VBR) {
++			derived_peak = min_t(u64, (u64)ctrl->val * 2,
++					     MESON_VENC_MAX_BITRATE);
++			WRITE_ONCE(ctx->peak_bitrate, derived_peak);
++		}
+ 		atomic_set(&ctx->rc_reset_pending, 1);
+ 		break;
++	}
+ 	case V4L2_CID_MPEG_VIDEO_BITRATE_PEAK:
+ 		WRITE_ONCE(ctx->peak_bitrate, ctrl->val);
+ 		atomic_set(&ctx->rc_reset_pending, 1);
+@@ -1794,7 +1809,7 @@ static int meson_venc_ctrls_init(struct meson_venc_ctx *ctx)
+ 	v4l2_ctrl_new_std_menu(handler, &meson_venc_ctrl_ops,
+ 			       V4L2_CID_MPEG_VIDEO_BITRATE_MODE,
+ 			       V4L2_MPEG_VIDEO_BITRATE_MODE_CQ, 0,
+-			       V4L2_MPEG_VIDEO_BITRATE_MODE_CQ);
++			       V4L2_MPEG_VIDEO_BITRATE_MODE_VBR);
+ 	v4l2_ctrl_new_std(handler, &meson_venc_ctrl_ops,
+ 			  V4L2_CID_MPEG_VIDEO_BITRATE,
+ 			  MESON_VENC_MIN_BITRATE, MESON_VENC_MAX_BITRATE,
+-- 
+2.47.2

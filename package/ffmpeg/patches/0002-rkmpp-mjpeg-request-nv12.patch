@@ -1,0 +1,52 @@
+Subject: [PATCH] rkmppdec: allow opting into NV12 from the JPEG postprocessor
+
+--- a/libavcodec/rkmppdec.h
++++ b/libavcodec/rkmppdec.h
+@@ -67,6 +67,7 @@
+     int            afbc;
+     int            fast_parse;
+     int            buf_mode;
++    int            mjpeg_output_nv12;
+ } RKMPPDecContext;
+ 
+ enum {
+@@ -101,6 +102,8 @@
+     { "buf_mode",   "Set the buffer mode for MPP decoder", OFFSET(buf_mode), AV_OPT_TYPE_INT, { .i64 = RKMPP_DEC_HALF_INTERNAL }, 0, 1, VD, "buf_mode" },
+         { "half",   "Half internal mode",                      0, AV_OPT_TYPE_CONST, { .i64 = RKMPP_DEC_HALF_INTERNAL }, 0, 0, VD, "buf_mode" },
+         { "ext",    "Pure external mode",                      0, AV_OPT_TYPE_CONST, { .i64 = RKMPP_DEC_PURE_EXTERNAL }, 0, 0, VD, "buf_mode" },
++    { "mjpeg_output_nv12", "Request NV12 from the MPP JPEG postprocessor",
++      OFFSET(mjpeg_output_nv12), AV_OPT_TYPE_BOOL, { .i64 = 0 }, 0, 1, VD },
+     { NULL }
+ };
+ 
+--- a/libavcodec/rkmppdec.c
++++ b/libavcodec/rkmppdec.c
+@@ -272,6 +272,15 @@
+ 
+     if (avctx->codec_id == AV_CODEC_ID_MJPEG) {
+         r->buf_mode = RKMPP_DEC_HALF_INTERNAL;
++        if (r->mjpeg_output_nv12) {
++            MppFrameFormat output = MPP_FMT_YUV420SP;
++            ret = r->mapi->control(r->mctx, MPP_DEC_SET_OUTPUT_FORMAT, &output);
++            if (ret != MPP_OK) {
++                av_log(avctx, AV_LOG_ERROR, "Failed to request NV12 JPEG output: %d\n", ret);
++                ret = AVERROR_EXTERNAL;
++                goto fail;
++            }
++        }
+ 
+         /* Misc buffer group: for info change frame and bitstream only */
+         ret = mpp_buffer_group_get_internal(&r->buf_group_misc, MPP_BUFFER_TYPE_DRM |
+@@ -845,6 +854,12 @@
+         }
+ 
+         pix_fmts[1] = rkmpp_get_av_format(mpp_fmt & MPP_FRAME_FMT_MASK);
++        if (avctx->codec_id == AV_CODEC_ID_MJPEG && r->mjpeg_output_nv12 &&
++            pix_fmts[1] != AV_PIX_FMT_NV12) {
++            av_log(avctx, AV_LOG_ERROR, "MPP JPEG decoder did not return requested NV12\n");
++            ret = AVERROR_EXTERNAL;
++            goto exit;
++        }
+ 
+         if (avctx->pix_fmt == AV_PIX_FMT_DRM_PRIME)
+             avctx->sw_pix_fmt = pix_fmts[1];

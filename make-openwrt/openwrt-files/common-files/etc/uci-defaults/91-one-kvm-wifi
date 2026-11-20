@@ -1,0 +1,6 @@
+#!/bin/sh
+# netifd generates the real radio path; leave association to the user.
+set -eu
+command -v wifi >/dev/null
+ls /sys/class/ieee80211/phy* >/dev/null 2>&1 || exit 1
+wifi config

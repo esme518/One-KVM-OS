@@ -1,0 +1,35 @@
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -368,7 +368,7 @@
+ 	.name = "gxm",
+ 	.firmware = "meson/venc/gxl_h264.bin",
+ 	.firmware_min_size = 24 * SZ_1K,
+-	.clock_rate = 500000000UL,
++	.clock_rate = 667000000UL,
+ 	.ao_sleep_reg = 0xe8,
+ 	.ao_iso_reg = 0xec,
+ 	.mfdin = {
+--- a/drivers/media/platform/amlogic/meson-venc/meson-wave420l.h
++++ b/drivers/media/platform/amlogic/meson-venc/meson-wave420l.h
+@@ -15,6 +15,8 @@
+ #define WAVE_STREAM_SIZE (11 * SZ_1M)
+ #define WAVE_MAX_REFS 4
+ #define WAVE_TIMEOUT_US 5000000
++/* Vendor GXM level 6: fixed PLL / 3, nominally 667 MHz. */
++#define WAVE_CLOCK_RATE 667000000UL
+ #define WAVE_INIT 0x0001
+ #define WAVE_SET_PARAM 0x0002
+ #define WAVE_FINI 0x0004
+@@ -185,10 +187,10 @@
+ 	ret = clk_prepare_enable(venc->core->dos_clk);
+ 	if (ret)
+ 		return ret;
+-	ret = clk_set_rate(venc->core->wave_cclk, 400000000);
++	ret = clk_set_rate(venc->core->wave_cclk, WAVE_CLOCK_RATE);
+ 	if (ret)
+ 		goto dos;
+-	ret = clk_set_rate(venc->core->wave_bclk, 400000000);
++	ret = clk_set_rate(venc->core->wave_bclk, WAVE_CLOCK_RATE);
+ 	if (ret)
+ 		goto dos;
+ 	ret = regmap_update_bits(venc->core->regmap_ao, 0xe8,

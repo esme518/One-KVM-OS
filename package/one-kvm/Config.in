@@ -1,0 +1,23 @@
+if PACKAGE_one-kvm
+
+config ONE_KVM_APPLICATION_VERSION
+	string "Version from the selected One-KVM Cargo.toml"
+	default "0.2.8"
+
+config ONE_KVM_PREBUILT_BINARY
+	string "Absolute path to musl One-KVM ELF binary"
+	default ""
+
+config ONE_KVM_PREBUILT_MANIFEST
+	string "Absolute path to validated binary manifest JSON"
+	default ""
+
+config ONE_KVM_RUNTIME_DEPENDS
+	string "Explicit OpenWrt runtime dependencies (+package syntax)"
+	default ""
+
+config ONE_KVM_VENTOY_RESOURCES
+	string "Absolute path to One-KVM Ventoy boot resources"
+	default ""
+
+endif

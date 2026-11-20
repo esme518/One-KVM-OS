@@ -1,0 +1,10 @@
+config globals 'globals'
+	option alt_config_file '/etc/docker/daemon.json'
+	option data_root '/mnt/shared/docker'
+	option storage_driver 'overlay2'
+	option log_level 'warn'
+	option iptables '1'
+
+config firewall 'firewall'
+	option device 'docker0'
+	list blocked_interfaces 'wan'

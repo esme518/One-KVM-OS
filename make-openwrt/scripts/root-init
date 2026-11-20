@@ -1,0 +1,38 @@
+#!/bin/sh
+# Resolve filesystem UUIDs before handing control to OpenWrt's init.
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+panic() { echo "One-KVM initramfs: $*"; exec /bin/sh; }
+/bin/busybox mount -t proc proc /proc || panic 'cannot mount proc'
+/bin/busybox mount -t sysfs sysfs /sys || panic 'cannot mount sysfs'
+/bin/busybox mount -t devtmpfs devtmpfs /dev || panic 'cannot mount devtmpfs'
+read -r arguments </proc/cmdline
+root_spec= root_type= root_flags= mode=ro
+for argument in $arguments; do
+    case "$argument" in
+        root=*)
+            [ -z "$root_spec" ] || panic 'duplicate root argument'
+            root_spec="${argument#root=}" ;;
+        rootfstype=*) root_type="${argument#rootfstype=}" ;;
+        rootflags=*) root_flags="${argument#rootflags=}" ;;
+        rw|ro) mode="$argument" ;;
+    esac
+done
+case "$root_spec" in UUID=*|PARTUUID=*) ;; *) panic 'expected root UUID or PARTUUID' ;; esac
+[ "$root_type" = btrfs ] || panic 'expected Btrfs root'
+attempt=0
+while [ "$attempt" -lt 60 ]; do
+    root_device="$(/usr/sbin/blkid -c /dev/null -t "$root_spec" -o device 2>/dev/null)"
+    # Multiple matches must never silently select the wrong disk.
+    case "$root_device" in *'
+'*) panic 'ambiguous root UUID; disconnect duplicate images' ;; esac
+    [ -b "$root_device" ] && break
+    attempt=$((attempt + 1))
+    /bin/busybox sleep 1
+done
+[ -b "$root_device" ] || panic 'root device not found after 60 seconds'
+/bin/busybox mount -t btrfs -o "$mode${root_flags:+,$root_flags}" "$root_device" /newroot || panic 'cannot mount root'
+[ -x /newroot/sbin/init ] || panic 'root init is missing'
+for filesystem in dev proc sys; do
+    /bin/busybox mount -o move "/$filesystem" "/newroot/$filesystem" || panic "cannot move $filesystem"
+done
+exec /bin/busybox switch_root /newroot /sbin/init

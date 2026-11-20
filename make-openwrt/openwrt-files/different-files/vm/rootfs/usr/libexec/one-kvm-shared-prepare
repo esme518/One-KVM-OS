@@ -1,0 +1,19 @@
+#!/bin/sh
+# The VM packer creates an ext4 data partition on the boot disk.
+set -eu
+root_id="$(awk '$5 == "/" { print $3; exit }' /proc/self/mountinfo)"
+root_device="/dev/$(basename "$(readlink -f "/sys/dev/block/$root_id")")"
+case "$root_device" in
+    /dev/nvme*n*p[23]) disk="${root_device%p?}"; boot_device="${disk}p1"; shared_device="${disk}p4" ;;
+    /dev/[hsv]d[a-z][23]) disk="${root_device%?}"; boot_device="${disk}1"; shared_device="${disk}4" ;;
+    *) logger -t one-kvm-shared "Unsupported VM root device: $root_device"; exit 1 ;;
+esac
+mkdir -p /mnt/shared
+mkdir -p /boot
+awk '$2 == "/boot" && $3 == "vfat" {found=1} END {exit !found}' /proc/mounts || \
+    mount -t vfat -o noatime "$boot_device" /boot
+/usr/libexec/one-kvm-shared-ready && exit 0
+[ "$(blkid -s LABEL -o value "$shared_device")" = ONEKVM_DATA ]
+[ "$(blkid -s TYPE -o value "$shared_device")" = ext4 ]
+mount -t ext4 -o noatime "$shared_device" /mnt/shared
+/usr/libexec/one-kvm-shared-ready

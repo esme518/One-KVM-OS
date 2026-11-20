@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: One-KVM <one-kvm@local>
+Date: Wed, 24 Sep 2025 00:00:00 +0800
+Subject: ARM: dts: meson8b: onecloud: Lock CPU frequency to 1488MHz
+
+Keep only the opp-1488000000 operating point and remove every other OPP
+from cpu_opp_table so the cpufreq-dt driver sees a single available
+frequency and pins all four CPUs to 1488 MHz @ 1140 mV.
+
+Note: with a single OPP the passive (80 C) / hot (90 C) cpufreq cooling
+maps can no longer lower the CPU frequency; only the 110 C critical
+shutdown still protects the SoC. The Mali GPU keeps its own OPP table.
+
+---
+ arch/arm/boot/dts/amlogic/meson8b-onecloud.dts | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/arch/arm/boot/dts/amlogic/meson8b-onecloud.dts b/arch/arm/boot/dts/amlogic/meson8b-onecloud.dts
+index 111111111111..222222222222 100644
+--- a/arch/arm/boot/dts/amlogic/meson8b-onecloud.dts
++++ b/arch/arm/boot/dts/amlogic/meson8b-onecloud.dts
+@@ -188,6 +188,21 @@
+ &cpu0 {
+ 	cpu-supply = <&vcc_core>;
+ };
+ 
++&cpu_opp_table {
++	/delete-node/ opp-96000000;
++	/delete-node/ opp-192000000;
++	/delete-node/ opp-312000000;
++	/delete-node/ opp-408000000;
++	/delete-node/ opp-504000000;
++	/delete-node/ opp-600000000;
++	/delete-node/ opp-720000000;
++	/delete-node/ opp-816000000;
++	/delete-node/ opp-1008000000;
++	/delete-node/ opp-1200000000;
++	/delete-node/ opp-1320000000;
++	/delete-node/ opp-1536000000;
++};
++
+ &saradc {
+ 	status = "okay";
+ 	vref-supply = <&vcc_1v8>;
+-- 
+Armbian

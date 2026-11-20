@@ -1,0 +1,7 @@
+# Do not accidentally commit complete reference images or expanded binary caches.
+*.img
+*.img.xz
+*.raw
+*.bin
+*.deb
+.cache/

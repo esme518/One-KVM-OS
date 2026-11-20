@@ -1,0 +1,2142 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "ophub_openwrt": {
+      "url": "https://github.com/ophub/amlogic-s9xxx-openwrt.git",
+      "commit": "30f81d60774bfc00865e16bfb33d6c80a1261033"
+    },
+    "luci_amlogic": {
+      "url": "https://github.com/ophub/luci-app-amlogic.git",
+      "commit": "d37c196887b2513e76d894798486b0bd00ea819b"
+    },
+    "ophub_armbian": {
+      "url": "https://github.com/ophub/amlogic-s9xxx-armbian.git",
+      "commit": "7d81e3444ce98a4ce358835b71b806350c84d985"
+    },
+    "uboot": {
+      "url": "https://github.com/ophub/u-boot.git",
+      "commit": "79577c51da4fafb53a91b6482daafd356aba05ac"
+    },
+    "firmware": {
+      "url": "https://github.com/ophub/firmware.git",
+      "commit": "df08385ee3440292731706ffb8143722d357c82f"
+    }
+  },
+  "files": {
+    "upstream/ophub_openwrt/LICENSE": {
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "size": 18092
+    },
+    "upstream/ophub_openwrt/make-openwrt/openwrt-files/platform-files/amlogic/rootfs/etc/inittab": {
+      "sha256": "16d3822b3a739dc73a80e0cb11febe490335142ee911e6894c80964fdd075743",
+      "size": 148
+    },
+    "upstream/ophub_openwrt/make-openwrt/openwrt-files/common-files/etc/model_database.conf": {
+      "sha256": "0df82f69afdf94a7dc359d3b8215e0e942eccd391785b4061709213a035c7291",
+      "size": 150076
+    },
+    "upstream/ophub_openwrt/make-openwrt/openwrt-files/common-files/usr/sbin/openwrt-tf": {
+      "sha256": "467385aa19a8336bb29a42fd02898bfbc70a1d5c6ce1ff65c648a4257f026e11",
+      "size": 6214
+    },
+    "upstream/luci_amlogic/LICENSE": {
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "size": 18092
+    },
+    "upstream/luci_amlogic/luci-app-amlogic/root/usr/sbin/openwrt-install-amlogic": {
+      "sha256": "7a4e71d3f6a82f2905d6ad7a274e670c44a88b8c0b1fda2b725af0a9b98ad632",
+      "size": 21817
+    },
+    "upstream/luci_amlogic/luci-app-amlogic/root/usr/sbin/openwrt-backup": {
+      "sha256": "fba91292c63f836cbf20764588c4464b91c48813c66be36ed56673a7beb28446",
+      "size": 22739
+    },
+    "upstream/ophub_armbian/LICENSE": {
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "size": 18092
+    },
+    "upstream/ophub_armbian/build-armbian/armbian-files/platform-files/amlogic/bootfs/boot.cmd": {
+      "sha256": "e9c6a8f98f30d96ede23f5a82db34e03893940cf9a73e1ed89cb21483ee12814",
+      "size": 1051
+    },
+    "upstream/ophub_armbian/build-armbian/armbian-files/platform-files/amlogic/bootfs/boot.scr": {
+      "sha256": "4cee929f3961b46effcc9eb0e5d520fffc5b5c06c862a69730d37d27170c8408",
+      "size": 1123
+    },
+    "upstream/ophub_armbian/build-armbian/armbian-files/platform-files/amlogic/bootfs/s905_autoscript.cmd": {
+      "sha256": "ed689a973d32a461f31e9a62cbdde5043c062652c5beb7924839d93da4430627",
+      "size": 1279
+    },
+    "upstream/ophub_armbian/build-armbian/armbian-files/platform-files/amlogic/bootfs/s905_autoscript": {
+      "sha256": "61fd96c0eb9913b3eb376c3805a2cda58e55fba69fae9bb8ff794b96daebc7c1",
+      "size": 1351
+    },
+    "upstream/ophub_armbian/build-armbian/armbian-files/platform-files/amlogic/bootfs/aml_autoscript.cmd": {
+      "sha256": "2247da19713846aa4c33338c3ca28a0ce4c93eed2866f82c680f03bd0303699f",
+      "size": 637
+    },
+    "upstream/ophub_armbian/build-armbian/armbian-files/platform-files/amlogic/bootfs/aml_autoscript": {
+      "sha256": "8410022cf2f8c6a64df490d1f489915bbd019dad99730d8b09852661ce7e6e91",
+      "size": 709
+    },
+    "upstream/ophub_armbian/build-armbian/armbian-files/platform-files/amlogic/bootfs/emmc_autoscript.cmd": {
+      "sha256": "26743987a269dba16a9cd2e56515acf26daedc39e1675cfd86f9d3f315ae0795",
+      "size": 759
+    },
+    "upstream/ophub_armbian/build-armbian/armbian-files/platform-files/amlogic/bootfs/emmc_autoscript": {
+      "sha256": "25ea0ba2b5d6cacb07953e30ea4558effeba593a95a05a36a8bc3d494f50f90a",
+      "size": 831
+    },
+    "upstream/ophub_armbian/build-armbian/armbian-files/platform-files/amlogic/bootfs/boot-emmc.cmd": {
+      "sha256": "6a1d2600e5b82fe80a7133c9f540d0d7618d9250e53a9300c89024d5a6e168be",
+      "size": 953
+    },
+    "upstream/ophub_armbian/build-armbian/armbian-files/platform-files/amlogic/bootfs/boot-emmc.scr": {
+      "sha256": "051b13f6f5f85624a253198d3048ed6e0d00fa65654a049ed77d5ab2a054478e",
+      "size": 1025
+    },
+    "upstream/ophub_armbian/build-armbian/armbian-files/platform-files/amlogic/bootfs/boot-emmc.ini": {
+      "sha256": "2e5a4a6312cf7de56157660a29a09fe7b9142eb5ef7a2c21063aacbde96f6d4f",
+      "size": 571
+    },
+    "upstream/uboot/LICENSE": {
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "size": 18092
+    },
+    "upstream/uboot/u-boot/amlogic/bootloader/u-boot-2015-phicomm-n1.bin": {
+      "sha256": "e8a5d40e7bf76e3f5fcbdfc7f6e65ff1a57b302bcf174a116a2cb9322d88bef9",
+      "size": 4194304,
+      "bundle": "upstream-binaries"
+    },
+    "upstream/uboot/u-boot/amlogic/overload/u-boot-n1.bin": {
+      "sha256": "5094d8144688c5fc20424497afb11b04187c9efdf8adf95cd2a9fbbd951b8cfc",
+      "size": 702771,
+      "bundle": "upstream-binaries"
+    },
+    "upstream/uboot/u-boot/amlogic/overload/u-boot-zyxq.bin": {
+      "sha256": "3df7343e56116244b2d2d2fa8bcdbf411c088667bfc850f163d3b0b8caca29aa",
+      "size": 703444,
+      "bundle": "upstream-binaries"
+    },
+    "upstream/firmware/LICENSE": {
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "size": 18092
+    },
+    "upstream/firmware/firmware/brcm/brcmfmac43455-sdio.bin": {
+      "sha256": "0f1817f50649df707f521dec9f2d5905e4c01939c8aabfa9a06b2ce0a36952ee",
+      "size": 600487,
+      "bundle": "upstream-binaries"
+    },
+    "upstream/firmware/firmware/brcm/brcmfmac43455-sdio.phicomm,n1.bin": {
+      "sha256": "0f1817f50649df707f521dec9f2d5905e4c01939c8aabfa9a06b2ce0a36952ee",
+      "size": 600487,
+      "bundle": "upstream-binaries"
+    },
+    "upstream/firmware/firmware/brcm/brcmfmac43455-sdio.phicomm,n1.txt": {
+      "sha256": "2c4ea894feaa1ef8bb3d6040589b12e65533419f33b365342bb570ce0e021577",
+      "size": 2047
+    },
+    "upstream/firmware/firmware/brcm/brcmfmac43455-sdio.txt": {
+      "sha256": "2c4ea894feaa1ef8bb3d6040589b12e65533419f33b365342bb570ce0e021577",
+      "size": 2047
+    },
+    "upstream/firmware/firmware/brcm/brcmfmac43455-sdio.clm_blob": {
+      "sha256": "8e2250518bc789e53109728c3c0a6124bc3801a75a1cb4966125753cf1f0252e",
+      "size": 14036
+    }
+  },
+  "bundles": {
+    "upstream-binaries": {
+      "path": "upstream-binaries.tar.xz",
+      "sha256": "1314d5a4347878be4b6d280d3a26a4bc24db456d331e9310bd3cae0631c4ad90",
+      "size": 1803208,
+      "files": {
+        "upstream/uboot/u-boot/amlogic/bootloader/u-boot-2015-phicomm-n1.bin": {
+          "sha256": "e8a5d40e7bf76e3f5fcbdfc7f6e65ff1a57b302bcf174a116a2cb9322d88bef9",
+          "size": 4194304
+        },
+        "upstream/uboot/u-boot/amlogic/overload/u-boot-n1.bin": {
+          "sha256": "5094d8144688c5fc20424497afb11b04187c9efdf8adf95cd2a9fbbd951b8cfc",
+          "size": 702771
+        },
+        "upstream/uboot/u-boot/amlogic/overload/u-boot-zyxq.bin": {
+          "sha256": "3df7343e56116244b2d2d2fa8bcdbf411c088667bfc850f163d3b0b8caca29aa",
+          "size": 703444
+        },
+        "upstream/firmware/firmware/brcm/brcmfmac43455-sdio.bin": {
+          "sha256": "0f1817f50649df707f521dec9f2d5905e4c01939c8aabfa9a06b2ce0a36952ee",
+          "size": 600487
+        },
+        "upstream/firmware/firmware/brcm/brcmfmac43455-sdio.phicomm,n1.bin": {
+          "sha256": "0f1817f50649df707f521dec9f2d5905e4c01939c8aabfa9a06b2ce0a36952ee",
+          "size": 600487
+        }
+      },
+      "source": {
+        "repositories": [
+          "uboot",
+          "firmware"
+        ],
+        "versions": "sources in manifest.json"
+      }
+    },
+    "orangepi-zero-kernel-inputs": {
+      "path": "orangepi-zero-kernel-inputs.tar.xz",
+      "sha256": "688050243a01953de7751b8099edf3ef08ccd377a8e445839314b359c9d6b041",
+      "size": 393508,
+      "files": {
+        "LICENSE": {
+          "sha256": "39db8f9acf036595a2566ea3fe560bc7bd65d8749f088e0f4a4ef2f8a6cb4b34",
+          "size": 18026
+        },
+        "config/kernel/linux-sunxi-current.config": {
+          "sha256": "06b7026f2a04d7b4fddc9f5165a7d59a8386117f7020d49fc9f165ed4d44637e",
+          "size": 72103
+        },
+        "patch/kernel/archive/sunxi-6.12/series.conf": {
+          "sha256": "3ec25ca0a185f67dd04ae2c16d928a8a0b0b3c6ac7c2a32ca400b36fc5233414",
+          "size": 34466
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/net-wireless-brcmfmac-Add-support-for-detecting-AP6275P.patch": {
+          "sha256": "960f54160eed6a51113f4887fb0b6c7841538e86c50736fa7418a5c153d55a1b",
+          "size": 3822
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/net-wireless-brcmfmac-Add-optional-32k-clock-enable-support.patch": {
+          "sha256": "e052dfc86344a5a3d6339b74ec74e052452dcd61d4a0b4d7b465d946e738c988",
+          "size": 1672
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-ov5640-Experiment-Try-to-disable-denoising-sharpening.patch": {
+          "sha256": "d9b45cca6911c415b058946600fe39fc9f475e5eb565a19e7889f391c6532ee0",
+          "size": 1388
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-ov5640-Sleep-after-poweroff-to-ensure-next-poweron-is-not.patch": {
+          "sha256": "4b6a672ab530af9597ebdc7a8db7dc04bb2c1ad53988b0bab2e232b9e325b13d",
+          "size": 998
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-ov5640-Don-t-powerup-the-sensor-during-driver-probe.patch": {
+          "sha256": "147783db26636e5e5e322f7f58e90877dbe5e788584d47711b3f57714af7c4ef",
+          "size": 3222
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-ov5640-set-default-ae-target-lower.patch": {
+          "sha256": "1b3d387d3bf337feb5507790af49251cb56d08b910b9dab8950584d164fc7cf5",
+          "size": 879
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-ov5640-Improve-error-reporting.patch": {
+          "sha256": "1e49add11cdd20460cec58f869f581fc6375ebc61750cb7dafac4adfebca280b",
+          "size": 1216
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-ov5640-Implement-autofocus.patch": {
+          "sha256": "9e5c426762cdfe9a0bac37fd58616fa62616368f22a72f7303dc788b6a539abc",
+          "size": 11264
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-ov5640-Improve-firmware-load-time.patch": {
+          "sha256": "261bc7e760bc6d8a6131dcbe53679d93f4a1854dcc80526c366fc7e9c5e27e28",
+          "size": 5313
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-ov5640-Fix-focus-commands-blocking-until-complete.patch": {
+          "sha256": "8125b10e402fbe5d1d4bbac93d8d6e0d7ee2a6833579d36718fcc4fa196ff469",
+          "size": 2751
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-ov5640-Add-read-only-property-for-vblank.patch": {
+          "sha256": "854a4d681521d9908a88ef5019a1c245b004bc2abd4527218ef709b7a2004511",
+          "size": 861
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-ov5640-use-pm_runtime_force_suspend-resume-for-system-sus.patch": {
+          "sha256": "2e8b72fee15f110270278b62aa8ec175773fb98b20579d28d4ca1f939a60c344",
+          "size": 1098
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-sun6i-csi-capture-Use-subdev-operation-to-access-bridge-f.patch": {
+          "sha256": "3e57a6be0a8c831740ff1256d347dff497fe74917710c355e1ddabf52a9b82fe",
+          "size": 5154
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-sun6i-csi-subdev-Use-subdev-active-state-to-store-active-.patch": {
+          "sha256": "ac601e88f5ea09c4031d728b6a2eb67f25ae9149866aa6643924af72a46b8f06",
+          "size": 12695
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-sun6i-csi-merge-sun6i_csi_formats-and-sun6i_csi_formats_m.patch": {
+          "sha256": "2ebacdbc6c0f39f84e3893191691cc73b3495d69aba8efe0911e8acd3c128fc8",
+          "size": 17265
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-sun6i-csi-add-V4L2_CAP_IO_MC-capability.patch": {
+          "sha256": "8d943b55b3208c190e35008c1e810bae71fbea25d5cde6bb0f65996bb9376589",
+          "size": 2603
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-sun6i-csi-implement-vidioc_enum_framesizes.patch": {
+          "sha256": "1ce54a4f1ee187bd308b367a119dac5c32fc9517788b610f4138963766ac31c1",
+          "size": 2372
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-sun6i-csi-Add-multicamera-support-for-parallel-bus.patch": {
+          "sha256": "f45d2591cfa175a485eee3ca7889702ffa36e4944739dcf7ff49fc8dc2a5ccb6",
+          "size": 6118
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/nfc-pn544-Add-support-for-VBAT-PVDD-regulators.patch": {
+          "sha256": "f3eb47022248a5c3361227e247dce101243f173c7dd2bdc48741ca6b0da7c168",
+          "size": 3194
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/bluetooth-bcm-Restore-drive_rts_on_open-true-behavior-on-bcm207.patch": {
+          "sha256": "655277decaf0a48b07d165a897c251b589c1b89acff7cb8f6a01a6ccab864339",
+          "size": 1156
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/mmc-add-delay-after-power-class-selection.patch": {
+          "sha256": "7286f841fa1ac2b6ca72445906291ce0763979fee85748f841046bb0880a702e",
+          "size": 1058
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-tbs-a711-Add-PN544-NFC-support.patch": {
+          "sha256": "7588e83521955f7a072518bac49836ee64cfbfd99d1d8fb72d609b87567f5600",
+          "size": 1964
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-tbs-a711-Add-powerup-down-support-for-the-3G.patch": {
+          "sha256": "89a0241723723207d92296ffa3f92c8e8a2085b8e19693c74c932de9eb651631",
+          "size": 1832
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-Add-cedrus-video-codec-support-to-A83T-untes.patch": {
+          "sha256": "c0d3d60d17432db63b6e25474f8cc786d64c239234e4a3189723f6aff68fcac9",
+          "size": 1171
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-suni-a83t-Add-i2s0-pins.patch": {
+          "sha256": "9439fd7b12f8efee11df6262bac70918476a3ca74ccb3ce3ef598bed2a34d030",
+          "size": 877
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-tbs-a711-Add-sound-support-via-AC100-codec.patch": {
+          "sha256": "44f42b953ff574d69a9e92ec2ea6ceb6ea7985f92864c4a01cf618fbd8f1284b",
+          "size": 3435
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-tbs-a711-Add-regulators-to-the-accelerometer.patch": {
+          "sha256": "e0b5619b465a5dcf71f8a59b03e554b432057c93f65a353eb3d30052c363a730",
+          "size": 1075
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-tbs-a711-Add-camera-sensors-HM5065-GC2145.patch": {
+          "sha256": "773c670f6bfbf9abf5ba55da43a82fe3a8abda358d72e0b5483bd636a6e4e32c",
+          "size": 4650
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-tbs-a711-Add-flash-led-support.patch": {
+          "sha256": "9fbdc5d80091c6df81298a0b9fe6b2241691197a7e29a99a8190e3591b22ec6c",
+          "size": 925
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/dt-bindings-input-gpio-vibrator-Don-t-require-enable-gpios.patch": {
+          "sha256": "88d6a628c1d770aaf65f906caced20a361ec12cad1af7ac1db1569e168015ddc",
+          "size": 1064
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-gpio-vibra-Allow-to-use-vcc-supply-alone-to-control-the-v.patch": {
+          "sha256": "07a0c72c68e8320bd8e7e7946fda141671c8a1708d1ed7324c60d6776bdc4259",
+          "size": 2589
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-tbs-a711-Add-support-for-the-vibrator-motor.patch": {
+          "sha256": "f73f0a5f1daf6c99c41e036936ee092a75ed8bd34fda16482c192ea555e7cdeb",
+          "size": 1299
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-tbs-a711-Increase-voltage-on-the-vibrator.patch": {
+          "sha256": "8fae5c022f31831ef99ce340be14bf99a48304d7c7a1c94a91b4e668a2585dda",
+          "size": 1017
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/dt-bindings-leds-Add-a-binding-for-AXP813-charger-led.patch": {
+          "sha256": "a22077e44b27b256007c78eaf0a5206c31e784b0acaed2db1afe3a2a259832b9",
+          "size": 1417
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/leds-axp20x-Support-charger-LED-on-AXP20x-like-PMICs.patch": {
+          "sha256": "154dfaaa93cc1ab7fedf94a7953bb65c3900a77e0838fc20507b49b58cde8b34",
+          "size": 9785
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-axp813-Add-charger-LED.patch": {
+          "sha256": "4e3a0eada7572269f50c20dd62f557fad1272d6b6460cce537791365f46e773c",
+          "size": 898
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-tbs-a711-Enable-charging-LED.patch": {
+          "sha256": "c72ed6904acd640979690ff7d2681167944c51f71570bc2c9a621cb912cb9485",
+          "size": 971
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/MAINTAINERS-Add-entry-for-Himax-HM5065.patch": {
+          "sha256": "663e8763c4eced3a12f5ae813866d6a9f892687b44c78ea6701c3d74357cf070",
+          "size": 797
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/dt-bindings-media-Add-bindings-for-Himax-HM5065-camera-sensor.patch": {
+          "sha256": "08d932f476a30a0a3f7b13a0a85c0cf57aee538dc0d56509225be4d09de394c6",
+          "size": 2354
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/hm5065-yaml-bindings-wip.patch": {
+          "sha256": "13fb305f30e9cd809e4ba550350e7afa75fce64aa5881c79dbf04ffab70dcf39",
+          "size": 2831
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-hm5065-Add-subdev-driver-for-Himax-HM5065-camera-sensor.patch": {
+          "sha256": "3966dc393ca0e6c2374103e62bfa102ad94ec8c4e077119ad27df0dbf864c02b",
+          "size": 64791
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-i2c-gc2145-Move-upstream-driver-out-of-the-way.patch": {
+          "sha256": "daf23775bc680eade19fe4c3bb89072b17d739826cd1a6811bc4749a3870e7e5",
+          "size": 1934
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-gc2145-Galaxycore-camera-module-driver.patch": {
+          "sha256": "d6d02ca97e9d9c2a45003f97825397dc3bcae642b6d8d7afe18f922bd5a4ccfe",
+          "size": 59653
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-gc2145-Added-BGGR-bayer-mode.patch": {
+          "sha256": "2f8a61783e20d3266da83ef3a3109e52cd09143787dece077554e1662f1632ec",
+          "size": 933
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-gc2145-Disable-debug-output.patch": {
+          "sha256": "690b73e1994f116e9c537825fbf66ac240b3f7d3c8f53bdfbdd75746ce25ca5d",
+          "size": 1014
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-gc2145-Add-PIXEL_RATE-HBLANK-and-VBLANK-controls.patch": {
+          "sha256": "4bab464a814ab1781c0734d4a13d3f1a5b308039eb1a927580426302bbecc30e",
+          "size": 16383
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-gc2145-implement-system-suspend.patch": {
+          "sha256": "c6ad3c087e8580b510badacd3c3558b4d38eb445798a505c58056a00fe39c0e5",
+          "size": 1989
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-gc2145-fix-white-balance-colors.patch": {
+          "sha256": "12a5fd2b8f33af3f11ce38caf18477abbc0371cf192780bca669a683fdb3ad28",
+          "size": 6853
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-i2c-gc2145-Parse-and-register-properties.patch": {
+          "sha256": "dd26cdf0db66bd52af0eee5784fec17c05ed82d36b02f77617eecb7ffc948880",
+          "size": 1429
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/mailbox-Allow-to-run-mailbox-while-timekeeping-is-suspended.patch": {
+          "sha256": "a046a6cb17583eb6edb689013babea14c911def13eee334b0498980cc2135ca7",
+          "size": 1915
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-sunxi-Add-experimental-suspend-to-memory-implementation-for.patch": {
+          "sha256": "6ec5a2612c72e74fc1d4913fa2075298a0f203a44f233ef9c350a110a6fbf021",
+          "size": 2224
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-sunxi-sunxi_cpu0_hotplug_support_set-is-not-supported-on-A8.patch": {
+          "sha256": "d0f405983b6ee9e33e390f598abf0191abb972b81a10057346b80711c65d9a42",
+          "size": 879
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/firmware-scpi-Add-support-for-sending-a-SCPI_CMD_SET_SYS_PWR_ST.patch": {
+          "sha256": "8322a532d4d3fcc928c9a7a3d572125a7da7f39bc177b9234f8e1ac8a87c1729",
+          "size": 2845
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-sunxi-Use-SCPI-to-send-suspend-message-to-SCP-on-A83T.patch": {
+          "sha256": "50d080a821966b36a808b9e4a9851edfff2b589186243bac3af05293a4dfeb38",
+          "size": 1463
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/gnss-ubx-Send-soft-powerdown-message-on-suspend.patch": {
+          "sha256": "1b0fc8089ee630b2f26c50689bfe0ca73357be7e7702b61839eff63824c74411",
+          "size": 1698
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/clk-sunxi-ng-Export-CLK_DRAM-for-devfreq.patch": {
+          "sha256": "f8ac851250e6f08ae956fb3b59a69d1cf8197dc323bf47cc0fb72161a4486f8d",
+          "size": 1667
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-Add-MBUS-node.patch": {
+          "sha256": "0976b527b87731a824ec5f6210a9ec0e23be36de1be963946bbb8a7624b46408",
+          "size": 1196
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/clk-sunxi-ng-Set-maximum-P-and-M-factors-to-1-for-H3-pll-cpux-c.patch": {
+          "sha256": "65a615e5fbe3e6124754e638a1ed0bbddaa75af27b2e06f086eb0f79bd19e5fe",
+          "size": 1817
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/clk-sunxi-ng-Don-t-use-CPU-PLL-gating-and-CPUX-reparenting-to-H.patch": {
+          "sha256": "529a9f36e76d71b830d3f68d3e74724f712b94b9bd49938b9ee988f330838b0a",
+          "size": 1677
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-h3-Use-my-own-more-aggressive-OPPs-on-H3.patch": {
+          "sha256": "655ad357174c4671179372fb52e74a05f41c9b0dac7c0dd48dd384339a9a44f2",
+          "size": 2090
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-h5-Use-my-own-more-aggressive-OPPs-on-H5.patch": {
+          "sha256": "04c508eb34ec9bf3591da8350f25d5ebdffa264e62f401a6aa183f296355f15e",
+          "size": 3044
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-h3-orange-pi-pc-Increase-max-CPUX-voltage-to-1.4V.patch": {
+          "sha256": "f8dd1d15e7f9aacf19e607f893a111d483f742865fefac2b1ae2d99dafa0a8ad",
+          "size": 1139
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-Improve-CPU-OPP-tables-go-up-to-1.8GHz.patch": {
+          "sha256": "4b495eacf2e89f9f2c4f122584d9436407d989b352e4d3e110b1e77babd8afcb",
+          "size": 3624
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/cpufreq-sun50i-Show-detected-CPU-bin-for-easier-debugging.patch": {
+          "sha256": "39b55560b64376b9b3fa3f40dadea0f4bb20af0d19ef0859597360cd2bdb08c5",
+          "size": 978
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/net-stmmac-sun8i-Use-devm_regulator_get-for-PHY-regulator.patch": {
+          "sha256": "0b5dd1dbb3e9ce9d0fb6b290f79e7826344cf674562fe6ff73907ac9c08d806e",
+          "size": 2954
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/net-stmmac-sun8i-Rename-PHY-regulator-variable-to-regulator_phy.patch": {
+          "sha256": "364ba6d9aabf4dd40a83bfd04b61d054041c4833519372e5726fcd1bc6dcd408",
+          "size": 2966
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/net-stmmac-sun8i-Add-support-for-enabling-a-regulator-for-PHY-I.patch": {
+          "sha256": "01f99d0c4a2e846bb6e76a18beaeeaaaa2082d7ae90bccbedae827d70c0c04e4",
+          "size": 3346
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-allwinner-orange-pi-3-Enable-ethernet.patch": {
+          "sha256": "45f2cc8ad60587e7438cb9c15dc5212b2d536600818babf17b366306dcae0959",
+          "size": 3190
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/Revert-Input-cyttsp4-remove-driver.patch": {
+          "sha256": "402694cb28a6ab1f50e948f95f661440edc6a3e3960bd427b20fcb76122b078a",
+          "size": 87284
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-De-obfuscate-platform-data-for-keys.patch": {
+          "sha256": "bbb35e67915f68ec568e5e9a1a1765ae63a79290b68632d23cd8cc3edf9d57cc",
+          "size": 2673
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-Remove-useless-indirection-with-driver-platform-d.patch": {
+          "sha256": "2a7395017a49d45b0ee94e5dba6db73c06c5fde7c1f542002e5043b581c759a9",
+          "size": 23193
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-Remove-unused-enable_vkeys.patch": {
+          "sha256": "b215540c12aaa10e65e74f14bb09c5c6bc0dee16c704ac33129ce42f89e57f9b",
+          "size": 778
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-De-obfuscate-MT-signals-setup-platform-data.patch": {
+          "sha256": "e7be8645abcf0d768887319f292f42cbee174f7bfeb01fe4f1419f8b7b968b78",
+          "size": 8096
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-Clear-the-ids-buffer-in-a-saner-way.patch": {
+          "sha256": "d307ab210f8918d96f3c8a2646a418e2a5cdebd406c0464f930320714ebc1c2a",
+          "size": 1204
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-ENOSYS-error-is-ok-when-powering-up.patch": {
+          "sha256": "49cc75cf7489fa58d2ba6c56b76a826211ca38b91bb55356dfc2008cf5a33f2f",
+          "size": 964
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-Faster-recovery-from-failed-wakeup-HACK.patch": {
+          "sha256": "8a065a71f228eec10c17bb1a3631985a7eb62222d26297ba8bfaf4e6a684cc6b",
+          "size": 1078
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-Use-i2c-spi-names-directly-in-the-driver.patch": {
+          "sha256": "de97ea3ae2307a09acaa0fe755386753c2c7e69a155f85a5cbed803a71d97d3a",
+          "size": 2107
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-Port-the-driver-to-use-device-properties.patch": {
+          "sha256": "7912ed5575ebab5a7b3880870b5b06a7e431c233e2eaacd98e05afd7bd943e14",
+          "size": 17318
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-Restart-on-wakeup-wakeup-by-I2C-read-doesn-t-work.patch": {
+          "sha256": "86bebbe661b2d680d2d40d2e0874719ba83556d89c7560b57655d29301b01726",
+          "size": 3804
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-Fix-warnings.patch": {
+          "sha256": "a16e1f4c0aa9479ba37c35ec554ef7d44f8f46d2e57b39d96d74cf2266193a0a",
+          "size": 1281
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-Make-the-driver-not-hog-the-system-s-workqueue.patch": {
+          "sha256": "18aa104207755f21b186084cef80f6ab075d80a23f4aab9be3fedf122a01423d",
+          "size": 3366
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-Fix-probe-oops.patch": {
+          "sha256": "8125523714cc38ad8b0359ffdbad0967b923e2be242adf2f885405c390433d4c",
+          "size": 885
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/input-cyttsp4-Fix-compile-issue.patch": {
+          "sha256": "a86f9b37159c33ee010ba13e7446bb4513cab1db6a313f4cf88f79f9ca0d9f96",
+          "size": 990
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/video-fbdev-eInk-display-driver-for-A13-based-PocketBooks.patch": {
+          "sha256": "6a20289a326c1b7a95efa06bbac67017be19ca1e0b3a51cffff2b7446cccae1e",
+          "size": 37747
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/regulator-Add-simple-driver-for-enabling-a-regulator-from-users.patch": {
+          "sha256": "81da63a86012c6906b0412154ba70d1b066883ea3f594b60de47caa5c7ffa2ed",
+          "size": 5540
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/regulator-tp65185x-Add-tp65185x-eInk-panel-regulator-driver.patch": {
+          "sha256": "4e3b18523279fdf1cac915cb01f433a8a5d86d2db5ecfe5c18caae84bbb42c26",
+          "size": 11923
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/regulator-tp65185-Add-hwmon-device-for-reading-temperature.patch": {
+          "sha256": "5547abf5ce1a38a0d9dd0f6cd14a96b9cea3b774f8ffb2ad0e20169c3b46b2ad",
+          "size": 5910
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/iio-adc-sun4i-gpadc-iio-Allow-to-use-sun5i-a13-gpadc-iio-from-D.patch": {
+          "sha256": "8081bb941f43ad3ea52a9c926696546c121d4d62b4f0afe2df97ca373623d443",
+          "size": 2186
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/mtd-spi-nor-Add-vdd-regulator-support.patch": {
+          "sha256": "04441043eda22632c91bee7dbb2bcb0d034cad0e059ed9125f48e301e14225cf",
+          "size": 1179
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun5i-Add-soc-handle.patch": {
+          "sha256": "79351639828a029b0a26179f0752501ad3d502f8fed3050e04901a9f8e44e39e",
+          "size": 727
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun5i-Add-PocketBook-Touch-Lux-3-display-ctp-support.patch": {
+          "sha256": "79a54dc6ea4421f16584efadc4a8f4c2963b16e68a89038adf83afb31ec0af3a",
+          "size": 5135
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun5i-a13-pocketbook-touch-lux-3-Add-RTC-clock-cells.patch": {
+          "sha256": "93db1a25ed52162448eb6e21085c49282c429e8226534984df231800837b5fb8",
+          "size": 943
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-front-back-cameras.patch": {
+          "sha256": "044c3e0ffd38af51662dafe8ff90eb5797ee885afed5a46b63d1766a68fb11ee",
+          "size": 3282
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-Type-C-support-for-all-PP-va.patch": {
+          "sha256": "b2b7bb54c1b44683d0cc9b59b605b59b075e82b4076f34a36b5cd56b92e8704e",
+          "size": 11187
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-modem-power-manager.patch": {
+          "sha256": "0dec6449267461a4e314e174b96d44f0038fe40409c7f3bdbfee7a31eff4672b",
+          "size": 4006
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Fix-BH-modem-manager-behavior.patch": {
+          "sha256": "d25eed55ae9bae2d262fe36b8fbb0bdfe8f04d931898a317d74823d47dd75ee4",
+          "size": 1311
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-detailed-OCV-to-capactiy-con.patch": {
+          "sha256": "5a2859e7bac1bcc4c7c42b4b3bf462b2225beff77536b3dbf8428d961b2ad3a3",
+          "size": 4392
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Shorten-post-power-on-delay-on-m.patch": {
+          "sha256": "2dc71355129d3132166fea4e8374ffc2fe5decb5eeaf918b0a83cd47faf06fb7",
+          "size": 1326
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-mount-matrix-for-acceleromet.patch": {
+          "sha256": "e04986ee55c3852832cf8ca7d57a0a1e3782dc9238f48e38b2bb027845e154af",
+          "size": 973
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-support-for-Bluetooth-audio.patch": {
+          "sha256": "1edd417e8664e13c457630aea2baf108b50d4e708b38b725780dd5040a6b80c5",
+          "size": 1275
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Enable-internal-HMIC-bias.patch": {
+          "sha256": "1c937b49fda830ed4ae799fa61e17cea0d2c6761e0b3639c4d0fdad3683e94f5",
+          "size": 1079
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-support-for-modem-audio.patch": {
+          "sha256": "8323f1fb323b58252ca2f1806dff2f0af003e8fe7cc9467a13b6b5c65fe57d09",
+          "size": 2076
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Bump-I2C-frequency-to-400kHz.patch": {
+          "sha256": "d980c85799cd84a1d7c4887e9105cedb3a1666d7ba2b93afcc54672bdd8dd729",
+          "size": 1005
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-interrupt-pin-for-WiFi.patch": {
+          "sha256": "1da9c4675fa0435045982fb52bc7fa14263aa986f401df07f86af5c7e1821b48",
+          "size": 846
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Power-off-the-touch-controller-i.patch": {
+          "sha256": "f50dc99a76160723dcfa7075454fbdd4a501db739dce38c10092bb972aaf34ae",
+          "size": 921
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Don-t-make-lradc-keys-a-wakeup-s.patch": {
+          "sha256": "fae6f9042184cb3a30cf76bd1640cf215eac3e0d98604ee00bfa28f0e3e30203",
+          "size": 902
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Set-minimum-backlight-duty-cycle.patch": {
+          "sha256": "966d52a1b36d0f8b072a64ec928a834f4161a1a68d6fe6345e105898e04bcc22",
+          "size": 2607
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-supply-for-i2c-bus-to-anx768.patch": {
+          "sha256": "099b2a9e4a73a712a499e966b2ae5200ff107fe396caf650f2c715ad0732dbe2",
+          "size": 2255
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Workaround-broken-HDMI-HPD-signa.patch": {
+          "sha256": "c93e76001268616ad6143e81e0ff176bdef288d2569c5739c325877ca9379ffc",
+          "size": 2464
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-AF8133J-to-PinePhone.patch": {
+          "sha256": "b16da4a8c259828cf47c26abb1d5cde669554157c16e81ca865a88c95394a2fa",
+          "size": 1343
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-mount-matrix-for-PinePhone-m.patch": {
+          "sha256": "7aecd29b96d12d67e9c4e4cc4d0985e63a428675a7b65ca11207c66ce02c0dae",
+          "size": 1307
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-support-for-Pinephone-keyboa.patch": {
+          "sha256": "3df6159590136c059631bc37de8276dedd9ff77755e6e3fdaa60a4a3b323db1c",
+          "size": 4098
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Enable-Pinephone-Keyboard-power-.patch": {
+          "sha256": "58c4acf5155e4fc438f7dc219429a40c99450114d1431d19472a3ccfd8af540c",
+          "size": 1063
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-support-for-Pinephone-1.2-be.patch": {
+          "sha256": "4357063e48fffbf27c0638d22314580e05e32fc204569e07157352938c54b69a",
+          "size": 3059
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-power-supply-to-stk3311.patch": {
+          "sha256": "b1e9db491ec0446faa8f341edbc55d2e05b0711f7680a1e9e325b7d8d788a6bc",
+          "size": 929
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Add-reboot-mode-driver.patch": {
+          "sha256": "ce9083f4bc1303583b71a25bc703e4bf4917f8c8cda04e5c553f07a0a673ac79",
+          "size": 2466
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinephone-Use-newer-jack-detection-impleme.patch": {
+          "sha256": "291b39c3d9c705114dd4f36c591b72a68f54841f01f8049ae57f6e1ada00ac7c",
+          "size": 1268
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-Define-orientation-and-rotation-for-PinePhone-.patch": {
+          "sha256": "70021a470606fbc21977f3845f40e69e5145d5a7b84452eee45c258ed7764ad5",
+          "size": 1131
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/2-arm64-dts-sun50i-Define-orientation-and-rotation-for-PinePhone-.patch": {
+          "sha256": "d238e8b1eefca88dc4fae11aa4a1eefe41ecee50cdf01044f974eefbb78a1b75",
+          "size": 1132
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50-a64-pinephone-Define-jack-pins-in-DT.patch": {
+          "sha256": "d061dbb07dbd1b7c43f1a928f02f9b731b948e1f2c49efe1f370fcb1852b3dfc",
+          "size": 1060
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/dt-bindings-sound-Add-jack-type-property-to-sun8i-a33-codec.patch": {
+          "sha256": "1d8c65e98c486bb2f589b818d19dd7112f62dc1378dac10d3355734ad89982c3",
+          "size": 1269
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ASoC-sun8i-codec-Allow-the-jack-type-to-be-set-via-device-tree.patch": {
+          "sha256": "3bab3f543c38be8b4f732f63954c356508b14a9ff78612564750994cc2226c02",
+          "size": 1668
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ASoC-sun8i-codec-define-button-keycodes.patch": {
+          "sha256": "8df337c6c946994e849a7c387c4e8f951dbef6823c55195eb6e8ca59955026d4",
+          "size": 984
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ASoC-sun8i-codec-Add-debug-output-for-jack-detection.patch": {
+          "sha256": "0dbc6aeeffbb2eb6a643d71cb8d416c6231a7ead562921c66826d6e3cb5a0af0",
+          "size": 4326
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ASoC-sun8i-codec-Set-jack_type-from-DT-in-probe.patch": {
+          "sha256": "f2ee58fcf71c405af167d6247889eb64728527b9d67a8dc55182b630358fb5a7",
+          "size": 1809
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ASoC-simple-card-Allow-to-define-pins-for-aux-jack-devices.patch": {
+          "sha256": "1d38329c8f98cf95256dbb84ef86982799f7811883f57f386160b9a343deeb1b",
+          "size": 2261
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/clk-sunxi-ng-a64-Increase-PLL_AUDIO-base-frequency.patch": {
+          "sha256": "e3d0696b4f728711d24fa882c97c3abff9fa7a00cd899c1ea521e99394e28b7c",
+          "size": 3972
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/dt-bindings-mfd-Add-codec-related-properties-to-AC100-PMIC.patch": {
+          "sha256": "83ee3da7860452c774fce56218f30330995a7b6dc4a09023e87642d1a762ffb9",
+          "size": 2483
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/sound-soc-ac100-codec-Support-analog-part-of-X-Powers-AC100-cod.patch": {
+          "sha256": "a7107ca2745e06193d2ae1cdabb8807480f764c1aec94e81c52de06696a20d66",
+          "size": 48873
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/sound-soc-sun8i-codec-Add-support-for-digital-part-of-the-AC100.patch": {
+          "sha256": "6003a3662bc88c78aa775a865612b0155f7af1690ea0d41c1d540e76cc5ecbf2",
+          "size": 12602
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ASoC-ec25-New-codec-driver-for-the-EC25-modem.patch": {
+          "sha256": "97afde894d4ec8db28574ce6cd217b14493f50eb79d6c0dce69314190e1515d7",
+          "size": 4538
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ASOC-sun9i-hdmi-audio-Initial-implementation.patch": {
+          "sha256": "0805c04e163163644bd2a700aee77fd22b2ec8090cd8579f2f0d4eb6e22f102e",
+          "size": 6176
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sunxi-h3-h5-Add-hdmi-sound-card.patch": {
+          "sha256": "8ae8ae9441c7f09c022faf90080738d3fa01cb6805a2c1aca2bdb0ab266dfbcc",
+          "size": 1284
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-h3-Enable-hdmi-sound-card-on-boards-with-hdmi.patch": {
+          "sha256": "08446add95e51086f1196df933c30928e53d1b38bb71075c363a21bec08bb464",
+          "size": 7242
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-h2-plus-bananapi-m2-zero-Enable-HDMI-audio.patch": {
+          "sha256": "a78f1832bebc7b2ad72e2482c10e7e9f5bbc0ae6213a1cf4243d3641c8f4432c",
+          "size": 1118
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-Add-hdmi-sound-card.patch": {
+          "sha256": "8376741ac000b7d201e95748e173c451eb469ab2865d16c43c09baad46682752",
+          "size": 1298
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-Enable-hdmi-sound-card-on-boards-with-hdmi.patch": {
+          "sha256": "09956b9aa6804b36932ecb85500187cb5835aec971f528caf435c16dfe4b7c43",
+          "size": 1888
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-r40-Add-hdmi-sound-card.patch": {
+          "sha256": "c1ea9c84618a4c41e908397312af12a996ce9c8b957072b164328f35b800a756",
+          "size": 1293
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-r40-bananapi-m2-ultra-Enable-HDMI-audio.patch": {
+          "sha256": "20556e0a366e9d9a83271e9cbc9c2c4582ced3793ad9fe0b90d5f31483df157f",
+          "size": 1072
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-v40-bananapi-m2-berry-Enable-HDMI-audio.patch": {
+          "sha256": "18e47742cddb464a9a822896c54d1cb58c04fb121f873312808165442e80c2ca",
+          "size": 1099
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-allwinner-h6-Add-hdmi-sound-card.patch": {
+          "sha256": "f73f8b397a032203a745fb4a3c8015ab7da605081504fc35c6fc747a5c87387b",
+          "size": 1408
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-allwinner-h6-Enable-hdmi-sound-card-on-boards-with-hd.patch": {
+          "sha256": "ae61dff1113225ac393108aa731d2ce2c692271a904c2dc289ef487f82f5be2b",
+          "size": 3392
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-allwinner-a64-Add-hdmi-sound-card.patch": {
+          "sha256": "eb7d57567e3e7d19285801696db762d3f20578a618566649ae579bf69918259e",
+          "size": 1306
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-allwinner-a64-Enable-hdmi-sound-card-on-boards-with-h.patch": {
+          "sha256": "0f8800b1f7c4de8836f10beaf4fb52f7864c36ad772c31b3c57d302c5866fd5d",
+          "size": 5449
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-allwinner-h5-Enable-hdmi-sound-card-on-boards-with-hd.patch": {
+          "sha256": "3df82a57f8131b543c6bda788682da4e112f2f86730ff38c76a4b1366e7c0f12",
+          "size": 3151
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/Move-a-node-to-avoid-merge-conflict.patch": {
+          "sha256": "311270cc0f8e6a2e1a17f427d68da8591bfb9b0119bc61af68321a7e3c5d420b",
+          "size": 2859
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-Set-fifo-size-for-uarts.patch": {
+          "sha256": "ea0209099704a71d646b77a61b5f3a6543d0533515324d5155907cffca911380",
+          "size": 1935
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-Set-fifo-size-for-uarts.patch": {
+          "sha256": "ff227c90ca7509b09c32a808fc3935d7d413cc5299ba2dcaf2ecaab87f088993",
+          "size": 1914
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/Mark-some-slow-drivers-for-async-probe-with-PROBE_PREFER_ASYNCH.patch": {
+          "sha256": "e920173a2b309d9953bc027bb00f4a9ab05dbed319d9c4aaf644efc0fc873f55",
+          "size": 1383
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-xor-Select-32regs-without-benchmark-to-speed-up-boot.patch": {
+          "sha256": "8a19e65d5fdfb1fefca77f80eb5d6334cd8fb02d720505ec2cd9ee730b22b334",
+          "size": 1300
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/clk-sunxi-ng-Mark-TWD-clocks-as-critical.patch": {
+          "sha256": "1b668b6dfb91ec33618393e41e85773017f4f4694b8c9e104bd81bb8b176a3ce",
+          "size": 2465
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/firmware-arm_scpi-Support-unidirectional-mailbox-channels.patch": {
+          "sha256": "a184f6791e71955050fdc924e1c590afd88257e2dcb392596871fddfd74962e2",
+          "size": 3935
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sunxi-a83t-Add-SCPI-protocol.patch": {
+          "sha256": "ddeb1a7f74632961cf9fa059f906bff0e12307e10b41f4a99349e41cfb0fe263",
+          "size": 1358
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sunxi-h3-h5-Add-SCPI-protocol.patch": {
+          "sha256": "99da892d64e8854e69407a0245aa828f455df14b8b7c629143343a80510d5d21",
+          "size": 2455
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-tbs-a711-Give-Linux-more-privileges-over-SCP.patch": {
+          "sha256": "f132af8972be919486349fcaa5891f1e68690acf05c5f9f9ec145f9967f1ded3",
+          "size": 1463
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/rtc-sun6i-Allow-RTC-wakeup-after-shutdown.patch": {
+          "sha256": "49db699b623ffa55dfa2b79b18ecfdd795ca824659c00bdf17c4a6f133cb54e0",
+          "size": 2081
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/misc-modem-power-Power-manager-for-modems.patch": {
+          "sha256": "a645bcd9bfd2dd514e315a6a209593ffc2891fae8479d3e24e8510f1ad27b75e",
+          "size": 55260
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-a83t-Add-missing-GPU-trip-point.patch": {
+          "sha256": "b0f200a170f12c75248ffeea6d79086b96c2c8bfd227b4b74090190fbdb930a3",
+          "size": 968
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-h5-Add-missing-GPU-trip-point.patch": {
+          "sha256": "5735ba63a8a960dad464f446dc5635e9960016fff814ec3603a9eddb144791f4",
+          "size": 959
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-allwinner-a64-Fix-LRADC-compatible.patch": {
+          "sha256": "12ff1e2ca55a93cbf086d76a8d576394f9eeacf7b26a383c8ebe69f23ef42820",
+          "size": 1131
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ASoC-codec-es8316-DAC-Soft-Ramp-Rate-is-just-a-2-bit-control.patch": {
+          "sha256": "08640b4ec13f8dc23bbdd799bca4a09bdd30786468e68f51fc701e41485118bc",
+          "size": 1200
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/spi-rockchip-Fix-runtime-PM-and-other-issues.patch": {
+          "sha256": "8604384657599aa5c3b3aff811ee01829e66a2f1e5d82b163a084dd050fe6694",
+          "size": 6710
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/spi-fixes.patch": {
+          "sha256": "e6f2b590214985127dce302e8d15bf740be333eecb9078cc9d9473769b155927",
+          "size": 2063
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-cedrus-Fix-failure-to-clean-up-hardware-on-probe-failure.patch": {
+          "sha256": "e948c1a25041864f98e050ce37fa4ab1dd47e906ed105e7d276508d18e9c5078",
+          "size": 1117
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ASoC-rockchip-Fix-doubling-of-playback-speed-after-system-sleep.patch": {
+          "sha256": "807cdc66fd0ab3ba6fe80a02fdc5a8d201cf4ae0544636b17753637208ae7fe3",
+          "size": 1528
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-musb-sunxi-Avoid-enabling-host-side-code-on-SoCs-where-it-s.patch": {
+          "sha256": "fb21fa2299e98efe17109505285cfd937ab46c9b447d29f17a9865876a2350b3",
+          "size": 3721
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-allwinner-Enforce-consistent-MMC-numbering.patch": {
+          "sha256": "6e5ded1523ce2d70c17c9a75439ba8819b21efa2385ce38ce9e76a5ddea013ce",
+          "size": 1827
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sunxi-Add-aliases-for-MMC.patch": {
+          "sha256": "4a9450464c03605025cb7b6190b198bbb237528fa86a523ed91bdbafa1ed7973",
+          "size": 1792
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/drm-rockchip-Fix-panic-on-reboot-when-DRM-device-fails-to-bind.patch": {
+          "sha256": "1b7541e55e2ca8c247d41bbe9069731b372edd56ba49d36de3c7e15b5e3a74d2",
+          "size": 1120
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/mmc-dw-mmc-rockchip-fix-sdmmc-after-soft-reboot.patch": {
+          "sha256": "93ab746bab73b28e1b8466f7d33b55cb8cf89b9609bf359aab8e120078d2bce8",
+          "size": 1666
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/Revert-drm-sun4i-lvds-Invert-the-LVDS-polarity.patch": {
+          "sha256": "396b167b5cfc132066b68d6f4328327b2b7f1b8a2a5ba451df5aaf99155e2ab1",
+          "size": 1062
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/of-property-fw_devlink-Support-allwinner-sram-links.patch": {
+          "sha256": "76721fa66abe67f7231b3d7c542bd27096c2b03adad5adf7446faa077542b9ce",
+          "size": 1718
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/Fix-broken-allwinner-sram-dependency-on-h616-h618.patch": {
+          "sha256": "2dd96fe83a956965dba773f978fba1ee4983ee3025bb46dad46fb607139b8a89",
+          "size": 2073
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-rockchip-rk356x-Fix-PCIe-register-map-and-ranges.patch": {
+          "sha256": "863a79d860a58b58da4c01ad557f983af60d54a46cc7ebab3afea66ef97b8b88",
+          "size": 1835
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/Fix-intptr_t-typedef.patch": {
+          "sha256": "c07898ae58e174f36d75702d3d71bed4512ddf24a6f3f27d794431e50a97c19b",
+          "size": 892
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/mmc-sunxi-mmc-Remove-runtime-PM.patch": {
+          "sha256": "f6311f0b4cd98a9a80ff319281eb8a400d5a69aebd0af766e889d120480ee54b",
+          "size": 5286
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/pci-Workaround-ITS-timeouts-on-poweroff-reboot-on-Orange-Pi-5-P.patch": {
+          "sha256": "bf06b117b28ffe9c453a1a1aeb1cd7b2c20086439c8018accc3107a2e112f272",
+          "size": 1093
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-serial-option-add-reset_resume-callback-for-WWAN-devices.patch": {
+          "sha256": "d88dbd4682d2813728657a8d28302a64aae22125d92d3adbe5ebb0d07be3f46c",
+          "size": 1206
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/media-ov5648-Fix-call-to-pm_runtime_set_suspended.patch": {
+          "sha256": "84d7a1028f6309e87e133731ebbd45500bf0d7cb5e2a589778c211792e0f651f",
+          "size": 802
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/drm-rockchip-dw-mipi-dsi-rockchip-Fix-ISP1-PHY-initialization.patch": {
+          "sha256": "9ca35eac1a8309a06fa17bfab678d13f02bef0a5d63121483ba41d2091e8cd1b",
+          "size": 1179
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-rk3399-Add-dmc_opp_table.patch": {
+          "sha256": "d72bedf9551e750eed29d8aae487c57e573f9e4db2c58302df9aad13aa5fa542",
+          "size": 1421
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/bluetooth-h5-Don-t-re-initialize-rtl8723cs-on-resume.patch": {
+          "sha256": "370bc6f03295800c6f1de8d4d39678de6c66c479c2eba5c841f391b9c92d20b1",
+          "size": 1003
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/drm-panel-st7703-Fix-xbd599-timings-to-make-refresh-rate-exactl.patch": {
+          "sha256": "c9c6f569decea3bcc2502da97dfad10d0e8b73e432abfa8eac4ecf6ab53dc99a",
+          "size": 1307
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/video-pwm_bl-Allow-to-change-lth_brightness-via-sysfs.patch": {
+          "sha256": "79ff68216d064846a06bd75e39402979ff007e7e2dd37bff9ab67e3d9631ed51",
+          "size": 4953
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/clk-sunxi-ng-sun50i-a64-Switch-parent-of-MIPI-DSI-to-periph0-1x.patch": {
+          "sha256": "48b52fb2a6bc7464c6b665620f59558d19faa352c6e9f00da9e6ff90c3e10fe2",
+          "size": 1762
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/drm-sun4i-tcon-Support-keeping-dclk-rate-upon-ancestor-clock-ch.patch": {
+          "sha256": "3caf88f835485120684c2889efb98af19e71dae2e8af67cbb51ad220789d99bc",
+          "size": 6657
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/phy-allwinner-sun4i-usb-Add-support-for-usb_role_switch.patch": {
+          "sha256": "0ccbd61adb42c2c043fd3c59d26198178c15c94c94da662f8b282048a3293a9c",
+          "size": 4676
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/regulator-axp20x-Add-support-for-vin-supply-for-drivevbus.patch": {
+          "sha256": "69cdad409acdd982e1036852d00a8d2d52536797ffb57a84c9f69a5a8522945d",
+          "size": 1987
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/regulator-axp20x-Turn-N_VBUSEN-to-input-on-x-powers-sense-vbus-.patch": {
+          "sha256": "4bd71453b52d016891319bce6afd5227fcf82ad24c65a1a9e2ccbc770ddea5c0",
+          "size": 1886
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/drm-bridge-dw-hdmi-Allow-to-accept-HPD-status-from-other-driver.patch": {
+          "sha256": "2c8f9888a86bed3ee6dbe88e6046db87c99b27305b8c82c081a23c8003f0da55",
+          "size": 4653
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/drm-bridge-dw-hdmi-Report-HDMI-hotplug-events.patch": {
+          "sha256": "372ee340b431e8e8df82b4e24af51c334ec6d6241433e3c8b873873a1fb96168",
+          "size": 1374
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-anx7688-Add-driver-for-ANX7688-USB-C-HDMI-bridge.patch": {
+          "sha256": "b9560e5b2d590654391f0b3719864177dc8c4967d46c5b1efffada8f0022e9b9",
+          "size": 65411
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-anx7688-Port-to-Linux-6.9.patch": {
+          "sha256": "343c4d97e39b90fb9b9bfe9a6a1ec931574d76d47af883f2dd0c9468bb06e6b9",
+          "size": 3737
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-anx7688-Port-to-Linux-6.10.patch": {
+          "sha256": "c9cc9ed2768baf47b0b3159b687ab8c5bc218ce4cfc6b65909012cf40945bdf9",
+          "size": 820
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/dt-bindings-axp20x-adc-allow-to-use-TS-pin-as-GPADC.patch": {
+          "sha256": "f546d99750b056023a0d09d51add8204c9f36f0613679a79679dba8f84f54c89",
+          "size": 1138
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/iio-adc-axp20x_adc-allow-to-set-TS-pin-to-GPADC-mode.patch": {
+          "sha256": "8493950923a4e3a35b3a0736efd17a9dcbe9e7ba9884d3f43882bbcb2d234ab0",
+          "size": 1502
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/power-axp20x_battery-Allow-to-set-target-voltage-to-4.35V.patch": {
+          "sha256": "a88e9367f270a3b4e813ff2910e7b4fdf5adb7ae2304e7d2fef812406fb244d5",
+          "size": 954
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/power-supply-axp20x_battery-Add-support-for-reporting-OCV.patch": {
+          "sha256": "e3ae1adfbdc18a4dad2c3d6ac37205f085ec7e81600cc9b51b41f480811e6912",
+          "size": 1902
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/regulator-axp20x-Enable-over-temperature-protection-and-16s-res.patch": {
+          "sha256": "eaaab0047f449a110513b60d6807a70fb0588171f39b88539b83c2c9c744ef4c",
+          "size": 1277
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/power-supply-axp20x_battery-Setup-thermal-regulation-experiment.patch": {
+          "sha256": "5f2d3cb6e2871daf7fd5c7b52f567967766b382beaefe6bf65d803d77dd9d1b6",
+          "size": 2585
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/power-supply-axp20x_battery-Fix-charging-done-detection.patch": {
+          "sha256": "c53a341e72b79624dd61e60cae7ecb077a8914f08a4bdd0ac0f51d922e9ac29f",
+          "size": 1340
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/mfd-axp20x-Add-battery-IRQ-resources.patch": {
+          "sha256": "de04ad1259ae9778791dc4be6c4eba4a26f1a41fcac0ff75da297a6da8a2ffce",
+          "size": 4603
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/power-supply-axp20x_battery-Send-uevents-for-status-changes.patch": {
+          "sha256": "c46f09bf3d86e81866d46c52da39d4098c0f35d4ed326ee3dc6a8782f147e10e",
+          "size": 4752
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/power-supply-axp20x_battery-Monitor-battery-health.patch": {
+          "sha256": "29074cfc2ad7b0a6be0713bcacb322051002c08d2953d367c3a9360883841c8e",
+          "size": 3875
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/power-supply-axp20x-usb-power-Change-Vbus-hold-voltage-to-4.5V.patch": {
+          "sha256": "e5669e1de6b612d9c244d28356dc38e388b2a8d044bfd128fe8c37c9e9991eb9",
+          "size": 1263
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/power-axp803-Add-interrupts-for-low-battery-power-condition.patch": {
+          "sha256": "60c8886cf0971d3710fd1219174e320189f9b2b20d795e8362ffef8688cce279",
+          "size": 1956
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/power-supply-axp20x-battery-Support-POWER_SUPPLY_PROP_CHARGE_BE.patch": {
+          "sha256": "c25495d0fc95ed8beb5ce98910941f792e506e2b261da6ab02cd4b0946cb9291",
+          "size": 3198
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/power-supply-axp20x-battery-Enable-poweron-by-RTC-alarm.patch": {
+          "sha256": "8c2c9766b42558749c465dcd0586aa6a68e5812b2d8854de7e3662c18d85dd0d",
+          "size": 1126
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/power-supply-axp20x-battery-Add-support-for-POWER_SUPPLY_PROP_E.patch": {
+          "sha256": "3af266901e85c652b00e6fce5ef609e8a5b9152b7411b4bea8966a8db5ee01c0",
+          "size": 2927
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/power-supply-Add-support-for-USB_BC_ENABLED-and-USB_DCP_INPUT_C.patch": {
+          "sha256": "b25a80fc5e7eb5b7930096c2e96c18ffa3f70fa4292b1285112b4d829ddf2c2d",
+          "size": 1797
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/power-supply-axp20x-usb-power-Add-missing-interrupts.patch": {
+          "sha256": "583d3fa59052b3f6efed728f4eff5286fae7999308c4224645576b73d8ae3795",
+          "size": 2122
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/sunxi-Use-dev_err_probe-to-handle-EPROBE_DEFER-errors.patch": {
+          "sha256": "0fd087d4ce8950d3d871a349a100e032825eadb7775c0f60c6e06405621f8926",
+          "size": 5820
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/thermal-sun8i-Be-loud-when-probe-fails.patch": {
+          "sha256": "698b68b2a459cdb262550a5bb784bd7160fdecdc7ffb85c4902488088fb1232f",
+          "size": 2862
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/i2c-mv64xxx-Don-t-make-a-fuss-when-pinctrl-recovery-state-is-no.patch": {
+          "sha256": "8276588fff094f1007b43f3309ef8cd643d45fd8163904baf4007f5215324983",
+          "size": 1078
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/iio-st_sensors-Don-t-report-error-when-the-device-is-not-presen.patch": {
+          "sha256": "a577b05af83670b50d192f0307df5616284593bb054771d6892b748ba0fd25c1",
+          "size": 1309
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/opp-core-Avoid-confusing-error-when-no-regulator-is-defined-in-.patch": {
+          "sha256": "c40dba138268aa3ee149bb5dbfce0476c443660ce29183e582011b8e91e5961c",
+          "size": 964
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/rtc-Print-which-error-caused-RTC-read-failure.patch": {
+          "sha256": "964e66e2f8357a22938e30963164db22ecb607afce47ba33ef050d0f29f48faf",
+          "size": 926
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-allwinner-a64-pinetab-add-front-camera.patch": {
+          "sha256": "53666d290bffa63385608c1e3a5fc5305cfc551693cd20ee877893f1db8ddedc",
+          "size": 2648
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-allwinner-dts-a64-enable-K101-IM2BYL02-panel-for-PineTab.patch": {
+          "sha256": "6cba3a279aa87bfbaa3ea439fd8b0e7a440654d0c6f16970408fcbdc86987b70",
+          "size": 1163
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinetab-Name-sound-card-PineTab.patch": {
+          "sha256": "0adc2a3c3f83a0340b36371a7d9a87902028af4b16e45b36d742cc7705fc69ed",
+          "size": 1054
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinetab-Add-accelerometer.patch": {
+          "sha256": "fb4fe88b2d82a31c04c9344b1443bfa96c3ba69ff92a5945eba4aabf02f133ce",
+          "size": 1213
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/arm64-dts-sun50i-a64-pinetab-enable-RTL8723CS-bluetooth.patch": {
+          "sha256": "4ef197e2e7ebf4282cfb4d98f85b101e83f034dddcd29f01c1489532af8c7458",
+          "size": 1377
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-fusb302-Slightly-increase-wait-time-for-BC1.2-result.patch": {
+          "sha256": "87fa3d3cfa683a1632b63db7ef6ba897f4b49bee2f74b251254e1dbe81116202",
+          "size": 1227
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-fusb302-Set-the-current-before-enabling-pullups.patch": {
+          "sha256": "1ed574c79b98a430bf5bf6849e2c06304fa5549fb5ab9ca996d3dc3d19bf984f",
+          "size": 1649
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-fusb302-Extend-debugging-interface-with-driver-state-.patch": {
+          "sha256": "67bf96f9a48b76a962ccce095a06b2a27ef76166aed84895dcfb67dafe66b8d5",
+          "size": 3796
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-fusb302-Retry-reading-of-CC-pins-status-if-activity-i.patch": {
+          "sha256": "3001a7c47f5a8816ac0632f79db82a8a4fd7731a54cdda5cc5989ff91adfc68b",
+          "size": 2148
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-fusb302-More-useful-of-logging-status-on-interrupt.patch": {
+          "sha256": "75eb2ea909d43748d7014a7209f2b0c701eddb2725a35452a0e6309ebd40cd17",
+          "size": 5882
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-fusb302-Update-VBUS-state-even-if-VBUS-interrupt-is-n.patch": {
+          "sha256": "844ac54f75f39d9aa9a1e4e1625f8e141dcc7d90892226b746a8e5ab3fc6fa12",
+          "size": 1501
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-fusb302-Add-OF-extcon-support.patch": {
+          "sha256": "944e67ac73c32aefd0c4069af7af7564f7e57e37f66b31b5a7e2c1f23201fa33",
+          "size": 1201
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-fusb302-Fix-register-definitions.patch": {
+          "sha256": "8748ce1501f46db7b69ce9e059bd3bc3f8b9211fb8f776e64d205bbdf4b06c4b",
+          "size": 1863
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-fusb302-Clear-interrupts-before-we-start-toggling.patch": {
+          "sha256": "2fd3355bc2eec1baf04ae8781c3827eed5818df378513e46a91d4e86883d0304",
+          "size": 1304
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-typec-extcon-Add-typec-extcon-bridge-driver.patch": {
+          "sha256": "a7d4cd3db64415e10781aeb4ec003ea010218282a5d8f4ae0346bfddc2ec473e",
+          "size": 11354
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-typec-extcon-Enable-debugging-for-now.patch": {
+          "sha256": "70c6c8aece50696d744bdd6549caf76fceb964bdaee72d5c012e772ccfa38373",
+          "size": 723
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-typec-extcon-Allow-to-force-reset-on-each-mux-change.patch": {
+          "sha256": "21ecc3e4a49846d500e9bca836716ad628d5ae483e167400158b4fce0c3a434d",
+          "size": 1457
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/Revert-usb-typec-tcpm-unregister-existing-source-caps-before-re.patch": {
+          "sha256": "cb0c5c3bde1534b7f843c1ce5fd11625a58e5cf42a3db28011fdc97554d67812",
+          "size": 1430
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-altmodes-displayport-Respect-DP_CAP_RECEPTACLE-bit.patch": {
+          "sha256": "6ca7742355cef006057ae93d0f55bca306c6f568b6c5896ec977fdd7c1329201",
+          "size": 3905
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-tcpm-Unregister-altmodes-before-registering-new-ones.patch": {
+          "sha256": "2a231b270f3ee88bc4328ce11d16de12b89f255c83a90bdc6c6a89c7f18b4e11",
+          "size": 2031
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-tcpm-Fix-PD-devices-capabilities-registration.patch": {
+          "sha256": "3f9f58f7bbe6cd38fcdbbdb9fccbb01eabeb5e51e973f43cdac17a1a70b13613",
+          "size": 3460
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/usb-typec-tcpm-Improve-logs.patch": {
+          "sha256": "959ee5512af97c130dff8731c7558c74bbb96384fbe6cc3d53ea78984f57bc21",
+          "size": 2173
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/Make-microbuttons-on-Orange-Pi-PC-and-PC-2-work-as-power-off-bu.patch": {
+          "sha256": "1316f1f3ec9b44bba3983858d866af4f6859c372c614b14acae99b3f59d25f9e",
+          "size": 1378
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/Add-support-for-my-private-Sapomat-device.patch": {
+          "sha256": "ba5a75ad5d167b09ca1fa918c7696539d44c80a749ae6fb5b5424e4e963ef1fd",
+          "size": 1940
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/ARM-dts-sun8i-h3-orange-pi-one-Enable-all-gpio-header-UARTs.patch": {
+          "sha256": "05514611fa68230aff01424f481c8dbf6740d70e72bdfb502176e39f76b15d0e",
+          "size": 1183
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/mtd-spi-nor-Add-Alliance-memory-support.patch": {
+          "sha256": "588b26739357558ccb3e05c7b32d920191cf39b91f74eaeabd14d252683d78b3",
+          "size": 2590
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.megous/Defconfigs-for-all-my-devices.patch": {
+          "sha256": "48fd20ceabb84c710b74b6ab955f7b0a5f2571cea87a574f21f143efa1c34461",
+          "size": 109709
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de2-de3-Change-CSC-argument.patch": {
+          "sha256": "ecb509fc9430d6ed38934f8502620aec12fba95ffe13ca1d25480297f74f8a13",
+          "size": 6192
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de2-de3-Merge-CSC-functions-into-one.patch": {
+          "sha256": "6c29c63096e18f5865c36f072b85849efa239a3d43734980a0310ec9327a6f93",
+          "size": 6594
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de2-de3-call-csc-setup-also-for-UI-layer.patch": {
+          "sha256": "9dbf0a28adbe957d0e8bb269c7b80e58c2861759a8bfe577c8f76b0a6672a7be",
+          "size": 2366
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de2-Initialize-layer-fields-earlier.patch": {
+          "sha256": "59f926e6f457f59917551f19199e8066e1c2fb0b87c89167a9208854d7a75f37",
+          "size": 2467
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de3-Add-YUV-formatter-module.patch": {
+          "sha256": "306092deb077d7d8117dff08e8886540f6d061dbc52d5bd35bbcb7f5236f8865",
+          "size": 5031
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de3-add-format-enumeration-function-to-engine.patch": {
+          "sha256": "6d190617b18d27d0e950451dab03376763c07b9a7d6404c7118f0075ca2cc219",
+          "size": 1924
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de3-add-formatter-flag-to-mixer-config.patch": {
+          "sha256": "e8c58a7c1c120998b82c008c004976984aab9b941b9da80f3fcc624b5787a37c",
+          "size": 2004
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de3-add-YUV-support-to-the-DE3-mixer.patch": {
+          "sha256": "5b4c67a56d66175aee37dfc1dd21fed45e60ce35dcf80ccf0a11413ad78967be",
+          "size": 3923
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de3-pass-engine-reference-to-ccsc-setup-function.patch": {
+          "sha256": "cf5597d6340efeb1fc01dfd54f922fe7b7ce177d9ba2c28b6a972cf976b6053a",
+          "size": 1812
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de3-add-YUV-support-to-the-color-space-correction-mod.patch": {
+          "sha256": "7ced429c4d4625a75ce795871e9d6949b89805267e223ba82e0100bc033e2035",
+          "size": 7611
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de3-add-YUV-support-to-the-TCON.patch": {
+          "sha256": "913755c3e2cb0789295b35dae75ecb20a1e4ec6234f3de5fbc2d799925e77615",
+          "size": 3055
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-support-YUV-formats-in-VI-scaler.patch": {
+          "sha256": "96969024086f8b250d34faf3ba484faebac38274931337e6590d5453bd8400d6",
+          "size": 5058
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de2-de3-add-mixer-version-enum.patch": {
+          "sha256": "ec270eb93dc1f976530e6c8085a623b1a6ebaafdd4d7578648cfd926d9888971",
+          "size": 9248
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de2-de3-refactor-mixer-initialisation.patch": {
+          "sha256": "7014d17c59f9bbd150c34c561ac4eb447a5472717edc5fd55e3a52d50fef482e",
+          "size": 4379
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-vi_scaler-refactor-vi_scaler-enablement.patch": {
+          "sha256": "c14bcdb62c31efe33c4c35d2bfad683524182f4466dd0f7bb47abba492c96a1a",
+          "size": 3836
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de2-de3-add-generic-blender-register-reference-functi.patch": {
+          "sha256": "f65908fd6e0fdfadd7adc3df5dbe5be62bd866f67eb0703f662fe80b59a3ac8e",
+          "size": 1301
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de2-de3-use-generic-register-reference-function-for-l.patch": {
+          "sha256": "506a7f0d69aa44269ef3c9ea336666caa22c5be0a1fda147f14e123d4e8ba3e5",
+          "size": 4851
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de3-Implement-AFBC-support.patch": {
+          "sha256": "6e0fa1e2479d1aff660d46c667064cd8d1dd6cc83700408570bce667f1a78dce",
+          "size": 19603
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/dt-bindings-allwinner-add-H616-DE33-bus-binding.patch": {
+          "sha256": "13e37cecd62bcedd2d250ed4da5aacffe519308df46a111f15fb802414a58cb0",
+          "size": 1254
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/dt-bindings-allwinner-add-H616-DE33-clock-binding.patch": {
+          "sha256": "3f8fd276012d94845d90d4662e1a7106bd79dd28979278815073140c0272ca3a",
+          "size": 1270
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/dt-bindings-allwinner-add-H616-DE33-mixer-binding.patch": {
+          "sha256": "ab2b700eb5f46054d3d4a41d754753f859bd6a9a033218e434e63dc39aafc63b",
+          "size": 1412
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/clk-sunxi-ng-ccu-add-Display-Engine-3.3-DE33-support.patch": {
+          "sha256": "ac2ad7f16d4d9492a749ae22eedcfb8b599abbb1f3a5b8ad21f675639fa93e3a",
+          "size": 2796
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de33-mixer-add-Display-Engine-3.3-DE33-support.patch": {
+          "sha256": "4f734fa8b9c90a40f4f970319e225d492cba601e93a23df5422fd76e9234b136",
+          "size": 9879
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de33-vi_scaler-add-Display-Engine-3.3-DE33-support.patch": {
+          "sha256": "d38645677166ee3d4d9ac40f3ca54faf55564838885ff289ca5ffedb4c4b9e3a",
+          "size": 2905
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de33-fmt-add-Display-Engine-3.3-DE33-support.patch": {
+          "sha256": "c936b773643ede4b0721f739357c5539031920da6b3b40dd74d55a401da64c15",
+          "size": 2573
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-de33-csc-add-Display-Engine-3.3-DE33-support.patch": {
+          "sha256": "1bbe0310fe6b808227e2698c0aa50d366500f10840fd3a3edd164f3a6f736152",
+          "size": 4761
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-sun4i-add-sun50i-h616-hdmi-phy-support.patch": {
+          "sha256": "360046f792895b5eb14a50109774d7ce7c9b8ba57c8a56b1b1b7280df6f3f627",
+          "size": 2963
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/add-TCON-global-control-reg-for-pad-selection.patch": {
+          "sha256": "99a7aba1e2cc2c2a9d4e6e3cd7b0d8e72f312beb5761294a2427991c7b5c0b55",
+          "size": 1464
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/dt-bindings-power-Add-Allwinner-H6-H616-PRCM-PPU.patch": {
+          "sha256": "b7070ec7543208d54aa76dc764a86b239045c6f5577199a77a66f02c4e0b12d6",
+          "size": 2006
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/pmdomain-sunxi-add-H6-PRCM-PPU-driver.patch": {
+          "sha256": "c63f64d9a01692943fc085e94d9cd532eb8eb57d01385fd3940b431b40f59d94",
+          "size": 7788
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/dt-bindings-gpu-mali-bifrost-Add-Allwinner-H616-compatible.patch": {
+          "sha256": "f78b0a993a548de61278cf55819815f797d9538f040c7fb5ba0d371ee1811c66",
+          "size": 1118
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/arm64-dts-allwinner-h616-Add-Mali-GPU-node.patch": {
+          "sha256": "044c306d812aa38993c66460be9f0af499ad2067941ed3e4c28e114b694e4e9f",
+          "size": 2099
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-panfrost-Add-PM-runtime-flags.patch": {
+          "sha256": "16e0aaacfcc6125a50153131635fc7a9991840fc7ce807c1b4f42a3994789387",
+          "size": 3692
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.drm/drm-panfrost-add-h616-compatible-string.patch": {
+          "sha256": "067341bb45588dc3b190cab03bf92058936a25fecacb49cb39567d4b5d8f909b",
+          "size": 1678
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Doc-dt-bindings-usb-add-binding-for-DWC3-controller-on-Allwinne.patch": {
+          "sha256": "e932c01b3013416cbd099a204d620d73353a29df4a5c9455057f1d20db31b7b5",
+          "size": 2087
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-pinctrl-pinctrl-sun50i-a64-disable_strict_mode.patch": {
+          "sha256": "82614c188020f2766e977f59fe0cba712dc42b580192d981cebe04e49809fdd1",
+          "size": 1421
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-rtc-sun6i-support-RTCs-without-external-LOSCs.patch": {
+          "sha256": "c5f06f80c9281e4b08ab3ce4e501225d33eaae80ea9c95c6c5003de8c4fce60c",
+          "size": 2517
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-gpu-drm-gem-dma-Export-with-handle-allocator.patch": {
+          "sha256": "b4c6806e56ee73eb7c4ad9c7d0155f1b6c7669e182223ccbd13091927f0f7957",
+          "size": 2034
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-gpu-drm-sun4i-Add-GEM-allocator.patch": {
+          "sha256": "21d77913ed904310c8818dd05ae59e5b489dda76e8345d1ba755dd239c447a4d",
+          "size": 3043
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Revert-drm-sun4i-hdmi-switch-to-struct-drm_edid.patch": {
+          "sha256": "1323a2b54870956679ef848ed61f435d1ec741d37c1198a473e4ec8086627a32",
+          "size": 1633
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-gpu-drm-sun4i-Add-HDMI-audio-sun4i-hdmi-encoder.patch": {
+          "sha256": "13f5f450f8e4506ee3198459f23bf549bd8a2d10a5de7c06ac73f4876dbaaaa1",
+          "size": 17991
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-net-stmmac-dwmac-sun8i-second-EMAC-clock-register.patch": {
+          "sha256": "d0974b8954ddf473bb98fc1968aef622017be489c21da9df589e5cb142b6d63c",
+          "size": 2415
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-phy-sun4i-usb-Allow-reset-line-to-be-shared.patch": {
+          "sha256": "0b24990a07c201f7a722340a436d76083761a214b5394d49e7d53e3102490f46",
+          "size": 1376
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-staging-media-sunxi-cedrus-add-H616-variant.patch": {
+          "sha256": "7cf4fceca4f24cd5b8286eae5a73d3c766e91138894e284dcc67d3a210a75a75",
+          "size": 1483
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-soc-sunxi-sram-Add-SRAM-C1-H616-handling.patch": {
+          "sha256": "858534a14a584e1afd0e79cee5cf3d8f83239d950b0f1a4cb95d8aaf7664fe0a",
+          "size": 1281
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-media-dvb-frontends-si2168-fix-cmd-timeout.patch": {
+          "sha256": "97f73eef9acd14debacae7126487c1848aa98a3725e3bfa1febcbadefa958b85",
+          "size": 1016
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/include-uapi-drm_fourcc-add-ARM-tiled-format-modifier.patch": {
+          "sha256": "c7f419a710b3c215f969ae920ab802bfafecf0c6894cc370a2e69fa3bb0bb609",
+          "size": 1064
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-clocksource-arm_arch_timer-fix-a64-timejump.patch": {
+          "sha256": "32bec6b6abce233bada749bc7ee2b4cd7eec75bedc24238edfb1b0d7d8eb1231",
+          "size": 2397
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/sound-soc-sunxi-sun8i-codec-analog-enable-sound.patch": {
+          "sha256": "c2b9aa34d5a0accf4b03e08334cd15cd6fda4e4a9e16023b19c27be3a7a009ec",
+          "size": 1012
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/sound-soc-sunxi-Provoke-the-early-load-of-sun8i-codec-analog.patch": {
+          "sha256": "ec216db58bd149dedfde653dce90176b99fda539ee0421369f211c8c460155fe",
+          "size": 1023
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/sound-soc-sunxi-sun4i-codec-adcis-select-capture-source.patch": {
+          "sha256": "e868f665070a52ab3074dd770b8b2cc8e020def1a0d8f724193cf4f05939f8ec",
+          "size": 5356
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-mmc-host-sunxi-mmc-add-h5-emmc-compatible.patch": {
+          "sha256": "99048fd3bb3faa6bdc0f181e3984391c89d745aa990c7be1fdc25800cc38386e",
+          "size": 1386
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-pinctrl-sunxi-pinctrl-sun50i-h6.c-GPIO-disable_strict_mode.patch": {
+          "sha256": "2c0e449b748871fa1c3c5dbde3f34586550c4d43cedf7b0a72a99384ec4c1f37",
+          "size": 884
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-gpu-drm-sun4i-sun8i_mixer.c-add-h3-mixer1.patch": {
+          "sha256": "0f28af6cc94fa23a0be30a25c749377c6e0bf894579f81707b339e6ba768e936",
+          "size": 1298
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Backport-DRM-atomic-check-function-change-from-upstream-kernel-.patch": {
+          "sha256": "b6f3968d383b917bf332402323cf400ba8c7b54bebb05f34be5d6acb2294ceaa",
+          "size": 1885
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Backport-null-pointer-check-to-drm-HDMI-atomic-helper-function-.patch": {
+          "sha256": "ba40e2e660d09883a1612d26ab080a62f7c606ca1f3acb63588dac401de184b6",
+          "size": 1328
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-mtd-nand-raw-nand_ids.c-add-H27UBG8T2BTR-BC-nand.patch": {
+          "sha256": "18bd79b7dca14775a244758aef80db8065dcc4989aa297d85877ae32f164b5d4",
+          "size": 1053
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-mfd-axp20x-add-sysfs-interface.patch": {
+          "sha256": "f8751e6611599d0403c557b04385a307983685cc015f5873f4e51c2239f18932",
+          "size": 21523
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-spi-spidev-Add-armbian-spi-dev-compatible.patch": {
+          "sha256": "f4e49f5afbfc63f1fb119b4ffebb2c0d153d9d6086555c8ae04e588623d8218d",
+          "size": 1273
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-rtc-sun6i-Add-Allwinner-H616-support.patch": {
+          "sha256": "3f219336661f26735924f7612e59b2b03e59ef6f40bacd8e2c4a05d7c1571af9",
+          "size": 1566
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-nvmem-sunxi_sid-Support-SID-on-H616.patch": {
+          "sha256": "1c9bd84276feb32c8ce6989f24e80eac5f401682945b0d2453208208ac7ab347",
+          "size": 1462
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-iio-adc-axp20x_adc-arm64-dts-axp803-hwmon-enable-thermal.patch": {
+          "sha256": "854f583aabbfb1a9b259aa7b84258ddbdd7d57fa79c216ffab6e03ea2566ed7d",
+          "size": 4407
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-gpu-drm-panel-simple-Add-compability-olinuxino-lcd.patch": {
+          "sha256": "3946940f55c70f82c0fbae3fbdda8794bdaf650b542ff67cb2bfd58c1994efb2",
+          "size": 4896
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-input-touchscreen-sun4i-ts-Enable-parsing.patch": {
+          "sha256": "f92072a4eec8d2445731f81dbe0f4b48b4b0e89aeeb6d85eab2f20eb48e6ad8f",
+          "size": 2217
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-mmc-host-sunxi-mmc-Disable-DDR52-mode-on-all-A20-based-boar.patch": {
+          "sha256": "757a9596c4ee618e4ece21317386812e89a711a46227f5106d4c0af55aa8057b",
+          "size": 998
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-usb-gadget-composite-rename-gadget-serial-console-manufactu.patch": {
+          "sha256": "a11753b460a89c08ab0027bc0fb36dd000f597e2bbc2673d5f7d9f9fb3ea97f5",
+          "size": 945
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Add-FB_TFT-ST7796S-driver.patch": {
+          "sha256": "9d2a1e9fff1f20d78ab2f5d8507dcb85e3cd48c1f57fe684ea1a18d227577fb1",
+          "size": 4306
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Optimize-TSC2007-touchscreen-add-polling-method.patch": {
+          "sha256": "12d7032d0284219b1b93d1883881e12e9645028806dc2e7caae752c2053838e9",
+          "size": 4988
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Add-ws2812-RGB-driver-for-allwinner-H616.patch": {
+          "sha256": "c0bbec67f25b93f5c79230f2da631187d314f18bbf7e63f1b82f7a7f3aaa1a13",
+          "size": 7336
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-staging-rtl8723bs-AP-bugfix.patch": {
+          "sha256": "ba95a78ac27d299deb4ae22783ca059e81044da6b04dd35cbbba4cec67dbf7ee",
+          "size": 1030
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Fix-include-uapi-spi-spidev-module.patch": {
+          "sha256": "0c7b72a3907d06856c753d876ad089adc58a2cf0451a1d392ec7c68838b6bfeb",
+          "size": 662
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Add-dump_reg-and-sunxi-sysinfo-drivers.patch": {
+          "sha256": "0eefc78e1d9fdbf3f103d531f9433193fdab69f7cc9c879d165b00111a0ead5b",
+          "size": 42380
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Add-sunxi-addr-driver-Used-to-fix-uwe5622-bluetooth-MAC-address.patch": {
+          "sha256": "5040b91bb4d5f9b2f9d6fa603989fbcb6a3137d1d0c06051537edd7517a68724",
+          "size": 17374
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/nvmem-sunxi_sid-add-sunxi_get_soc_chipid-sunxi_get_serial.patch": {
+          "sha256": "e7ad23a9b5331d0f132a152f49db008c6cb95da30c33990b13ee54b2c1e88c5b",
+          "size": 1591
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/mmc-host-sunxi-mmc-Fix-H6-emmc.patch": {
+          "sha256": "9c8a22f9efa1bb7f584dfd7f518b2d6fd0fe61aa95462d40af9ded86de82a834",
+          "size": 1889
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/net-usb-r8152-add-LED-configuration-from-OF.patch": {
+          "sha256": "5eb1cf6022590f2b710be765d37562124c527ba74de7fb4425737698cc8980de",
+          "size": 2075
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drivers-devfreq-sun8i-a33-mbus-disable-autorefresh.patch": {
+          "sha256": "2316a7a98eefb58bd5767c8e6bcc536934738552d3a008524baa7c1aba2f501b",
+          "size": 986
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/clk-gate-add-support-for-regmap-based-gates.patch": {
+          "sha256": "09c2342d126ae6ad65f45d62ecbd21a30f283fd4e69b767be70d29ab64e50f79",
+          "size": 9768
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/mfd-Add-support-for-X-Powers-AC200.patch": {
+          "sha256": "9a8ca5c787bef555041fff004463a12a5cc00f89535b9ddccd74dcb562a1bb69",
+          "size": 7283
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/mfd-Add-support-for-X-Powers-AC200-EPHY-syscon.patch": {
+          "sha256": "3c674ddeef751809578b0f02e4653f9f2be4b3eb1b3d168fca7b9618378e69ef",
+          "size": 11552
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/net-phy-Add-support-for-AC200-EPHY.patch": {
+          "sha256": "62d0372372bfb089080bc86d045d75ad741dbc0d7d997bec8f595b2fd45fb2c0",
+          "size": 4481
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/ASoC-AC200-Initial-driver.patch": {
+          "sha256": "8a317dca85ea7d834a7e8530e1fb2b2b969b4d65b0261fb401d1fc56523a227b",
+          "size": 27712
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Input-axp20x-pek-allow-wakeup-after-shutdown.patch": {
+          "sha256": "2275738cdfeeb808d4129f9d711e3271215da75c036e485f137a28f79156deb5",
+          "size": 1776
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/driver-allwinner-h618-emac.patch": {
+          "sha256": "7964549bc5f2e5401a957e793c6c041f211545daa8e5a08d203b5a754085a5a6",
+          "size": 124390
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drivers-pwm-Add-pwm-sunxi-enhance-driver-for-h616.patch": {
+          "sha256": "73666535145a995d1d0f3d90f83c86ca2588ad307f980bc06d2e910b45829225",
+          "size": 39470
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-patch-call-flush_icache-ASAP-after-writing-new-instruction.patch": {
+          "sha256": "07d312633e9a6671d243da932ed0968d300d39b2a47039005507a1a30b5c4f34",
+          "size": 2325
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-arm64-dts-Add-leds-axp20x-charger.patch": {
+          "sha256": "6fd01e63d5d6aed3ba0323217228140206f26f697a660bf371ae23940dc091a6",
+          "size": 2518
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun9i-a80-add-thermal-sensor.patch": {
+          "sha256": "1acd74f7f70f3f78fc61bd48c555d0b73e901438a523e60b604f026c1bb0995e",
+          "size": 1305
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun9i-a80-add-thermal-zone.patch": {
+          "sha256": "7f655731628e85aaecd4548aa0dde8375eb88e9e8f5af0f8fad8c0e658fbd2b1",
+          "size": 1454
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun7i-a20-Disable-OOB-IRQ-for-brcm-wifi-on-Cubietruck-a.patch": {
+          "sha256": "66016d3628c967d1837e6a19d86748d261ebbebf1e7d1c8da78d1e3ca0a499e4",
+          "size": 4009
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-a20-orangepi-and-mini-fix-phy-mode-hdmi.patch": {
+          "sha256": "b315cf10d44c9c29af10a60137f088ecbed2df32a52a80ab6584e225bc889707",
+          "size": 2021
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun8i-h3-nanopi-add-leds-pio-pins.patch": {
+          "sha256": "9cb491822125885c4028c4ee6f145da11843353bdcf7fd887181c86c5381c5ba",
+          "size": 1326
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-a10-cubiebord-a20-cubietruck-green-LED-mmc0-default-tri.patch": {
+          "sha256": "15a1b9e1576cdc17c089fda471dadaa7c2fe80c1d060f8544c3d98a6204f669b",
+          "size": 1377
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-Add-sun8i-h2-plus-nanopi-duo-device.patch": {
+          "sha256": "4142ab365173d35b0a986af4267cf68ffa2940b8f8b0f46836e5a71e9be89bd3",
+          "size": 5991
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-Add-sun8i-h2-plus-sunvell-r69-device.patch": {
+          "sha256": "33ed0b5a40f181f536dfd5402c9e1acc84f56a51323f0f3839c08cc22416a4f8",
+          "size": 5325
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-h3-nanopi-neo-Add-regulator-leds-mmc2.patch": {
+          "sha256": "a9e2b3266d473635d130489bab8b80146e143d98abf13e24b0583da66452b873",
+          "size": 2011
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-h3-nanopi-neo-air-Add-regulator-camera-wifi-bluetooth-o.patch": {
+          "sha256": "3e4dfa2fb0e96bff461394ef6651d3294a159d6d4683e3e6ca4382fd7a339e4d",
+          "size": 4480
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-h3-orangepi-2-Add-regulator-vdd-cpu.patch": {
+          "sha256": "1d607797fe65ac8fa1f707875bebd00df1036e38430901df9f7044c326da2dfd",
+          "size": 1572
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun8i-r40-bananapi-m2-ultra-add-codec-analog.patch": {
+          "sha256": "251cb1e31cf71ed891bfc4f1842d695c2b6c212a573f371b9c4e713876fdb54e",
+          "size": 1987
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun7i-a20-cubietruck-add-alias-uart2.patch": {
+          "sha256": "2e85ba39128fa918712ae39b03a843a912ba6219b98af9fc27141e1f85ee1bd1",
+          "size": 712
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun8i-v3s-s3-pinecube-enable-sound-codec.patch": {
+          "sha256": "74bc7bc52ddb5e3e0a0f5b2e0c64e80f952896371accd8bf2b7672a6bd2686af",
+          "size": 2143
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun8i-r40-add-clk_out_a-fix-bananam2ultra.patch": {
+          "sha256": "30bb1532a6dd5645f7c74b6a276919ea818563adb8098c77c45c9f9037433eb8",
+          "size": 1137
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun8i-h3-bananapi-m2-plus-add-wifi_pwrseq.patch": {
+          "sha256": "28bc2921c9425eaa1fc369a57826d5c8bbab5d1bfa14603812500d39a5425514",
+          "size": 849
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun7i-a20-bananapro-add-hdmi-connector-de.patch": {
+          "sha256": "3daf9025e30dc91feacc5615c69c6990ead8e9fa5b63c4a1babf5715c6cc18bd",
+          "size": 1485
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun7i-a20-bananapro-add-AXP209-regulators.patch": {
+          "sha256": "10e17a36166535f5b0b1ffe7cfc577c40a36422ac017d039a4c2638a2f78a1e3",
+          "size": 1771
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sunxi-h3-h5.dtsi-force-mmc0-bus-width.patch": {
+          "sha256": "3b996cd2471aadbe165157e51f95b3617aa8e96ad06d250315b98f95d866c77d",
+          "size": 824
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/fix-cpu-opp-table-sun8i-a83t.patch": {
+          "sha256": "c8d50ecc2a0a9bf29b13f5925021b7cced81b69aef52d31556268b45b422976b",
+          "size": 3367
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-a64-pine64-enable-wifi-mmc1.patch": {
+          "sha256": "eec7b4868a159b7f976a361860415e7d13d4b105932d6f469f5a4baf0988b687",
+          "size": 1282
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-a64-sopine-baseboard-Add-i2s2-mmc1.patch": {
+          "sha256": "f158e9d20d32eaf3c1653d60c950ad72a43a80908dab4251efcfbc7e6a15b75f",
+          "size": 1157
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h6-Add-r_uart-uart2-3-pins.patch": {
+          "sha256": "e76544706f40f4b7e47f6938d9c407c89c5409eac58f1abc385c19dd1a1fd1f2",
+          "size": 3207
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h616.dtsi-reserved-memory-512K-for-BL31.patch": {
+          "sha256": "58c9d045923d7e31afc4d4e53728190bb109db2084f6e331fbf050f75d6a145d",
+          "size": 1035
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h616-orangepi-zero2-reg_usb1_vbus-status-ok.patch": {
+          "sha256": "dfa9cfd81343ed6c806a3de2f388ebb3491a21ef1a1fadcb257c3c2fe7e1e117",
+          "size": 864
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h616-orangepi-zero2-Enable-GPU-mali.patch": {
+          "sha256": "cd1d945ce416ab1128ba28835c387a4d5a8cf103e3f1f341ad78094abc52ff78",
+          "size": 881
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-allwinner-sun50i-h616-Add-VPU-node.patch": {
+          "sha256": "ff0e71c646051010bb70a407655d3a2b18fc35a9a845f7883e47d3ff70a54278",
+          "size": 1660
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h616-x96-mate-T95-eth-sd-card-hack.patch": {
+          "sha256": "20697ce07e13e004a01fe489365f854f5d02ee2b83020d1e9fe45cb4b2686a1b",
+          "size": 2752
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h616-x96-mate-add-hdmi.patch": {
+          "sha256": "2aff76f5b16fdda52d9d7ca065810da5afad7e9da74ecf24c1b6ebc1503b16e6",
+          "size": 1386
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-allwinner-Add-axp313a.dtsi.patch": {
+          "sha256": "2bc64fdec738c175740041820e3cae9ee736382a96dc2a2f9a8a05ce3b36f806",
+          "size": 2247
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-add-sun50i-h618-cpu-dvfs.dtsi.patch": {
+          "sha256": "43f8fe0112e80d564fa57e9715d8563f73d538a495f172fd93ca27f6c005fdb7",
+          "size": 7735
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/LED-green_power_on-red_status_heartbeat-arch-arm64-boot-dts-all.patch": {
+          "sha256": "07a51cca38329d433770672ae05aa02d4517e9c7433a3d12b487b50ba001dfbe",
+          "size": 1288
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-allwinner-h616-orangepi-zero2-Enable-expansion-board-.patch": {
+          "sha256": "a67524e61f7207baa01494ed4c2ee75cb7205dbef3f40200fc24b7bf0d5bce22",
+          "size": 1156
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-a64-pine64-enable-Bluetooth.patch": {
+          "sha256": "b7b3a48e94c26196a82bc085ee63c8d5b150b4f766743cc083a9247b41208a11",
+          "size": 1378
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-a64-sopine-baseboard-enable-Bluetooth.patch": {
+          "sha256": "4b24113c87289c70fa17187067c8f6b244bc1495530cd1280f72b8a4b2ba034a",
+          "size": 1465
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-nanopi-a64-set-right-phy-mode-to-rgmii-id.patch": {
+          "sha256": "ea9ee53e19c8211ccf44b437ba7aac916d79b3997d5c8df82b9002219ad2e4cd",
+          "size": 974
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-FIXME-a64-olinuxino-add-regulator-audio-mmc.patch": {
+          "sha256": "02ec6af9622e91bde3b8101e3ff751bf5514d120113febe6a6e7978823ac82f8",
+          "size": 2617
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-Add-sun50i-h5-nanopi-k1-plus-device.patch": {
+          "sha256": "e20879c37df2e3b6ee2f8dd88a97e67f532a088aa13813dcc2633882836c42b2",
+          "size": 10803
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-Add-sun50i-h5-nanopi-neo-core2-device.patch": {
+          "sha256": "d00154b0a96ecf29b80bf2ba5e2d3b6d3dd116ce9ce8537d2c203bb858de64fe",
+          "size": 6702
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-Add-sun50i-h5-nanopi-neo2-v1.1-device.patch": {
+          "sha256": "444db27542ecb886776945d199dffb4fc195115906f268e2e8f1f1b63b095047",
+          "size": 6323
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-Add-sun50i-h5-nanopi-m1-plus2-device.patch": {
+          "sha256": "111ccdb120aaf15f014d38ef2b29a5ef4f122434618173ad99fb637554103d2f",
+          "size": 7102
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h5-nanopi-neo2-add-regulator-led-triger.patch": {
+          "sha256": "19e175bc2c7aaee0bb8fafb4d96c1a1fe4d865005ddc078479a6c7e076f3d85d",
+          "size": 1772
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h5-orangepi-pc2-add-spi-flash.patch": {
+          "sha256": "f22c271a4673b019da9eb662777539d35fa750dd12419f7f6d900883339e1f76",
+          "size": 1310
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h5-orangepi-prime-add-regulator.patch": {
+          "sha256": "fd71983d0ef654d1249f1d9723d4083d1e274324b0f666a96766c9b5980f3906",
+          "size": 2480
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h5-orangepi-zero-plus-add-regulator.patch": {
+          "sha256": "528edb0f60233209990bc144592fa5b61cf6ce6ed6e0ac6bfc9fc740b66c0f9e",
+          "size": 1858
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h6.dtsi-improve-thermals.patch": {
+          "sha256": "310b331388f14c18d39925ef65fa616d50d039b69ba55da832772f0321446753",
+          "size": 2839
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h6-orangepi-3-delete-node-spi0.patch": {
+          "sha256": "e4b6ac8daaace20931b06dc5465b30bf9a520317fe30189321630c1272107a50",
+          "size": 786
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h6-orangepi-lite2-spi0-usb3phy-dwc3-enable.patch": {
+          "sha256": "8ce227469e946422634206a83fde8e1a62133d7481650ee4aea409f98511c508",
+          "size": 1658
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h6-pine-h64-add-wifi-rtl8723cs.patch": {
+          "sha256": "9b416d8528a412a344d412ac1e650f8918a5eb0c1ce4714f949b7b73566e3df1",
+          "size": 2172
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h6-pine-h64-add-dwc3-usb3phy.patch": {
+          "sha256": "5a553ee233e995a7bc0327c07aed431f3775266b6094f8ed68c1f18e1824c42d",
+          "size": 914
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-a64-pine64-add-spi0.patch": {
+          "sha256": "f88400ddefbb15efe031c70f9f4135f0d41004345050fe08f7e5bb2ee236e0ee",
+          "size": 1746
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h6.dtsi-add-pinctrl-pins-for-spi.patch": {
+          "sha256": "51e943a624435835945e9feb49f1e3e8ba91b1052df74f967b755e61df036457",
+          "size": 1175
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-a64-orangepi-win-add-aliase-ethernet1.patch": {
+          "sha256": "7839ff4921a51a12fe0cf94cd4ae784e54ca6895b332cfaedab06d24720c6db0",
+          "size": 795
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-a64-force-mmc0-bus-width.patch": {
+          "sha256": "27bd65e6b7e7293ffac076caef2d56aef1c81da6719d6e0dec431dfc8d3c6b5a",
+          "size": 804
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/drv-of-Device-Tree-Overlay-ConfigFS-interface.patch": {
+          "sha256": "35134b34f3b5bb17971fe82ef4872a3d5c3805ceebaf2fc464af206ee598beeb",
+          "size": 9156
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/scripts-add-overlay-compilation-support.patch": {
+          "sha256": "c81045b7d3c6f3fed85a96a62e97b03292e7397a3ca854e40fbad5159d9de612",
+          "size": 2685
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Enable-creation-of-__symbols__-node.patch": {
+          "sha256": "3b9fdbe3de52e27213fbf1400403503fee98589e7db9de013cff83860ada5b18",
+          "size": 796
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Makefile-CONFIG_SHELL-fix-for-builddeb-packaging.patch": {
+          "sha256": "e28b9c09314d789d72abc490cbe1adf5eb6a080484fcbbc41c07b8956da7f863",
+          "size": 802
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-overlay-Add-Overlays-for-sunxi.patch": {
+          "sha256": "e503a85fbde3da650200f7489f623929e45112ab059fb984df1057161ee9554d",
+          "size": 124205
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-allwinner-overlay-Add-Overlays-for-sunxi64.patch": {
+          "sha256": "649aeed429236e9836425b9abbf19043ce526d7458633ab7c7edffccfe8f27ef",
+          "size": 63774
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-overlay-sun8i-h3-cpu-clock-add-overclock.patch": {
+          "sha256": "ae5e6ed2a0b8a5aae963de84f4a2aa03a4af94032900025260dd2fcf4bda8f81",
+          "size": 6397
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-overlay-sun50i-a64-pine64-7inch-lcd.patch": {
+          "sha256": "12c200df5c5e74e23b9e2aee9560cb4afdb842f74dab22e6e8a4c0c535fffda4",
+          "size": 3768
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-overlay-sun50i-h5-add-gpio-regulator-overclock.patch": {
+          "sha256": "be9d74177a867f7ad65ce1b4aece56be970932327389b105aa2e8e4c5ea6a711",
+          "size": 6651
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Move-sun50i-h6-pwm-settings-to-its-own-overlay.patch": {
+          "sha256": "36313794e6b0a5a803536deec04855d06acfbd23b68016e66c8c4a7e27f2cf13",
+          "size": 2020
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Compile-the-pwm-overlay.patch": {
+          "sha256": "15d404ac2e54814e645a0a142ab459120b55c95267d37eb6eb66912c0b12ccea",
+          "size": 778
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/cb1-overlay.patch": {
+          "sha256": "20dd8ab484c298b17c4f0a22081309b008bf32fadc64644422374af66a42768d",
+          "size": 14146
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Correct-perf-interrupt-source-number-as-referenced-in-the-Allwi.patch": {
+          "sha256": "fe4dc58f82915ffcb367f92eb62e32e59200538e08c67879fdcd2f3cc8f8de72",
+          "size": 833
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Enable-DMA-support-for-the-Allwinner-A10-EMAC-which-already-exi.patch": {
+          "sha256": "1dfb620dc34bbd232df63b8009693f1dd206c3b8b3f7b3abf9d01a61e6828697",
+          "size": 878
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Re-introduce-spi-overlays-for-each-bus-so-that-pins-are-muxed-c.patch": {
+          "sha256": "3cace7bc78873426312ea54f8966bacbe26977839e359dca519de57e36d011f5",
+          "size": 925
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/2-Re-introduce-spi-overlays-for-each-bus-so-that-pins-are-muxed-c.patch": {
+          "sha256": "be1898ffd9ff478d53ebf0086291e7668665aa72b2ad3264d4a93b86f5c0c419",
+          "size": 933
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Add-HDMI-support-for-pcDuino-1-and-2-by-including-HDMI-and-DE-n.patch": {
+          "sha256": "20597d54b6f4216edb0de6dfeb010a7b2fcf3badef5c9f613b75add3ca073f60",
+          "size": 1147
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Add-HDMI-support-for-pcDuino-3-by-including-HDMI-and-DE-nodes.patch": {
+          "sha256": "1d16cfe6b1d10981a4ff0423f8b83943704439c12fd2bd0aeedd5c848c7ed52c",
+          "size": 1148
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sunxi-h3-h5.dtsi-add-i2s0-i2s1-pins.patch": {
+          "sha256": "f649dc649fca25a9cd43dee93ab8ca15fb22517112e0785d617464be90a54de7",
+          "size": 963
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun5i-a13-olinuxino-micro-add-panel-lcd-olinuxino-4.3.patch": {
+          "sha256": "a048426803f84ce7cb61edc6f5dfb5ef42a89c9422985676faa2b48f144f43c0",
+          "size": 2348
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun5i-a13-olinuxino-Add-panel-lcd-olinuxino-4.3-needed-.patch": {
+          "sha256": "e58ed6eda14aebb822720e23cb52036a6e7257f5243b557d0ff3973dbb319b91",
+          "size": 3158
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun7i-a20-olinuxino-micro-emmc-Add-vqmmc-node.patch": {
+          "sha256": "ab64c637a096e91b9b6223f7e1d8930cad092262775107239a907786f1114004",
+          "size": 835
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun7i-a20-olinuxino-lime2-enable-audio-codec.patch": {
+          "sha256": "87cc2fd310b29f291ca0090a1985fa9a4f44b872a155ab8cc9de2c73080e9c7d",
+          "size": 752
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun7i-a20-olinuxino-lime2-enable-ldo3-always-on.patch": {
+          "sha256": "434de49ea8f3ae81b84d025014b5dbe44c879d8a50a314ad0c17738857525ef1",
+          "size": 897
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun7i-a20-olimex-som-204-evb-olinuxino-micro-decrease-d.patch": {
+          "sha256": "d1eb6d202bfd839e3a1cb30a1b8e814bd168ca07339ebc2c65132e5af7ad249a",
+          "size": 2124
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun8i-h3-add-thermal-zones.patch": {
+          "sha256": "b376ee97667f6cbfa7e9212b4b6de962eed9641622dbc651b9a711aeef01a0f1",
+          "size": 2596
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-a64-olinuxino-add-boards.patch": {
+          "sha256": "c6bc7b3c3d922faec23530cc49022bcd8123a81c3845101fabfda616eb650037",
+          "size": 13939
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-a64-olinuxino-emmc-enable-bluetooth.patch": {
+          "sha256": "6af9c006c5cc7c882433785cc1d9a88aa72d19a35854d5c42252032aa4f0c77d",
+          "size": 1296
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-a64-olinuxino-1Ge16GW-enable-bluetooth.patch": {
+          "sha256": "a32eb9df51e96fa4a1e74aeea42edcb40596d8ec7d2dd74e6c9f902d05c46f7c",
+          "size": 1374
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-a64.dtsi-adjust-thermal-trip-points.patch": {
+          "sha256": "6b574e3db7ed1ad22b1f93bb63641f6ff673f5ac4d4e89ea3f0ffd12182f280a",
+          "size": 1190
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-a64-olinuxino-1Ge16GW-Disable-clock-phase-and-.patch": {
+          "sha256": "4775ad5a08309aef30f8ee3a935a833761e31e160f68f9fb86a5105faf1aa718",
+          "size": 895
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Temp_fix-mailbox-arch-arm64-boot-dts-allwinner-sun50i-a64-pinep.patch": {
+          "sha256": "057ee13038305b3d9f8b29ca7b88d1d5be58951844cad17bf4d15e84801d9f09",
+          "size": 1705
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h6-orangepi-3-add-r_uart-aliase.patch": {
+          "sha256": "660447893b2de855b27c75e94b601ea5c19ed930328aa25ece10aaecc64a98a0",
+          "size": 756
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h5-add-cpu-opp-refs.patch": {
+          "sha256": "8db79ab64ec26b873ed479e66b0aef13a64e4d9f11f9be44de31d2d570914101",
+          "size": 4624
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h5-add-termal-zones.patch": {
+          "sha256": "68bb038f9c37a71b24b2957dc9c2f02a16b77df8163ca49155c376cd3cffc1dd",
+          "size": 2593
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h6-orangepi-add-cpu-opp-refs.patch": {
+          "sha256": "58db1e4ddc0c3207f051cc07ef8b2ff64261fb6c172e7fc0efabd5266c61861b",
+          "size": 887
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h6-orangepi-enable-higher-clock-regulator-max-.patch": {
+          "sha256": "d45d09077d34dd8f61cb69ecbaeb1cee1c93db60bb7fe17a2ebfe912eb6702c3",
+          "size": 919
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun8i-h3-orangepi-pc-plus-add-wifi_pwrseq.patch": {
+          "sha256": "14c3bdd79d11bbe167c8eb39f70024fb8321ebd180811d9b0428b262cd5c0dfe",
+          "size": 1044
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h5-orangepi-prime-add-rtl8723cs.patch": {
+          "sha256": "e8c79d5da9009a956b0ec1b29b8068dd32cd5a225bd7d466871a4410abcf710e",
+          "size": 941
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun8i-h2-plus-orangepi-zero-fix-xradio-interrupt.patch": {
+          "sha256": "de0dfe4efe7d5212a983623f8d4444aaeeb43ba003564ff728737f6bfd1a3880",
+          "size": 1067
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-allwinner-sun50i-h6-Fix-H6-emmc.patch": {
+          "sha256": "6d303815a60c2306c135e8ca230be650371c54b35a445cd6473f141533ec2518",
+          "size": 886
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h5-nanopi-r1s-h5-add-rtl8153-support.patch": {
+          "sha256": "799dab833ce77f71d0648a41ed70a74040224afb6221086a143f857b93649c27",
+          "size": 1069
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h616-bigtreetech-cb1-sd-emmc.patch": {
+          "sha256": "1122a1152ceb395c2bac98f6ebc0a30ec7ef8f3f4d5b0cf558da637da65f959e",
+          "size": 13725
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/ARM-dts-sun8i-nanopiduo2-Use-key-0-as-power-button.patch": {
+          "sha256": "50ca925934b91328ce4cc84b4c3700817e322066aa4166473c35427bb8d5681e",
+          "size": 1050
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/ARM-dts-sun8i-nanopiduo2-enable-ethernet.patch": {
+          "sha256": "dc3af23e1948c0991126ea176a9ed9d37111c43d6b3c3be31ad30aaf0a9ce3cd",
+          "size": 913
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun8i-h3-reduce-opp-microvolt-to-prevent-not-supported-.patch": {
+          "sha256": "7e770de008de9602d1006ddcddc4ae4bc0400d25c7945b7f6a705d91f80a2ffa",
+          "size": 1490
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h5-enable-power-button-for-orangepi-prime.patch": {
+          "sha256": "e3c1b28a80ed29271929010d5985285b41adfd4efd69ae8232672aa290c6c6d0",
+          "size": 853
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/enable-TV-Output-on-OrangePi-Zero-LTE.patch": {
+          "sha256": "0ec4c4246a4063b1a7a4ec359e5946f4795d07996ef85b51f2c418d6d85f81c9",
+          "size": 19743
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-allwinner-h6-Add-AC200-EPHY-nodes.patch": {
+          "sha256": "f97ae6a0043a2fe530860745db1e1d0d5484a2ee5a97449a4243eb4be85be255",
+          "size": 3902
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-allwinner-h6-tanix-enable-Ethernet.patch": {
+          "sha256": "01cdf5f601542b268de54c6df2211975983fa6ba0c168c5086c85f1b6ddfc4b7",
+          "size": 2086
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-allwinner-h6-add-AC200-codec-nodes.patch": {
+          "sha256": "dc3fc86e67e65b0eaa4af7457a2e8cadd55d95cc4cbb90c31b232580814ba593",
+          "size": 2232
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-allwinner-h6-enable-AC200-codec.patch": {
+          "sha256": "65eee5ae211281ea881044b4de80b43cb6d8de60d5fd2047399d421c3ec6e90e",
+          "size": 2859
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/add-nodes-for-sunxi-info-sunxi-addr-and-sunxi-dump-reg.patch": {
+          "sha256": "bfffc15ca5da14177ce7ea0d910a53233a922985b096b0564db31ad6146fc0f6",
+          "size": 2048
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/add-initial-support-for-orangepi3-lts.patch": {
+          "sha256": "b00c228be383ab27ba2f3f1b0b7f9faeffe52749a6bc603a2a1eb2056b37d134",
+          "size": 9551
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Add-wifi-nodes-for-Inovato-Quadra.patch": {
+          "sha256": "b7883bee86078274c244cd001f3aca1f3d44bb5e998aaa026c5b65145ac8076c",
+          "size": 2420
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-h616-add-wifi-support-for-orange-pi-zero-2-and-zero3.patch": {
+          "sha256": "5c42f3345babb87e5002f9ab2c2766b0f40146c875d66a47f345fac745f9fb42",
+          "size": 1906
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h618-orangepi-zero3-Enable-GPU-mali.patch": {
+          "sha256": "b24118f0bfce3cc8697acab08f9d5a66caee67510b8dbd3309ee129ff3d579a8",
+          "size": 883
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-h616-add-hdmi-support-for-zero2-and-zero3.patch": {
+          "sha256": "1260cc0aace753d51e5b54516067285ca938b070811ffb236e9124a64b291ed7",
+          "size": 8464
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-sun50i-h616-Add-i2c-2-3-4-uart-2-5-pins.patch": {
+          "sha256": "3f8742e671a0a7f037792d14ef158cc15323ca35f58ad586465640558560afb6",
+          "size": 2362
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-h616-8-Add-overlays-i2c-234-ph-pg-uart-25-ph-pg.patch": {
+          "sha256": "7b76882d4619c72ef798f229576b3f5b2a80438efa0d366578278e7bb785a909",
+          "size": 7923
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h618-orangepi-zero2w-Add-missing-nodes.patch": {
+          "sha256": "2d1385a379b709d2651bf1bbf682caa30a8881b2fdd07bd780377ed4dd12bdcb",
+          "size": 17069
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/add-dtb-overlay-for-zero2w.patch": {
+          "sha256": "7d5b073228c32ed31287bfec7b21e1c79523ec08dec96769665660fa483ced0f",
+          "size": 3659
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Sound-for-H616-H618-Allwinner-SOCs.patch": {
+          "sha256": "6c28fe0496e0cfbccb1a9e1efa9d9c7fb830f954dc3a66dcfa4d3146ba4cd374",
+          "size": 179806
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/ARM64-dts-sun50i-h616-BigTreeTech-CB1-Enable-HDMI.patch": {
+          "sha256": "ca43e05ab25668ad744b06c3c6835f38544e99d50067f87a63c5f62dcbec9d2f",
+          "size": 1302
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/ARM64-dts-sun50i-h616-BigTreeTech-CB1-Enable-EMAC1.patch": {
+          "sha256": "5ba09cf0386ac1a8f81cd8706ed379e0df8710871cfadbde83c56a8673c99b22",
+          "size": 1199
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h313-x96q-lpddr3.patch": {
+          "sha256": "74532b58306cf0e6079af4623b5ddd12d723fe8b1a0ebab0b1e2be7298a42d2f",
+          "size": 10120
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Add-BananaPi-BPI-M4-Zero-pinctrl.patch": {
+          "sha256": "25a389de05e626503903c60c4dadc39abd5267e6a71387d2057c029b8d706ddf",
+          "size": 2004
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Add-BananaPi-BPI-M4-Zero-overlays.patch": {
+          "sha256": "a2d8b4272b532040272eb8fa4d6aab74854e46bfabdccfea076c772ec08073c9",
+          "size": 12533
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/Fix-ghost-touches-on-tsc2007-tft-screen.patch": {
+          "sha256": "a8903007b8f94b36b3f96a097dca5f6608926ec652db7d938861185f35b6fd91",
+          "size": 6519
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm-dts-sun8i-h2-plus-orangepi-zero-fix-usb_otg-dr_mode.patch": {
+          "sha256": "d95474d4f5ae86f24d3550d549ec18e50b10dab936bb6ecf08e31d6b3fa3e1ef",
+          "size": 768
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/BigTreeTech-CB1-dts-i2c-gpio-mode-adjustment-and-ws2812-rgb_val.patch": {
+          "sha256": "87ea1a3a3cb23953c9f031106a5d44167ede96d4d23240680b98adcaf1c6b73d",
+          "size": 2406
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-dts-sun50i-h616-Add-i2c3-pa-pwm-pins.patch": {
+          "sha256": "7eba798563c7d39e237c8e02ccb33f328a6aa74f3b0693fd8fc31eb6999b510b",
+          "size": 1760
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/arm64-allwinner-Add-sun50i-h618-bananapi-m4-berry-support.patch": {
+          "sha256": "c4087f4aecbaf0cbd5547969b7061b57b711ed5794d91415b9e7da045e6a1535",
+          "size": 9265
+        },
+        "patch/kernel/archive/sunxi-6.12/patches.armbian/sun50i-h616-Add-the-missing-digital-audio-nodes.patch": {
+          "sha256": "4ef38bd17c6d5760a61970fb8450bb23cb84ee9594fa06d03e0a14683c36b83a",
+          "size": 3706
+        }
+      },
+      "source": {
+        "repository": "https://github.com/armbian/build.git",
+        "commit": "d2e208ace18b8003f926057ddfc038f8cce0bce0",
+        "lock": {
+          "schema_version": 1,
+          "repository": "https://github.com/armbian/build.git",
+          "release": "v25.11.1",
+          "commit": "d2e208ace18b8003f926057ddfc038f8cce0bce0",
+          "patchset": "patch/kernel/archive/sunxi-6.12",
+          "configuration": "config/kernel/linux-sunxi-current.config",
+          "configuration_sha256": "06b7026f2a04d7b4fddc9f5165a7d59a8386117f7020d49fc9f165ed4d44637e",
+          "kernel_version": "6.12.58",
+          "kernel_tarball_sha256": "5f1c4c546660a6a81046fdfa6195306bad2c8d17c0d69876dc100a85ad4613ac",
+          "reference_image_url": "https://archive.armbian.com/orangepizero/archive/Armbian_25.5.1_Orangepizero_bookworm_current_6.12.23_minimal.img.xz",
+          "reference_compressed_sha256": "804a656ba87c7f7ec167512cd67897fd785c9c63587dfe073a05129f987447c2",
+          "reference_image_sha256": "d0f358f4ee63a25577db9ac912e8a241ed67d16bdcaebf911ca82516e3388059"
+        }
+      }
+    },
+    "orangepi-zero-armbian": {
+      "path": "orangepi-zero-armbian.tar.xz",
+      "sha256": "b254cc18abe452a77fda26a2c38bebf07d8a9b5c569c8367d6592e558005fc4c",
+      "size": 266228,
+      "files": {
+        "reference.json": {
+          "sha256": "5017b536dd814548b00d8669afaa217a696f661e3787095bc0cc0f575366efc3",
+          "size": 1876
+        },
+        "armbian-loader-prefix.bin": {
+          "sha256": "add5836287a4a02234877524bcb346af3fa8332a0af2f1e0d20c46f58a0743c2",
+          "size": 4194304
+        },
+        "armbian-boot-assets.tar.gz": {
+          "sha256": "4aa2f887984937d25c6e088624ed72ad26ecc90283053079d7564dd5e45bc4e5",
+          "size": 5529
+        }
+      },
+      "source": {
+        "url": "https://archive.armbian.com/orangepizero/archive/Armbian_25.5.1_Orangepizero_bookworm_current_6.12.23_minimal.img.xz",
+        "image_sha256": "d0f358f4ee63a25577db9ac912e8a241ed67d16bdcaebf911ca82516e3388059"
+      }
+    },
+    "oec-turbo-loader": {
+      "path": "oec-turbo-loader.tar.xz",
+      "sha256": "cb9f111beffb440a3902989870ea5815a80627d1401257cf72d640feb8084b76",
+      "size": 751984,
+      "files": {
+        "loader.json": {
+          "sha256": "4a2c3263f3b727b42099172e1bac482da0d405409d9790321141d763534f404e",
+          "size": 834
+        },
+        "rockchip-loader-prefix.bin": {
+          "sha256": "048f4a2c3388686213d18e070931042aadd929fda063b7fe040ed95a0d24e716",
+          "size": 188743680
+        }
+      },
+      "source": {
+        "filename": "Armbian_26.08.0_rockchip_wxy-oect_bookworm_6.1.141-ipkvm-release.img",
+        "image_sha256": "bbf22285c6578ea782ec02c0050a6292d382a9aa5ed06af178add4fb8bb5b80a"
+      }
+    },
+    "onecloud-burn": {
+      "path": "onecloud-burn.tar.xz",
+      "sha256": "289adcf138ed47b8f397641882819527410bdac2999a89d90685d2c74c3f1070",
+      "size": 852748,
+      "files": {
+        "0.DDR.USB": {
+          "sha256": "295836b364704a96f973178cb971bbf593f1e180108132074624f73acf502822",
+          "size": 11824
+        },
+        "1.UBOOT_COMP.USB": {
+          "sha256": "e09b2600e9a27e49aa025cc3adecd94605f92f4ac2cea18e84e545356cde913b",
+          "size": 313422
+        },
+        "2.aml_sdc_burn.ini": {
+          "sha256": "d8208817e361c07df43ac98d6106d1c5156528eb295106f1de1693fe73a284bc",
+          "size": 190
+        },
+        "3.platform.conf": {
+          "sha256": "4059dd892b339b31af1bbe25dd322c454524416c2f99f72cc6cb0086866c04c3",
+          "size": 116
+        },
+        "4.bootloader.PARTITION": {
+          "sha256": "71bce8509b33069b55a928b0ea297eba4b27974a1e0f6c50bec3ff6595acc5cc",
+          "size": 346190
+        },
+        "5.resource.PARTITION": {
+          "sha256": "1510180fdb610954e5de0c4de76f48072b300555bfaac4b567305368682ed93c",
+          "size": 691392
+        },
+        "commands.txt": {
+          "sha256": "a8a0a17e4f3a6a5c6420fba914ab033ddef85effbfb393b2cf930cca64813e30",
+          "size": 338
+        },
+        "AmlImg_v0.3.1_linux_amd64": {
+          "sha256": "b4c72e35b3ff45fb76c6ed2fd7b4b9235a73cd8558b2b432af3efd5aac78f622",
+          "size": 1613824
+        }
+      },
+      "source": {
+        "filename": "Armbian-unofficial_25.11.0-trunk_Onecloud_bookworm_6.12.98-ipkvm-release.burn.img",
+        "sha256": "0e216a5c910c7afcc2e6775469a2645dc468854d1408c81383d50f5e3a3eb211"
+      }
+    }
+  }
+}

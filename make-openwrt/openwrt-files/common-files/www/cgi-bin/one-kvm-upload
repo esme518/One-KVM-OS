@@ -1,0 +1,4 @@
+#!/bin/sh
+# Read the raw request body in bounded chunks; never use cgi-upload's /tmp spool.
+printf 'Status: 200 OK\r\nContent-Type: application/json\r\nCache-Control: no-store\r\n\r\n'
+exec /usr/libexec/one-kvm-upgrade receive

@@ -1,0 +1,43 @@
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -412,6 +412,7 @@ struct meson_venc_ctx {
+ 	u32 peak_bitrate;
+ 	u32 frame_rate;
+ 	u32 active_qp;
++	u32 stream_qp;
+ 	u32 rc_qp;
+ 	s64 rc_bucket_bits;
+ 	u64 rc_actual_bits;
+@@ -1427,6 +1428,12 @@ static void meson_venc_rate_control_begin(struct meson_venc_ctx *ctx,
+ 	if (atomic_xchg(&ctx->rc_reset_pending, 0))
+ 		meson_venc_rate_control_reset(ctx);
+ 
++	/* Meson8b's fixed PPS QP is shared by every slice in the stream. */
++	if (!ctx->venc->variant->has_gx_protocol) {
++		ctx->active_qp = ctx->stream_qp;
++		return;
++	}
++
+ 	if (meson_venc_rate_control_active(ctx))
+ 		ctx->active_qp = ctx->rc_qp;
+ 	else
+@@ -1515,8 +1522,9 @@ static int meson_venc_rate_control_finish(struct meson_venc_ctx *ctx,
+ 	peak_bits = meson_venc_target_bits(ctx, peak_bitrate);
+ 	real_bits = (u64)*payload * 8;
+ 
+-	meson_venc_rc_update_qp(ctx, real_bits, target_bits, peak_bits,
+-				keyframe);
++	if (ctx->venc->variant->has_gx_protocol)
++		meson_venc_rc_update_qp(ctx, real_bits, target_bits, peak_bits,
++					keyframe);
+ 
+ 	if (mode == V4L2_MPEG_VIDEO_BITRATE_MODE_CBR) {
+ 		desired_bits = div_u64((ctx->rc_frames + 1) *
+@@ -2158,6 +2166,7 @@ static void meson_venc_reset_stream_state(struct meson_venc_ctx *ctx)
+ 	ctx->reference_index = 1;
+ 	ctx->rc_qp = clamp_t(u32, READ_ONCE(ctx->p_qp),
+ 			     MESON_VENC_RC_MIN_QP, MESON_VENC_RC_MAX_QP);
++	ctx->stream_qp = READ_ONCE(ctx->i_qp);
+ 	meson_venc_rate_control_reset(ctx);
+ 	atomic_set(&ctx->rc_reset_pending, 0);
+ }

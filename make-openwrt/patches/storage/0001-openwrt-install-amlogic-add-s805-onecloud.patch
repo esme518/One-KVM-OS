@@ -1,0 +1,313 @@
+--- a/openwrt-install-amlogic
++++ b/openwrt-install-amlogic
+@@ -36,6 +36,13 @@
+     [[ -z "${partition_name}" ]] && error_msg "Cannot find the root partition!"
+     echo "${partition_name}"
+ }
++
++# S805 OneCloud uses hzyitc U-Boot and may not expose mmcblk*boot0.
++ONECLOUD_S805=0
++if tr '\0' '\n' </proc/device-tree/compatible 2>/dev/null | grep -qx 'xunlei,onecloud'; then
++    ONECLOUD_S805=1
++    set -o pipefail
++fi
+ 
+ # Receive one-key command related parameters
+ AUTO_MAINLINE_UBOOT="${1}"
+@@ -88,7 +95,27 @@
+     error_msg "you are running in emmc mode, please boot system with usb or tf card!"
+ fi
+ 
+-install_emmc="$(lsblk -l -o NAME | grep -oE '(mmcblk[0-9]?boot0)' | sed "s/boot0//g")"
++if [[ "${ONECLOUD_S805}" -eq 1 ]]; then
++    install_emmc=""
++    for mmc_device in /sys/class/block/mmcblk*; do
++        name="${mmc_device##*/}"
++        [[ "${name}" =~ ^mmcblk[0-9]+$ ]] || continue
++        [[ "$(cat "${mmc_device}/device/type" 2>/dev/null)" == "MMC" ]] || continue
++        [[ -z "${install_emmc}" ]] || error_msg "More than one eMMC device found."
++        install_emmc="${name}"
++    done
++    if [[ "${root_devname}" == "root" ]]; then
++        root_spec="$(tr ' ' '\n' </proc/cmdline | sed -n 's/^root=//p' | head -n1)"
++        case "${root_spec}" in
++            PARTUUID=*|UUID=*) root_devname="$(blkid -c /dev/null -t "${root_spec}" -o device)"; root_devname="${root_devname##*/}" ;;
++            *) error_msg "Cannot identify the running root partition." ;;
++        esac
++    fi
++    [[ "${root_devname}" != "${install_emmc}" && "${root_devname}" != "${install_emmc}"p* ]] ||
++        error_msg "You are running from eMMC; boot from TF/USB first."
++else
++    install_emmc="$(lsblk -l -o NAME | grep -oE '(mmcblk[0-9]?boot0)' | sed "s/boot0//g")"
++fi
+ if [[ "${install_emmc}" == "" ]]; then
+     error_msg "No emmc can be found to install the openwrt system!"
+ fi
+@@ -98,6 +125,11 @@
+ EMMC_DEVPATH="/dev/${EMMC_NAME}"
+ echo ${EMMC_DEVPATH}
+ EMMC_SIZE=$(lsblk -l -b -o NAME,SIZE | grep ${EMMC_NAME} | sort | uniq | head -n1 | awk '{print $2}')
++if [[ "${ONECLOUD_S805}" -eq 1 ]]; then
++    EMMC_SIZE="$(blockdev --getsize64 "${EMMC_DEVPATH}")" || error_msg "Cannot read eMMC size."
++    [[ "${EMMC_SIZE}" -ge $((2448 * 1024 * 1024)) ]] || error_msg "eMMC is too small."
++    [[ "$(blockdev --getro "${EMMC_DEVPATH}")" == 0 ]] || error_msg "eMMC is read-only."
++fi
+ echo "${EMMC_NAME} : ${EMMC_SIZE} bytes"
+ 
+ ROOT_NAME=$(lsblk -l -o NAME,MAJ:MIN,MOUNTPOINT | grep -e '/$' | awk '{print $1}')
+@@ -121,7 +153,10 @@
+ #
+ 
+ # allow use external modal database
+-if [[ -f "/etc/model_database.txt" ]]; then
++if [[ "${ONECLOUD_S805}" -eq 1 ]]; then
++    # Local S805 model entry, handled by the same ophub selection functions.
++    model_database="805:Xunlei-OneCloud:s805:meson8b-onecloud.dtb::::S805-1GB"
++elif [[ -f "/etc/model_database.txt" ]]; then
+     model_database="$(cat /etc/model_database.txt)"
+ else
+     error_msg "[ /etc/model_database.txt ] file is missing."
+@@ -149,7 +184,7 @@
+     fi
+ }
+ 
+-echo "Please select s9xxx box model:"
++echo "Please select Amlogic box model:"
+ echo "----------------------------------------------------------------------------------------------------"
+ display_database
+ echo "----------------------------------------------------------------------------------------------------"
+@@ -205,6 +240,22 @@
+     error_msg "/boot/dtb/amlogic/${FDTFILE} does not exist!"
+ fi
+ 
++if [[ "${ONECLOUD_S805}" -eq 1 || "${AMLOGIC_SOC}" == "s805" ]]; then
++    [[ "${ONECLOUD_S805}" -eq 1 && "${AMLOGIC_SOC}" == "s805" &&
++       "${FDTFILE}" == "meson8b-onecloud.dtb" ]] || error_msg "S805 requires the OneCloud device tree and model."
++    MAINLINE_UBOOT=""
++    ANDROID_UBOOT=""
++    UBOOT_OVERLOAD=""
++    for file in boot.cmd boot.scr uImage uEnv.txt uInitrd; do
++        [[ -s "/boot/${file}" ]] || error_msg "Missing OneCloud boot file: ${file}"
++    done
++    grep -q '\${bootdev}' /boot/boot.cmd || error_msg "boot.cmd must use the current bootdev."
++    [[ "$(cat /sys/class/block/${EMMC_NAME}p1/start)" == 32768 &&
++       "$(cat /sys/class/block/${EMMC_NAME}p1/size)" == 524288 &&
++       "$(cat /sys/class/block/${EMMC_NAME}p2/start)" == 557056 ]] ||
++        error_msg "Expected existing OneCloud BOOT at 16..272 MiB and ROOTFS at 272 MiB."
++fi
++
+ echo "AMLOGIC_SOC Value [ ${AMLOGIC_SOC} ]"
+ echo "FDTFILE Value [ ${FDTFILE} ]"
+ echo "UBOOT_OVERLOAD Value [ ${UBOOT_OVERLOAD} ]"
+@@ -221,12 +272,29 @@
+ [[ "$(hexdump -n 15 -x "/boot/zImage" 2>/dev/null | head -n 1 | awk '{print $7}')" == "0108" ]] && K510="0"
+ echo -e "K510 [ ${K510} ]"
+ 
++# backup old bootloader
++if [[ "${AMLOGIC_SOC}" == "s805" ]]; then
++    # Reserve U-Boot, the vendor table and env at 8 MiB, not just the first 4 MiB.
++    ONECLOUD_BACKUP="/root/BackupOldBootloader-S805.img"
++    (umask 077; dd if="${EMMC_DEVPATH}" of="${ONECLOUD_BACKUP}" bs=1M count=16 conv=fsync) ||
++        error_msg "Cannot back up the OneCloud reserved region."
++    [[ "$(wc -c <"${ONECLOUD_BACKUP}")" -eq 16777216 ]] || error_msg "Incomplete reserved-region backup."
++    onecloud_reserved_digest() {
++        { dd if="$1" bs=1 count=440 2>/dev/null
++          dd if="$1" bs=1 skip=444 count=2 2>/dev/null
++          dd if="$1" bs=512 skip=1 count=32767 2>/dev/null; } | sha256sum | awk '{print $1}'
++    }
++    ONECLOUD_RESERVED_SHA256="$(onecloud_reserved_digest "${ONECLOUD_BACKUP}")"
++    echo "Reserved-region backup: ${ONECLOUD_BACKUP}"
++else
+ # backup old bootloader
+ if [[ ! -f "/root/BackupOldBootloader.img" ]]; then
+     echo "Backup bootloader -> [ BackupOldBootloader.img ] ... "
+     dd if=/dev/$EMMC_NAME of=/root/BackupOldBootloader.img bs=1M count=4 conv=fsync
+     echo "Backup bootloader complete."
+     echo
++fi
++
+ fi
+ 
+ swapoff -a
+@@ -284,7 +352,25 @@
+ # you can change ROOT size(MB) >= 320
+ ROOT1="1280"
+ ROOT2="1280"
+-if [[ "${AMLOGIC_SOC}" == "s912" ]] && [[ "${boxtype}" == "213" || "${boxtype}" == "2e" ]]; then
++BOOT_PARTITION_TYPE="c"
++FDISK_ARGS=()
++DISK_ID_COMMANDS=""
++if [[ "${AMLOGIC_SOC}" == "s805" ]]; then
++    BOOT="256"
++    BLANK1="16"
++    BLANK2="0"
++    BLANK3="0"
++    BLANK4="0"
++    BOOT_PARTITION_TYPE="e"
++    FDISK_ARGS=(--wipe never --wipe-partitions never)
++    SOURCE_DISK_ID="$(blkid -c /dev/null -s PARTUUID -o value /dev/${root_devname} | cut -d- -f1)"
++    while :; do
++        EMMC_DISK_ID="$(uuidgen | cut -c1-8)"
++        [[ "${EMMC_DISK_ID}" =~ ^[0-9a-f]{8}$ && "${EMMC_DISK_ID}" != 00000000 &&
++           "${EMMC_DISK_ID}" != "${SOURCE_DISK_ID}" ]] && break
++    done
++    DISK_ID_COMMANDS="$(printf 'x\ni\n0x%s\nr' "${EMMC_DISK_ID}")"
++elif [[ "${AMLOGIC_SOC}" == "s912" ]] && [[ "${boxtype}" == "213" || "${boxtype}" == "2e" ]]; then
+     BOOT="512"
+     BLANK1="700"
+     BLANK2="220"
+@@ -387,7 +473,7 @@
+ $end4
+ t
+ 1
+-c
++${BOOT_PARTITION_TYPE}
+ t
+ 2
+ 83
+@@ -397,30 +483,55 @@
+ t
+ 4
+ 83
++${DISK_ID_COMMANDS}
+ w
+ EOF
+ 
+-fdisk /dev/${EMMC_NAME} </tmp/fdisk.script 2>/dev/null
++fdisk "${FDISK_ARGS[@]}" /dev/${EMMC_NAME} </tmp/fdisk.script 2>/dev/null
+ if [ $? -ne 0 ]; then
+     echo "The fdisk partition fails, Please try again."
+-    dd if=/root/BackupOldBootloader.img of=/dev/${EMMC_NAME} conv=fsync && sync
+-    dd if=/dev/zero of=/dev/${EMMC_NAME} bs=512 count=1 && sync
++    if [[ "${AMLOGIC_SOC}" == "s805" ]]; then
++        dd if="${ONECLOUD_BACKUP}" of="${EMMC_DEVPATH}" bs=1M count=16 conv=notrunc,fsync
++    else
++        dd if=/root/BackupOldBootloader.img of=/dev/${EMMC_NAME} conv=fsync && sync
++        dd if=/dev/zero of=/dev/${EMMC_NAME} bs=512 count=1 && sync
++    fi
+     exit 1
++fi
++if [[ "${AMLOGIC_SOC}" == "s805" ]]; then
++    # fdisk owns only the DOS ID and partition entries, not the vendor boot code.
++    dd if="${ONECLOUD_BACKUP}" of="${EMMC_DEVPATH}" bs=1 count=440 conv=notrunc,fsync 2>/dev/null || error_msg "Cannot preserve boot code."
++    dd if="${ONECLOUD_BACKUP}" of="${EMMC_DEVPATH}" bs=1 skip=444 seek=444 count=2 conv=notrunc,fsync 2>/dev/null || error_msg "Cannot preserve reserved bytes."
++    [[ "$(onecloud_reserved_digest "${EMMC_DEVPATH}")" == "${ONECLOUD_RESERVED_SHA256}" ]] || {
++        dd if="${ONECLOUD_BACKUP}" of="${EMMC_DEVPATH}" bs=1M count=16 conv=notrunc,fsync
++        error_msg "Reserved region changed unexpectedly; restored its backup."
++    }
++    for number in 1 2 3 4; do
++        for ((attempt=0; attempt<20; attempt++)); do
++            [[ -b "/dev/${EMMC_NAME}p${number}" ]] && break
++            sleep 1
++        done
++        start_variable="start${number}"
++        end_variable="end${number}"
++        [[ "$(cat /sys/class/block/${EMMC_NAME}p${number}/start)" -eq "${!start_variable}" &&
++           "$(cat /sys/class/block/${EMMC_NAME}p${number}/size)" -eq "$((${!end_variable} - ${!start_variable} + 1))" ]] ||
++            error_msg "Kernel partition ${number} does not match the requested layout."
++    done
+ fi
+ echo "Partition complete."
+ 
+ # write some zero data to part begin
+ seek=$((start1 / 2048))
+-dd if=/dev/zero of=/dev/${EMMC_NAME} bs=1M count=1 seek=$seek conv=fsync
++dd if=/dev/zero of=/dev/${EMMC_NAME} bs=1M count=1 seek=$seek conv=fsync || error_msg "Cannot clear the new partition header."
+ 
+ seek=$((start2 / 2048))
+-dd if=/dev/zero of=/dev/${EMMC_NAME} bs=1M count=1 seek=$seek conv=fsync
++dd if=/dev/zero of=/dev/${EMMC_NAME} bs=1M count=1 seek=$seek conv=fsync || error_msg "Cannot clear the new partition header."
+ 
+ seek=$((start3 / 2048))
+-dd if=/dev/zero of=/dev/${EMMC_NAME} bs=1M count=1 seek=$seek conv=fsync
++dd if=/dev/zero of=/dev/${EMMC_NAME} bs=1M count=1 seek=$seek conv=fsync || error_msg "Cannot clear the new partition header."
+ 
+ seek=$((start4 / 2048))
+-dd if=/dev/zero of=/dev/${EMMC_NAME} bs=1M count=1 seek=$seek conv=fsync
++dd if=/dev/zero of=/dev/${EMMC_NAME} bs=1M count=1 seek=$seek conv=fsync || error_msg "Cannot clear the new partition header."
+ 
+ #Mainline U-BOOT detection
+ FLASH_MAINLINE_UBOOT=0
+@@ -479,21 +590,25 @@
+ echo "Create a boot file system ... "
+ 
+ echo "format boot partiton..."
+-mkfs.fat -n EMMC_BOOT -F 32 /dev/${EMMC_NAME}p1
++if [[ "${AMLOGIC_SOC}" == "s805" ]]; then
++    mkfs.fat -n EMMC_BOOT -F 16 -s 8 /dev/${EMMC_NAME}p1 || error_msg "BOOT formatting failed."
++else
++    mkfs.fat -n EMMC_BOOT -F 32 /dev/${EMMC_NAME}p1
++fi
+ mkdir -p /mnt/${EMMC_NAME}p1
+ sleep 2
+ umount -f /mnt/${EMMC_NAME}p1 2>/dev/null
+ 
+ echo "format rootfs1 partiton..."
+ ROOTFS1_UUID=$(/usr/bin/uuidgen)
+-mkfs.btrfs -f -U ${ROOTFS1_UUID} -L EMMC_ROOTFS1 -m single /dev/${EMMC_NAME}p2
++mkfs.btrfs -f -U ${ROOTFS1_UUID} -L EMMC_ROOTFS1 -m single /dev/${EMMC_NAME}p2 || error_msg "Root filesystem formatting failed."
+ mkdir -p /mnt/${EMMC_NAME}p2
+ sleep 2
+ umount -f /mnt/${EMMC_NAME}p2 2>/dev/null
+ 
+ echo "format rootfs2 partiton..."
+ ROOTFS2_UUID=$(/usr/bin/uuidgen)
+-mkfs.btrfs -f -U ${ROOTFS2_UUID} -L EMMC_ROOTFS2 -m single /dev/${EMMC_NAME}p3
++mkfs.btrfs -f -U ${ROOTFS2_UUID} -L EMMC_ROOTFS2 -m single /dev/${EMMC_NAME}p3 || error_msg "Root filesystem formatting failed."
+ mkdir -p /mnt/${EMMC_NAME}p3
+ sleep 2
+ umount -f /mnt/${EMMC_NAME}p3 2>/dev/null
+@@ -519,7 +634,7 @@
+         echo "copy boot ..."
+         cd /mnt/${EMMC_NAME}p1
+         rm -rf /boot/'System Volume Information/'
+-        (cd /boot && tar cf - .) | tar xf -
++        (cd /boot && tar cf - .) | tar xf - || error_msg "BOOT copy failed."
+         sync
+ 
+         echo "Edit uEnv.txt ..."
+@@ -540,6 +655,7 @@
+                 extlinux/extlinux.conf
+         }
+ 
++        if [[ "${AMLOGIC_SOC}" != "s805" ]]; then
+         rm -f s905_autoscript* aml_autoscript*
+ 
+         if [ ${K510} -eq 1 ]; then
+@@ -553,6 +669,7 @@
+         mv -f boot-emmc.ini boot.ini
+         mv -f boot-emmc.cmd boot.cmd
+         mv -f boot-emmc.scr boot.scr
++        fi # S805 keeps its bootdev-aware boot.cmd/boot.scr and uImage
+ 
+         sync
+         echo "complete."
+@@ -580,7 +697,7 @@
+         echo "Successfully mounted"
+         echo "Create folder ... "
+         cd /mnt/${EMMC_NAME}p2
+-        btrfs subvolume create etc
++        btrfs subvolume create etc || error_msg "Cannot create etc subvolume."
+         mkdir -p bin boot dev lib opt mnt overlay proc rom root run sbin sys tmp usr www .reserved .snapshots
+         ln -sf lib/ lib64
+         ln -sf tmp/ var
+@@ -590,8 +707,9 @@
+         COPY_SRC="root etc bin sbin lib opt usr www"
+         echo "Copy data ... "
+         for src in $COPY_SRC; do
++            [[ "${AMLOGIC_SOC}" != "s805" || -e "/${src}" || -L "/${src}" ]] || continue
+             echo "copy [ $src ] ..."
+-            (cd / && tar cf - $src) | tar xf -
++            (cd / && tar cf - $src) | tar xf - || error_msg "Root filesystem copy failed."
+             sync
+         done
+         echo "Copy complete."
+@@ -668,7 +786,7 @@
+ 
+         echo -n "Create initial etc snapshot -> .snapshots/etc-000"
+         cd /mnt/${EMMC_NAME}p2 &&
+-            btrfs subvolume snapshot -r etc .snapshots/etc-000
++            btrfs subvolume snapshot -r etc .snapshots/etc-000 || error_msg "Cannot create initial etc snapshot."
+         sync
+ 
+         cd /

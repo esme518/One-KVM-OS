@@ -1,0 +1,76 @@
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -282,6 +282,7 @@
+ 	bool has_cbr_tables;
+ 	bool wait_ie_reference;
+ 	bool wait_intra_quant;
++	bool disable_p_force_skip;
+ 	bool has_gx_protocol;
+ 	bool full_power_reset;
+ 	bool direct_hhi_clock;
+@@ -381,6 +382,7 @@
+ 	.has_cbr_tables = true,
+ 	.wait_ie_reference = true,
+ 	.wait_intra_quant = true,
++	.disable_p_force_skip = true,
+ 	.has_gx_protocol = true,
+ };
+ 
+@@ -587,6 +589,20 @@
+ 		config |= BIT(19); /* ie_start_when_quant_not_full */
+ 	if (!variant->wait_ie_reference)
+ 		config |= BIT(3); /* ie_not_wait_ref_busy */
++
++	return config;
++}
++
++static u32 meson_venc_gx_skip_config(struct meson_venc_ctx *ctx, bool idr)
++{
++	u32 config = BIT(28) | BIT(27) | 0x60 << 12 | 0x10;
++
++	/* GXM's V3 force-skip shortcut can strand quant at MB_HEADER on
++	 * mixed moving/static desktop blocks. Disable only that shortcut on
++	 * P pictures, retaining the MV/IPRED weights and normal inter coding.
++	 */
++	if (idr || !ctx->venc->variant->disable_p_force_skip)
++		config |= BIT(31);
+ 
+ 	return config;
+ }
+@@ -675,11 +691,21 @@
+ 		(qp % 6) << 4 | qp / 6;
+ 	meson_venc_write(venc, HCODEC_QDCT_Q_QUANT_I, quant);
+ 	meson_venc_write(venc, HCODEC_QDCT_Q_QUANT_P, quant);
+-	meson_venc_write(venc, HCODEC_IGNORE_CONFIG,
+-			 BIT(31) | BIT(26) | BIT(21) | 2 << 16 |
+-			 BIT(15) | BIT(10) | BIT(5) | 2);
+-	meson_venc_write(venc, HCODEC_IGNORE_CONFIG_2,
+-			 BIT(31) | BIT(26) | BIT(21) | 5 << 16);
++	if (venc->variant->has_gx_protocol) {
++		/* The GX BSP leaves ENABLE_IGNORE_FUNCTION disabled. The
++		 * Meson8b coefficient-discard thresholds can deadlock GX quant
++		 * when combined with its V3 force-skip path on moving desktops.
++		 * Keep V3 prediction/skip, but do not discard coefficients here.
++		 */
++		meson_venc_write(venc, HCODEC_IGNORE_CONFIG, 0);
++		meson_venc_write(venc, HCODEC_IGNORE_CONFIG_2, 0);
++	} else {
++		meson_venc_write(venc, HCODEC_IGNORE_CONFIG,
++				 BIT(31) | BIT(26) | BIT(21) | 2 << 16 |
++				 BIT(15) | BIT(10) | BIT(5) | 2);
++		meson_venc_write(venc, HCODEC_IGNORE_CONFIG_2,
++				 BIT(31) | BIT(26) | BIT(21) | 5 << 16);
++	}
+ 
+ 	meson_venc_write(venc, HCODEC_QDCT_MB_CONTROL, BIT(9) | BIT(0));
+ 	meson_venc_write(venc, HCODEC_QDCT_MB_CONTROL,
+@@ -722,8 +748,7 @@
+ 		meson_venc_write(venc, HCODEC_V4_FORCE_SKIP_CFG,
+ 				 qp << 26 | qp << 20 | 5 << 16 | 6 << 12);
+ 		meson_venc_write(venc, HCODEC_V3_SKIP_CONTROL,
+-				 BIT(31) | BIT(28) | BIT(27) |
+-				 0x60 << 12 | 0x10);
++				 meson_venc_gx_skip_config(ctx, idr));
+ 		meson_venc_write(venc, HCODEC_V3_SKIP_WEIGHT, 0x00080010);
+ 		meson_venc_write(venc, HCODEC_V3_L1_SKIP_MAX_SAD, 0x00000006);
+ 		meson_venc_write(venc, HCODEC_V3_L2_SKIP_WEIGHT, 0x02500003);

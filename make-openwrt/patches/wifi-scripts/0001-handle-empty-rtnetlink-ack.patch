@@ -1,0 +1,45 @@
+--- a/usr/share/hostap/common.uc
++++ b/usr/share/hostap/common.uc
+@@ -82,6 +82,15 @@
+ 	});
+ }
+ 
++// Mutation ACKs may have no payload; use rtnl.error() to detect failure.
++function netdev_link_set(data)
++{
++	rtnl.error();
++	let ret = rtnl.request(rtnl.const.RTM_SETLINK, 0, data);
++	let err = rtnl.error();
++	return ret === false || err ? (err ?? "Could not set the interface flags") : null;
++}
++
+ // a driver without ndo_set_mac_address keeps the old address
+ function netdev_macaddr_set(name, macaddr)
+ {
+@@ -89,9 +98,10 @@
+ 	if (cur && lc(trim(cur)) == lc(macaddr))
+ 		return;
+ 
+-	if (!rtnl.request(rtnl.const.RTM_SETLINK, 0, { dev: name, change: 1, flags: 0 }) ||
+-	    !rtnl.request(rtnl.const.RTM_SETLINK, 0, { dev: name, address: macaddr }))
+-		warn(`Could not set MAC address ${macaddr} on ${name}: ${rtnl.error()}\n`);
++	let err = netdev_link_set({ dev: name, change: 1, flags: 0 }) ||
++	          netdev_link_set({ dev: name, address: macaddr });
++	if (err)
++		warn(`Could not set MAC address ${macaddr} on ${name}: ${err}\n`);
+ }
+ 
+ function wdev_create(phy, name, data)
+@@ -177,11 +187,7 @@
+ 
+ function wdev_set_up(name, up)
+ {
+-	let ret = rtnl.request(rtnl.const.RTM_SETLINK, 0, { dev: name, change: 1, flags: up ? 1 : 0 });
+-	if (!ret)
+-		return rtnl.error() ?? "Could not set the interface flags";
+-
+-	return null;
++	return netdev_link_set({ dev: name, change: 1, flags: up ? 1 : 0 });
+ }
+ 
+ // netifd rejects null fields and fields of a mismatched type

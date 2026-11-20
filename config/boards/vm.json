@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "vm",
+  "name": "x86_64 Virtual Machine",
+  "architecture": "x86_64",
+  "openwrt_target": "x86/64",
+  "openwrt_package_arch": "x86_64",
+  "platform": "x86",
+  "image_builder": "openwrt-x86",
+  "libc": "musl",
+  "rust_target": "x86_64-unknown-linux-musl",
+  "kernel_arch": "x86_64",
+  "network_default": "dhcp-client",
+  "ota_enabled": true,
+  "wifi": false,
+  "emmc_install": false,
+  "upgrade_engine": "one-kvm-x86-grub-v1",
+  "layout_version": 1,
+  "upgrade_layout": "vm-gpt-boot-rootfs1-rootfs2-shared-ext4-v1",
+  "rootfs_slots": 2,
+  "rootfs_size_mib": 1024,
+  "automatic_boot_failure_rollback": false
+}

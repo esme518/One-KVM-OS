@@ -1,0 +1,69 @@
+From: Meson Codec contributors <noreply@example.com>
+Date: Sun, 6 Sep 2026 11:45:00 +0800
+Subject: [PATCH 23/23] media: meson: keep adaptive QP in GXL supported range
+
+The software rate controller currently drives QP as low as zero.  Repeated
+VBR sessions on S905X then intermittently leave the GXL full microcode in the
+ENCODER_MB_HEADER state on a periodic IDR.  Fixed-CQ QP 0 remains stable, so
+the problem is specific to the adaptive full-microcode path.
+
+Amlogic's GXL rate controller defines 16 as its adaptive-QP minimum.  Apply
+that bound to the VBR/CBR state while preserving the complete 0..51 range for
+explicit fixed-CQ operation.
+
+Signed-off-by: Meson Codec contributors <noreply@example.com>
+---
+ .../media/platform/amlogic/meson-venc/meson-venc.c | 18 ++++++++++++++----
+ 1 file changed, 14 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/media/platform/amlogic/meson-venc/meson-venc.c b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -72,6 +72,8 @@
+ #define MESON_VENC_DEFAULT_PEAK_BITRATE	8000000U
+ #define MESON_VENC_MIN_BITRATE	64000U
+ #define MESON_VENC_MAX_BITRATE	50000000U
++#define MESON_VENC_RC_MIN_QP	16U
++#define MESON_VENC_RC_MAX_QP	51U
+ #define MESON_VENC_FILLER_MIN_SIZE	6U
+ #define MESON_VENC_CMD_TIMEOUT_MS	2000U
+ 
+@@ -1425,7 +1427,14 @@ static void meson_venc_rc_update_qp(struct meson_venc_ctx *ctx, u64 real_bits,
+ 	else if (ctx->rc_bucket_bits < -(s64)target_bits * 8)
+ 		delta--;
+ 
+-	ctx->rc_qp = clamp_t(int, (int)ctx->rc_qp + delta, 0, 51);
++	/*
++	 * Amlogic's GXL rate-control implementation keeps adaptive QP in the
++	 * 16..51 range.  QP values below that remain valid for fixed-CQ use,
++	 * but repeated adaptive transitions into the lossless range can leave
++	 * the full microcode waiting in ENCODER_MB_HEADER on a later IDR.
++	 */
++	ctx->rc_qp = clamp_t(int, (int)ctx->rc_qp + delta,
++			     MESON_VENC_RC_MIN_QP, MESON_VENC_RC_MAX_QP);
+ }
+ 
+ static int meson_venc_rate_control_finish(struct meson_venc_ctx *ctx,
+@@ -1688,7 +1697,9 @@ static int meson_venc_s_ctrl(struct v4l2_ctrl *ctrl)
+ 		break;
+ 	case V4L2_CID_MPEG_VIDEO_H264_P_FRAME_QP:
+ 		WRITE_ONCE(ctx->p_qp, ctrl->val);
+-		WRITE_ONCE(ctx->rc_qp, ctrl->val);
++		WRITE_ONCE(ctx->rc_qp,
++			   clamp_t(u32, ctrl->val, MESON_VENC_RC_MIN_QP,
++				   MESON_VENC_RC_MAX_QP));
+ 		atomic_set(&ctx->rc_reset_pending, 1);
+ 		break;
+ 	case V4L2_CID_MPEG_VIDEO_BITRATE_MODE:
+@@ -2094,7 +2105,8 @@ static void meson_venc_reset_stream_state(struct meson_venc_ctx *ctx)
+ 	ctx->idr_pic_id = 0;
+ 	ctx->recon_index = 0;
+ 	ctx->reference_index = 1;
+-	ctx->rc_qp = clamp_t(u32, READ_ONCE(ctx->p_qp), 0, 51);
++	ctx->rc_qp = clamp_t(u32, READ_ONCE(ctx->p_qp),
++			     MESON_VENC_RC_MIN_QP, MESON_VENC_RC_MAX_QP);
+ 	meson_venc_rate_control_reset(ctx);
+ 	atomic_set(&ctx->rc_reset_pending, 0);
+ }
+-- 
+2.47.2

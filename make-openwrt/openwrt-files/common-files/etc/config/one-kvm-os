@@ -1,0 +1,5 @@
+config system 'main'
+	option uplink 'eth0'
+	option network_provisioned '0'
+	option luci_http_port '8081'
+	option luci_https_port '8444'
