@@ -396,6 +396,7 @@ def assemble(rootfs, kernel_dir, workspace, output, os_version=None, release_sou
             luci_profile = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(luci_profile)
             luci_profile.menu(root, board["ota_enabled"])
+            luci_profile.wireless_menu(root)
             admin_acl = root / 'usr/share/rpcd/acl.d/one-kvm-upgrade.json'
             json.loads(admin_acl.read_text())
             admin_acl_sha256 = digest(admin_acl)

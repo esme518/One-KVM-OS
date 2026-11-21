@@ -25,6 +25,27 @@ def menu(root, upgrade_enabled=True):
     path.write_text(json.dumps(data, indent=2) + '\n')
 
 
+def wireless_menu(root):
+    """Keep Network → Wireless visible without a menu-cache rebuild.
+
+    LuCI resolves menu 'depends' while building the server-side menu cache
+    and does not revisit uci-dependent entries afterwards (openwrt/luci#6422).
+    A wireless device hot-plugged after the first page view therefore leaves
+    the menu hidden until /tmp/luci-indexcache* is cleared by hand. Drop only
+    the uci dependency and keep the ACL one: the wireless page lists radios
+    live, with an empty overview while none is configured.
+    """
+    path = root / 'usr/share/luci/menu.d/luci-mod-network.json'
+    data = json.loads(path.read_text())
+    wireless = data.get('admin/network/wireless')
+    if not wireless:
+        raise ValueError('upstream luci-mod-network menu no longer declares the wireless page')
+    depends = wireless.get('depends') or {}
+    depends.pop('uci', None)
+    wireless['depends'] = depends
+    path.write_text(json.dumps(data, indent=2) + '\n')
+
+
 def prepare(workspace):
     spec = json.loads((ROOT / 'config/upstreams.lock.json').read_text())['sources']['luci_argon']
     source = workspace / 'sources/luci_argon'
@@ -54,8 +75,13 @@ def prepare(workspace):
     shutil.copyfile(original, overlay)
     upgrade_enabled = json.loads((ROOT / 'config/boards' / (board + '.json')).read_text())['ota_enabled']
     menu(build / 'files', upgrade_enabled)
+    network_menu = build / 'feeds/luci/modules/luci-mod-network/root/usr/share/luci/menu.d/luci-mod-network.json'
+    network_overlay = build / 'files/usr/share/luci/menu.d/luci-mod-network.json'
+    shutil.copyfile(network_menu, network_overlay)
+    wireless_menu(build / 'files')
     return {'interface': 'LuCI', 'theme': 'Argon', 'source': spec,
             'firmware_upload': 'one-kvm-upgrade' if upgrade_enabled else None, 'entry': 'independent',
+            'wireless_menu': 'visible-without-radio',
             'one_kvm_defaults': [8080, 8443], 'luci_defaults': [8081, 8444]}
 
 

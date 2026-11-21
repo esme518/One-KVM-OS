@@ -73,6 +73,7 @@ def assemble(workspace, output, version):
                     spec = importlib.util.spec_from_file_location('vm_luci', ROOT/'make-openwrt/scripts/prepare-luci.py')
                     luci = importlib.util.module_from_spec(spec); spec.loader.exec_module(luci)
                     luci.menu(root, True)
+                    luci.wireless_menu(root)
                     link = root/'etc/rc.d/S99one-kvm-upgrade-health'
                     link.unlink(missing_ok=True); link.symlink_to('../init.d/one-kvm-upgrade-health')
                     (boot/'boot/grub/grub.cfg').write_text(vm.grub(boot_uuid, read_gpt(base_image,allow_vm=True)['partitions'][1]['partuuid']))

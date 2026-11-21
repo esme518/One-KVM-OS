@@ -412,6 +412,9 @@ def verify(manifest_path, raw_only=False):
                   'optional Docker components are absent')
         if board['id'] != 'n1':
             check(not (root / 'etc/modules.d/06-one-kvm-n1-wifi').exists(), 'no inherited N1 Wi-Fi overlay')
+        network_menu = json.loads((root / 'usr/share/luci/menu.d/luci-mod-network.json').read_text())
+        check('uci' not in ((network_menu.get('admin/network/wireless') or {}).get('depends') or {}),
+              'wireless menu is not hidden behind stale LuCI menu-cache state')
         if not board['ota_enabled']:
             menu = json.loads((root / 'usr/share/luci/menu.d/luci-mod-system.json').read_text())
             check('admin/system/flash' not in menu, 'unsupported upgrade page hidden')

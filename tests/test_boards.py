@@ -94,6 +94,30 @@ class BoardTests(unittest.TestCase):
             LUCI.menu(root, False)
             self.assertEqual(json.loads(path.read_text()), {'admin/system/backup': {}})
 
+    def test_wireless_menu_does_not_require_cached_radio_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / 'usr/share/luci/menu.d/luci-mod-network.json'
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps({'admin/network/wireless': {
+                'title': 'Wireless', 'order': 15,
+                'action': {'type': 'view', 'path': 'network/wireless'},
+                'depends': {'acl': ['luci-mod-network-config'],
+                            'uci': {'wireless': {'@wifi-device': True}}}}}))
+            LUCI.wireless_menu(root)
+            LUCI.wireless_menu(root)
+            menu = json.loads(path.read_text())['admin/network/wireless']
+            self.assertEqual(menu['depends'], {'acl': ['luci-mod-network-config']})
+
+    def test_wireless_menu_requires_the_upstream_entry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / 'usr/share/luci/menu.d/luci-mod-network.json'
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps({'admin/network/interfaces': {}}))
+            with self.assertRaises(ValueError):
+                LUCI.wireless_menu(root)
+
     def test_armv7_seed_does_not_select_arm64(self):
         seed = config_seed(load_board('onecloud'))
         self.assertIn('CONFIG_TARGET_armsr_armv7=y\n', seed)

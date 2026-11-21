@@ -17,7 +17,7 @@ HDMI 控制台在系统初始化完成后自动显示 One-KVM Logo、版本、�
 
 各板型镜像预装 GOSTC 客户端 `gostc`、EasyFrp 客户端 `easyfrpc`、EasyTier 的 `easytier-core` / `easytier-cli` 和 FRP 客户端 `frpc`。在 One-KVM 设置页的“扩展”中分别配置和启停，默认关闭自动启动。GOSTC 使用服务器地址、密钥和 TLS 设置；EasyFrp 使用管理端提供的完整连接 URL，每行一个。应用源码需包含 GOSTC 和 EasyFrp 的支持。构建时按 [remote-access.lock.json](config/remote-access.lock.json) 下载固定版本并校验 SHA-256。EasyTier 所需的 TUN 模块随内核导出并自动加载。
 
-无线在 LuCI“网络 → 无线”配置。N1 采用 256 MiB FAT BOOT、两套各 1 GiB 的 Btrfs ROOTFS 和 ext4 SHARED；首次启动创建备用 rootfs 和共享分区。所有目标预装 htop、usbutils（`lsusb`、`usbreset`）和 USB ID 数据库，Docker、Compose 和 Dockerman 改为按需安装；保留容器所需的内核支持。应用与可选的 Docker 数据分别保存到 `/mnt/shared/one-kvm`、`/mnt/shared/docker`。
+无线在 LuCI“网络 → 无线”配置；该菜单不依赖已识别的无线设备，插拔网卡后无需清理 LuCI 菜单缓存即可使用（规避上游菜单缓存不感知 uci 变化的问题，见 openwrt/luci#6422）。N1 采用 256 MiB FAT BOOT、两套各 1 GiB 的 Btrfs ROOTFS 和 ext4 SHARED；首次启动创建备用 rootfs 和共享分区。所有目标预装 htop、usbutils（`lsusb`、`usbreset`）和 USB ID 数据库，Docker、Compose 和 Dockerman 改为按需安装；保留容器所需的内核支持。应用与可选的 Docker 数据分别保存到 `/mnt/shared/one-kvm`、`/mnt/shared/docker`。
 
 系统包管理器为 APK，沿用锁定 OpenWrt `main` 的 `CONFIG_USE_APK=y` 默认配置；OpenWrt 25.12 及之后版本也使用 APK，见[官方说明](https://openwrt.org/docs/guide-user/additional-software/apk)。安装、删除和更新索引分别使用 `apk add <包名>`、`apk del <包名>`、`apk update`。项目构建的应用包、LuCI 包管理和 Docker 离线安装采用同一套 APK 包格式。
 
