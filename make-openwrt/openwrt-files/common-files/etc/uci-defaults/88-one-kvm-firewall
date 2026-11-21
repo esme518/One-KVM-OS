@@ -1,0 +1,13 @@
+#!/bin/sh
+# Accept inbound and outbound traffic by default, once, preserving restored settings.
+set -eu
+
+[ "$(uci -q get one-kvm-os.main.firewall_defaults_configured || true)" != '1' ] || exit 0
+# The defaults section governs traffic not matched by any zone; the board
+# uplink already belongs to the accept-all lan zone after provisioning.
+uci -q get firewall.@defaults[0] >/dev/null
+uci set firewall.@defaults[0].input='ACCEPT'
+uci set firewall.@defaults[0].output='ACCEPT'
+uci commit firewall
+uci set one-kvm-os.main.firewall_defaults_configured='1'
+uci commit one-kvm-os
