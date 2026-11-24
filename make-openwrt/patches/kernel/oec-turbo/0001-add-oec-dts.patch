@@ -1,0 +1,3489 @@
+Subject: [PATCH] arm64: dts: rockchip: add the OneThingCloud OEC board
+
+Preserve the OEC board tree and dedicated host/peripheral roles used by One-KVM OS.
+
+--- a/arch/arm64/boot/dts/rockchip/Makefile
++++ b/arch/arm64/boot/dts/rockchip/Makefile
+@@ -207,6 +207,7 @@
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3568-ruisen-box.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-taishanpi-dsi1-v10.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-taishanpi-v10.dtb
++dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-onethingcloud-oec.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-wxy-oec-turbo-4g.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-x88pro20.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3567-evb2-lp4x-v10.dtb
+--- /dev/null
++++ b/arch/arm64/boot/dts/rockchip/rk3566-onethingcloud-oec.dts
+@@ -0,0 +1,3472 @@
++/dts-v1/;
++
++/ {
++	interrupt-parent = <0x01>;
++	#address-cells = <0x02>;
++	#size-cells = <0x02>;
++	compatible = "onethingtech,onethingcloud-oec", "rockchip,rk3566";
++	model = "OneThingCloud OEC";
++
++	aliases {
++		gpio0 = "/pinctrl/gpio@fdd60000";
++		gpio1 = "/pinctrl/gpio@fe740000";
++		gpio2 = "/pinctrl/gpio@fe750000";
++		gpio3 = "/pinctrl/gpio@fe760000";
++		gpio4 = "/pinctrl/gpio@fe770000";
++		i2c0 = "/i2c@fdd40000";
++		i2c1 = "/i2c@fe5a0000";
++		i2c2 = "/i2c@fe5b0000";
++		i2c3 = "/i2c@fe5c0000";
++		i2c4 = "/i2c@fe5d0000";
++		i2c5 = "/i2c@fe5e0000";
++		serial0 = "/serial@fdd50000";
++		serial1 = "/serial@fe650000";
++		serial2 = "/serial@fe660000";
++		serial3 = "/serial@fe670000";
++		serial4 = "/serial@fe680000";
++		serial5 = "/serial@fe690000";
++		serial6 = "/serial@fe6a0000";
++		serial7 = "/serial@fe6b0000";
++		serial8 = "/serial@fe6c0000";
++		serial9 = "/serial@fe6d0000";
++		spi0 = "/spi@fe610000";
++		spi1 = "/spi@fe620000";
++		spi2 = "/spi@fe630000";
++		spi3 = "/spi@fe640000";
++		ethernet0 = "/ethernet@fe010000";
++		mmc0 = "/mmc@fe310000";
++	};
++
++	cpus {
++		#address-cells = <0x02>;
++		#size-cells = <0x00>;
++
++		cpu@0 {
++			device_type = "cpu";
++			compatible = "arm,cortex-a55";
++			reg = <0x00 0x00>;
++			clocks = <0x02 0x00>;
++			#cooling-cells = <0x02>;
++			enable-method = "psci";
++			operating-points-v2 = <0x03>;
++			i-cache-size = <0x8000>;
++			i-cache-line-size = <0x40>;
++			i-cache-sets = <0x80>;
++			d-cache-size = <0x8000>;
++			d-cache-line-size = <0x40>;
++			d-cache-sets = <0x80>;
++			next-level-cache = <0x04>;
++			cpu-supply = <0x05>;
++			phandle = <0x0d>;
++		};
++
++		cpu@100 {
++			device_type = "cpu";
++			compatible = "arm,cortex-a55";
++			reg = <0x00 0x100>;
++			#cooling-cells = <0x02>;
++			enable-method = "psci";
++			operating-points-v2 = <0x03>;
++			i-cache-size = <0x8000>;
++			i-cache-line-size = <0x40>;
++			i-cache-sets = <0x80>;
++			d-cache-size = <0x8000>;
++			d-cache-line-size = <0x40>;
++			d-cache-sets = <0x80>;
++			next-level-cache = <0x04>;
++			cpu-supply = <0x05>;
++			phandle = <0x0e>;
++		};
++
++		cpu@200 {
++			device_type = "cpu";
++			compatible = "arm,cortex-a55";
++			reg = <0x00 0x200>;
++			#cooling-cells = <0x02>;
++			enable-method = "psci";
++			operating-points-v2 = <0x03>;
++			i-cache-size = <0x8000>;
++			i-cache-line-size = <0x40>;
++			i-cache-sets = <0x80>;
++			d-cache-size = <0x8000>;
++			d-cache-line-size = <0x40>;
++			d-cache-sets = <0x80>;
++			next-level-cache = <0x04>;
++			cpu-supply = <0x05>;
++			phandle = <0x0f>;
++		};
++
++		cpu@300 {
++			device_type = "cpu";
++			compatible = "arm,cortex-a55";
++			reg = <0x00 0x300>;
++			#cooling-cells = <0x02>;
++			enable-method = "psci";
++			operating-points-v2 = <0x03>;
++			i-cache-size = <0x8000>;
++			i-cache-line-size = <0x40>;
++			i-cache-sets = <0x80>;
++			d-cache-size = <0x8000>;
++			d-cache-line-size = <0x40>;
++			d-cache-sets = <0x80>;
++			next-level-cache = <0x04>;
++			cpu-supply = <0x05>;
++			phandle = <0x10>;
++		};
++	};
++
++	l3-cache {
++		compatible = "cache";
++		cache-level = <0x02>;
++		cache-unified;
++		cache-size = <0x80000>;
++		cache-line-size = <0x40>;
++		cache-sets = <0x200>;
++		phandle = <0x04>;
++	};
++
++	opp-table-0 {
++		compatible = "operating-points-v2";
++		opp-shared;
++		phandle = <0x03>;
++
++		opp-408000000 {
++			opp-hz = <0x00 0x18519600>;
++			opp-microvolt = <0xdbba0 0xdbba0 0x118c30>;
++			clock-latency-ns = <0x9c40>;
++		};
++
++		opp-600000000 {
++			opp-hz = <0x00 0x23c34600>;
++			opp-microvolt = <0xdbba0 0xdbba0 0x118c30>;
++		};
++
++		opp-816000000 {
++			opp-hz = <0x00 0x30a32c00>;
++			opp-microvolt = <0xdbba0 0xdbba0 0x118c30>;
++			opp-suspend;
++		};
++
++		opp-1104000000 {
++			opp-hz = <0x00 0x41cdb400>;
++			opp-microvolt = <0xdbba0 0xdbba0 0x118c30>;
++		};
++
++		opp-1416000000 {
++			opp-hz = <0x00 0x54667200>;
++			opp-microvolt = <0xdbba0 0xdbba0 0x118c30>;
++		};
++
++		opp-1608000000 {
++			opp-hz = <0x00 0x5fd82200>;
++			opp-microvolt = <0xee098 0xee098 0x118c30>;
++		};
++
++		opp-1800000000 {
++			opp-hz = <0x00 0x6b49d200>;
++			opp-microvolt = <0x100590 0x100590 0x118c30>;
++		};
++
++		opp-1992000000 {
++			opp-hz = <0x00 0x76bb8200>;
++			opp-microvolt = <0x118c30 0x118c30 0x118c30>;
++		};
++	};
++
++	cpuinfo {
++		compatible = "rockchip,cpuinfo";
++		nvmem-cells = <0x06 0x07 0x08>;
++		nvmem-cell-names = "id", "cpu-version", "cpu-code";
++	};
++
++	display-subsystem {
++		compatible = "rockchip,display-subsystem";
++		ports = <0x09>;
++		status = "disabled";
++	};
++
++	firmware {
++
++		scmi {
++			compatible = "arm,scmi-smc";
++			arm,smc-id = <0x82000010>;
++			shmem = <0x0a>;
++			#address-cells = <0x01>;
++			#size-cells = <0x00>;
++
++			protocol@14 {
++				reg = <0x14>;
++				#clock-cells = <0x01>;
++				phandle = <0x02>;
++			};
++		};
++	};
++
++	opp-table-1 {
++		compatible = "operating-points-v2";
++		phandle = <0x3f>;
++
++		opp-200000000 {
++			opp-hz = <0x00 0xbebc200>;
++			opp-microvolt = <0xcf850 0xcf850 0xf4240>;
++		};
++
++		opp-300000000 {
++			opp-hz = <0x00 0x11e1a300>;
++			opp-microvolt = <0xcf850 0xcf850 0xf4240>;
++		};
++
++		opp-400000000 {
++			opp-hz = <0x00 0x17d78400>;
++			opp-microvolt = <0xcf850 0xcf850 0xf4240>;
++		};
++
++		opp-600000000 {
++			opp-hz = <0x00 0x23c34600>;
++			opp-microvolt = <0xdbba0 0xdbba0 0xf4240>;
++		};
++
++		opp-700000000 {
++			opp-hz = <0x00 0x29b92700>;
++			opp-microvolt = <0xe7ef0 0xe7ef0 0xf4240>;
++		};
++
++		opp-800000000 {
++			opp-hz = <0x00 0x2faf0800>;
++			opp-microvolt = <0xf4240 0xf4240 0xf4240>;
++		};
++	};
++
++	hdmi-sound {
++		compatible = "simple-audio-card";
++		simple-audio-card,name = "HDMI";
++		simple-audio-card,format = "i2s";
++		simple-audio-card,mclk-fs = <0x100>;
++		status = "disabled";
++
++		simple-audio-card,codec {
++			sound-dai = <0x0b>;
++		};
++
++		simple-audio-card,cpu {
++			sound-dai = <0x0c>;
++		};
++	};
++
++	pmu {
++		compatible = "arm,cortex-a55-pmu";
++		interrupts = <0x00 0xe4 0x04 0x00 0xe5 0x04 0x00 0xe6 0x04 0x00 0xe7 0x04>;
++		interrupt-affinity = <0x0d 0x0e 0x0f 0x10>;
++	};
++
++	psci {
++		compatible = "arm,psci-1.0";
++		method = "smc";
++	};
++
++	timer {
++		compatible = "arm,armv8-timer";
++		interrupts = <0x01 0x0d 0x04 0x01 0x0e 0x04 0x01 0x0b 0x04 0x01 0x0a 0x04>;
++		arm,no-tick-in-suspend;
++	};
++
++	xpcs-gmac1-clock {
++		compatible = "fixed-clock";
++		clock-frequency = <0x7735940>;
++		clock-output-names = "clk_gmac1_xpcs_mii";
++		#clock-cells = <0x00>;
++	};
++
++	xin24m {
++		compatible = "fixed-clock";
++		clock-frequency = <0x16e3600>;
++		clock-output-names = "xin24m";
++		#clock-cells = <0x00>;
++		phandle = <0x1d>;
++	};
++
++	xin32k {
++		compatible = "fixed-clock";
++		clock-frequency = <0x8000>;
++		clock-output-names = "xin32k";
++		pinctrl-0 = <0x11>;
++		pinctrl-names = "default";
++		#clock-cells = <0x00>;
++	};
++
++	sram@10f000 {
++		compatible = "mmio-sram";
++		reg = <0x00 0x10f000 0x00 0x100>;
++		#address-cells = <0x01>;
++		#size-cells = <0x01>;
++		ranges = <0x00 0x00 0x10f000 0x100>;
++
++		sram@0 {
++			compatible = "arm,scmi-shmem";
++			reg = <0x00 0x100>;
++			phandle = <0x0a>;
++		};
++	};
++
++	sata@fc400000 {
++		compatible = "rockchip,rk3568-dwc-ahci", "snps,dwc-ahci";
++		reg = <0x00 0xfc400000 0x00 0x1000>;
++		clocks = <0x12 0x9b 0x12 0x9c 0x12 0x9d>;
++		clock-names = "sata", "pmalive", "rxoob";
++		interrupts = <0x00 0x5f 0x04>;
++		phys = <0x13 0x01>;
++		phy-names = "sata-phy";
++		ports-implemented = <0x01>;
++		power-domains = <0x14 0x0f>;
++		status = "disabled";
++	};
++
++	sata@fc800000 {
++		compatible = "rockchip,rk3568-dwc-ahci", "snps,dwc-ahci";
++		reg = <0x00 0xfc800000 0x00 0x1000>;
++		clocks = <0x12 0xa0 0x12 0xa1 0x12 0xa2>;
++		clock-names = "sata", "pmalive", "rxoob";
++		interrupts = <0x00 0x60 0x04>;
++		phys = <0x15 0x01>;
++		phy-names = "sata-phy";
++		ports-implemented = <0x01>;
++		power-domains = <0x14 0x0f>;
++		status = "okay";
++	};
++
++	usb@fcc00000 {
++		compatible = "rockchip,rk3568-dwc3", "snps,dwc3";
++		reg = <0x00 0xfcc00000 0x00 0x400000>;
++		interrupts = <0x00 0xa9 0x04>;
++		clocks = <0x12 0xa6 0x12 0xa7 0x12 0xa5>;
++		clock-names = "ref_clk", "suspend_clk", "bus_clk";
++		dr_mode = "peripheral";
++		phy_type = "utmi_wide";
++		power-domains = <0x14 0x0f>;
++		resets = <0x12 0x94>;
++		snps,dis_u2_susphy_quirk;
++		status = "okay";
++		phys = <0x16>;
++		phy-names = "usb2-phy";
++		extcon = <0x17>;
++		maximum-speed = "high-speed";
++	};
++
++	usb@fd000000 {
++		compatible = "rockchip,rk3568-dwc3", "snps,dwc3";
++		reg = <0x00 0xfd000000 0x00 0x400000>;
++		interrupts = <0x00 0xaa 0x04>;
++		clocks = <0x12 0xa9 0x12 0xaa 0x12 0xa8>;
++		clock-names = "ref_clk", "suspend_clk", "bus_clk";
++		dr_mode = "host";
++		phys = <0x18 0x13 0x04>;
++		phy-names = "usb2-phy", "usb3-phy";
++		phy_type = "utmi_wide";
++		power-domains = <0x14 0x0f>;
++		resets = <0x12 0x95>;
++		snps,dis_u2_susphy_quirk;
++		status = "okay";
++	};
++
++	interrupt-controller@fd400000 {
++		compatible = "arm,gic-v3";
++		reg = <0x00 0xfd400000 0x00 0x10000 0x00 0xfd460000 0x00 0x80000>;
++		interrupts = <0x01 0x09 0x04>;
++		interrupt-controller;
++		#interrupt-cells = <0x03>;
++		mbi-alias = <0x00 0xfd410000>;
++		mbi-ranges = <0x128 0x18>;
++		msi-controller;
++		ranges;
++		#address-cells = <0x02>;
++		#size-cells = <0x02>;
++		dma-noncoherent;
++		phandle = <0x01>;
++
++		msi-controller@fd440000 {
++			compatible = "arm,gic-v3-its";
++			reg = <0x00 0xfd440000 0x00 0x20000>;
++			dma-noncoherent;
++			msi-controller;
++			#msi-cells = <0x01>;
++			phandle = <0x57>;
++		};
++	};
++
++	usb@fd800000 {
++		compatible = "generic-ehci";
++		reg = <0x00 0xfd800000 0x00 0x40000>;
++		interrupts = <0x00 0x82 0x04>;
++		clocks = <0x12 0xbd 0x12 0xbe 0x12 0xbc>;
++		phys = <0x19>;
++		phy-names = "usb";
++		status = "okay";
++	};
++
++	usb@fd840000 {
++		compatible = "generic-ohci";
++		reg = <0x00 0xfd840000 0x00 0x40000>;
++		interrupts = <0x00 0x83 0x04>;
++		clocks = <0x12 0xbd 0x12 0xbe 0x12 0xbc>;
++		phys = <0x19>;
++		phy-names = "usb";
++		status = "okay";
++	};
++
++	usb@fd880000 {
++		compatible = "generic-ehci";
++		reg = <0x00 0xfd880000 0x00 0x40000>;
++		interrupts = <0x00 0x85 0x04>;
++		clocks = <0x12 0xbf 0x12 0xc0 0x12 0xbc>;
++		phys = <0x1a>;
++		phy-names = "usb";
++		status = "okay";
++	};
++
++	usb@fd8c0000 {
++		compatible = "generic-ohci";
++		reg = <0x00 0xfd8c0000 0x00 0x40000>;
++		interrupts = <0x00 0x86 0x04>;
++		clocks = <0x12 0xbf 0x12 0xc0 0x12 0xbc>;
++		phys = <0x1a>;
++		phy-names = "usb";
++		status = "okay";
++	};
++
++	syscon@fda00000 {
++		compatible = "rockchip,rk3568-xpcs", "syscon";
++		reg = <0x00 0xfda00000 0x00 0x200000>;
++		status = "disabled";
++	};
++
++	syscon@fdc20000 {
++		compatible = "rockchip,rk3568-pmugrf", "syscon", "simple-mfd";
++		reg = <0x00 0xfdc20000 0x00 0x10000>;
++		phandle = <0x55>;
++
++		io-domains {
++			compatible = "rockchip,rk3568-pmu-io-voltage-domain";
++			status = "okay";
++			pmuio1-supply = <0x1b>;
++			pmuio2-supply = <0x1b>;
++			vccio1-supply = <0x1c>;
++			vccio3-supply = <0x1b>;
++			vccio4-supply = <0x1c>;
++			vccio5-supply = <0x1b>;
++			vccio6-supply = <0x1c>;
++			vccio7-supply = <0x1b>;
++		};
++	};
++
++	syscon@fdc50000 {
++		reg = <0x00 0xfdc50000 0x00 0x1000>;
++		compatible = "rockchip,rk3566-pipe-grf", "syscon";
++		phandle = <0xa1>;
++	};
++
++	syscon@fdc60000 {
++		compatible = "rockchip,rk3568-grf", "syscon", "simple-mfd";
++		reg = <0x00 0xfdc60000 0x00 0x10000>;
++		phandle = <0x1f>;
++	};
++
++	syscon@fdc80000 {
++		compatible = "rockchip,rk3568-pipe-phy-grf", "syscon";
++		reg = <0x00 0xfdc80000 0x00 0x1000>;
++		phandle = <0xa2>;
++	};
++
++	syscon@fdc90000 {
++		compatible = "rockchip,rk3568-pipe-phy-grf", "syscon";
++		reg = <0x00 0xfdc90000 0x00 0x1000>;
++		phandle = <0xa3>;
++	};
++
++	syscon@fdca0000 {
++		compatible = "rockchip,rk3568-usb2phy-grf", "syscon";
++		reg = <0x00 0xfdca0000 0x00 0x8000>;
++		phandle = <0xa5>;
++	};
++
++	syscon@fdca8000 {
++		compatible = "rockchip,rk3568-usb2phy-grf", "syscon";
++		reg = <0x00 0xfdca8000 0x00 0x8000>;
++		phandle = <0xa7>;
++	};
++
++	clock-controller@fdd00000 {
++		compatible = "rockchip,rk3568-pmucru";
++		reg = <0x00 0xfdd00000 0x00 0x1000>;
++		#clock-cells = <0x01>;
++		#reset-cells = <0x01>;
++		phandle = <0x1e>;
++	};
++
++	clock-controller@fdd20000 {
++		compatible = "rockchip,rk3568-cru";
++		reg = <0x00 0xfdd20000 0x00 0x1000>;
++		clocks = <0x1d>;
++		clock-names = "xin24m";
++		#clock-cells = <0x01>;
++		#reset-cells = <0x01>;
++		assigned-clocks = <0x1e 0x05 0x12 0x04 0x1e 0x01>;
++		assigned-clock-rates = <0x8000 0x47868c00 0xbebc200>;
++		assigned-clock-parents = <0x1e 0x08>;
++		rockchip,grf = <0x1f>;
++		phandle = <0x12>;
++	};
++
++	i2c@fdd40000 {
++		compatible = "rockchip,rk3568-i2c", "rockchip,rk3399-i2c";
++		reg = <0x00 0xfdd40000 0x00 0x1000>;
++		interrupts = <0x00 0x2e 0x04>;
++		clocks = <0x1e 0x07 0x1e 0x2d>;
++		clock-names = "i2c", "pclk";
++		pinctrl-0 = <0x20>;
++		pinctrl-names = "default";
++		#address-cells = <0x01>;
++		#size-cells = <0x00>;
++		status = "disabled";
++	};
++
++	serial@fdd50000 {
++		compatible = "rockchip,rk3568-uart", "snps,dw-apb-uart";
++		reg = <0x00 0xfdd50000 0x00 0x100>;
++		interrupts = <0x00 0x74 0x04>;
++		clocks = <0x1e 0x0b 0x1e 0x2c>;
++		clock-names = "baudclk", "apb_pclk";
++		dmas = <0x21 0x00 0x21 0x01>;
++		pinctrl-0 = <0x22>;
++		pinctrl-names = "default";
++		reg-io-width = <0x04>;
++		reg-shift = <0x02>;
++		status = "disabled";
++	};
++
++	pwm@fdd70000 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfdd70000 0x00 0x10>;
++		clocks = <0x1e 0x0d 0x1e 0x30>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x23>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "okay";
++		phandle = <0xbb>;
++	};
++
++	pwm@fdd70010 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfdd70010 0x00 0x10>;
++		clocks = <0x1e 0x0d 0x1e 0x30>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x24>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "okay";
++		phandle = <0xbc>;
++	};
++
++	pwm@fdd70020 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfdd70020 0x00 0x10>;
++		clocks = <0x1e 0x0d 0x1e 0x30>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x25>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	pwm@fdd70030 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfdd70030 0x00 0x10>;
++		clocks = <0x1e 0x0d 0x1e 0x30>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x26>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	power-management@fdd90000 {
++		compatible = "rockchip,rk3568-pmu", "syscon", "simple-mfd";
++		reg = <0x00 0xfdd90000 0x00 0x1000>;
++
++		power-controller {
++			compatible = "rockchip,rk3568-power-controller";
++			#power-domain-cells = <0x01>;
++			#address-cells = <0x01>;
++			#size-cells = <0x00>;
++			phandle = <0x14>;
++
++			power-domain@7 {
++				reg = <0x07>;
++				clocks = <0x12 0x19 0x12 0x1a>;
++				pm_qos = <0x27>;
++				#power-domain-cells = <0x00>;
++			};
++
++			power-domain@8 {
++				reg = <0x08>;
++				clocks = <0x12 0xcc 0x12 0xcd>;
++				pm_qos = <0x28 0x29 0x2a>;
++				#power-domain-cells = <0x00>;
++			};
++
++			power-domain@9 {
++				reg = <0x09>;
++				clocks = <0x12 0xda 0x12 0xdb 0x12 0xdc>;
++				pm_qos = <0x2b 0x2c 0x2d>;
++				#power-domain-cells = <0x00>;
++			};
++
++			power-domain@10 {
++				reg = <0x0a>;
++				clocks = <0x12 0xf1 0x12 0xf2>;
++				pm_qos = <0x2e 0x2f 0x30 0x31 0x32 0x33>;
++				#power-domain-cells = <0x00>;
++			};
++
++			power-domain@11 {
++				reg = <0x0b>;
++				clocks = <0x12 0xed>;
++				pm_qos = <0x34>;
++				#power-domain-cells = <0x00>;
++			};
++
++			power-domain@13 {
++				clocks = <0x12 0x107>;
++				reg = <0x0d>;
++				pm_qos = <0x35>;
++				#power-domain-cells = <0x00>;
++			};
++
++			power-domain@14 {
++				reg = <0x0e>;
++				clocks = <0x12 0x102>;
++				pm_qos = <0x36 0x37 0x38>;
++				#power-domain-cells = <0x00>;
++			};
++
++			power-domain@15 {
++				reg = <0x0f>;
++				clocks = <0x12 0x7f>;
++				pm_qos = <0x39 0x3a 0x3b 0x3c 0x3d>;
++				#power-domain-cells = <0x00>;
++			};
++
++			power-domain@6 {
++				reg = <0x06>;
++				clocks = <0x12 0x27 0x12 0x25 0x12 0x26>;
++				pm_qos = <0x3e>;
++				#power-domain-cells = <0x00>;
++			};
++		};
++	};
++
++	gpu@fde60000 {
++		compatible = "rockchip,rk3568-mali", "arm,mali-bifrost";
++		reg = <0x00 0xfde60000 0x00 0x4000>;
++		interrupts = <0x00 0x28 0x04 0x00 0x29 0x04 0x00 0x27 0x04>;
++		interrupt-names = "job", "mmu", "gpu";
++		clocks = <0x02 0x01 0x12 0x1b>;
++		clock-names = "gpu", "bus";
++		#cooling-cells = <0x02>;
++		operating-points-v2 = <0x3f>;
++		power-domains = <0x14 0x07>;
++		status = "okay";
++		mali-supply = <0x40>;
++		phandle = <0x92>;
++	};
++
++	video-codec@fdea0400 {
++		compatible = "rockchip,rk3568-vpu";
++		reg = <0x00 0xfdea0000 0x00 0x800>;
++		interrupts = <0x00 0x8b 0x04>;
++		interrupt-names = "vdpu";
++		clocks = <0x12 0xee 0x12 0xef>;
++		clock-names = "aclk", "hclk";
++		iommus = <0x41>;
++		power-domains = <0x14 0x0b>;
++	};
++
++	iommu@fdea0800 {
++		compatible = "rockchip,rk3568-iommu", "rockchip,iommu-v2";
++		reg = <0x00 0xfdea0800 0x00 0x40>;
++		interrupts = <0x00 0x8a 0x04>;
++		clock-names = "aclk", "iface";
++		clocks = <0x12 0xee 0x12 0xef>;
++		power-domains = <0x14 0x0b>;
++		#iommu-cells = <0x00>;
++		interrupt-names = "vdpu_mmu";
++		status = "okay";
++		phandle = <0x41>;
++	};
++
++	rga@fdeb0000 {
++		compatible = "rockchip,rk3568-rga", "rockchip,rk3288-rga";
++		reg = <0x00 0xfdeb0000 0x00 0x180>;
++		interrupts = <0x00 0x5a 0x04>;
++		clocks = <0x12 0xf3 0x12 0xf4 0x12 0xf5>;
++		clock-names = "aclk", "hclk", "sclk";
++		resets = <0x12 0x126 0x12 0x124 0x12 0x125>;
++		reset-names = "core", "axi", "ahb";
++		power-domains = <0x14 0x0a>;
++	};
++
++	iommu@fdee0800 {
++		compatible = "rockchip,rk3568-iommu", "rockchip,iommu-v2";
++		reg = <0x00 0xfdee0800 0x00 0x40>;
++		interrupts = <0x00 0x3f 0x04>;
++		clocks = <0x12 0xfd 0x12 0xfe>;
++		clock-names = "aclk", "iface";
++		power-domains = <0x14 0x0a>;
++		#iommu-cells = <0x00>;
++		interrupt-names = "vepu_mmu";
++		status = "okay";
++		phandle = <0xbf>;
++	};
++
++	mmc@fe000000 {
++		compatible = "rockchip,rk3568-dw-mshc", "rockchip,rk3288-dw-mshc";
++		reg = <0x00 0xfe000000 0x00 0x4000>;
++		interrupts = <0x00 0x64 0x04>;
++		clocks = <0x12 0xc1 0x12 0xc2 0x12 0x18e 0x12 0x18f>;
++		clock-names = "biu", "ciu", "ciu-drive", "ciu-sample";
++		fifo-depth = <0x100>;
++		max-frequency = <0x8f0d180>;
++		resets = <0x12 0xeb>;
++		reset-names = "reset";
++		status = "disabled";
++	};
++
++	ethernet@fe010000 {
++		compatible = "rockchip,rk3568-gmac", "snps,dwmac-4.20a";
++		reg = <0x00 0xfe010000 0x00 0x10000>;
++		interrupts = <0x00 0x20 0x04 0x00 0x1d 0x04>;
++		interrupt-names = "macirq", "eth_wake_irq";
++		clocks = <0x12 0x186 0x12 0x189 0x12 0x189 0x12 0xc7 0x12 0xc3 0x12 0xc4 0x12 0x189 0x12 0xc8 0x12 0xac 0x12 0xab>;
++		clock-names = "stmmaceth", "mac_clk_rx", "mac_clk_tx", "clk_mac_refout", "aclk_mac", "pclk_mac", "clk_mac_speed", "ptp_ref", "pclk_xpcs", "clk_xpcs_eee";
++		resets = <0x12 0xec>;
++		reset-names = "stmmaceth";
++		rockchip,grf = <0x1f>;
++		snps,axi-config = <0x42>;
++		snps,mixed-burst;
++		snps,mtl-rx-config = <0x43>;
++		snps,mtl-tx-config = <0x44>;
++		snps,tso;
++		status = "okay";
++		assigned-clocks = <0x12 0x189 0x12 0x186>;
++		assigned-clock-parents = <0x12 0x187 0x45>;
++		clock_in_out = "input";
++		phy-mode = "rgmii-id";
++		phy-handle = <0x46>;
++		pinctrl-names = "default";
++		pinctrl-0 = <0x47 0x48 0x49 0x4a 0x4b 0x4c>;
++
++		mdio {
++			compatible = "snps,dwmac-mdio";
++			#address-cells = <0x01>;
++			#size-cells = <0x00>;
++
++			ethernet-phy@1 {
++				compatible = "ethernet-phy-id001c.c916";
++				reg = <0x01>;
++				pinctrl-names = "default";
++				pinctrl-0 = <0x4d>;
++				reset-assert-us = <0x4e20>;
++				reset-deassert-us = <0x186a0>;
++				reset-gpios = <0x4e 0x12 0x01>;
++				phandle = <0x46>;
++
++				leds {
++					#address-cells = <0x01>;
++					#size-cells = <0x00>;
++
++					led@1 {
++						reg = <0x01>;
++						color = <0x02>;
++						function = "lan";
++						default-state = "keep";
++					};
++
++					led@2 {
++						reg = <0x02>;
++						color = <0x04>;
++						function = "lan";
++						default-state = "keep";
++					};
++				};
++			};
++		};
++
++		stmmac-axi-config {
++			snps,blen = <0x00 0x00 0x00 0x00 0x10 0x08 0x04>;
++			snps,rd_osr_lmt = <0x08>;
++			snps,wr_osr_lmt = <0x04>;
++			phandle = <0x42>;
++		};
++
++		rx-queues-config {
++			snps,rx-queues-to-use = <0x01>;
++			phandle = <0x43>;
++
++			queue0 {
++			};
++		};
++
++		tx-queues-config {
++			snps,tx-queues-to-use = <0x01>;
++			phandle = <0x44>;
++
++			queue0 {
++			};
++		};
++	};
++
++	vop@fe040000 {
++		reg = <0x00 0xfe040000 0x00 0x3000 0x00 0xfe044000 0x00 0x1000>;
++		reg-names = "vop", "gamma-lut";
++		interrupts = <0x00 0x94 0x04>;
++		clocks = <0x12 0xdd 0x12 0xde 0x12 0xdf 0x12 0xe0 0x12 0xe1>;
++		clock-names = "aclk", "hclk", "dclk_vp0", "dclk_vp1", "dclk_vp2";
++		iommus = <0x4f>;
++		power-domains = <0x14 0x09>;
++		rockchip,grf = <0x1f>;
++		status = "okay";
++		compatible = "rockchip,rk3566-vop";
++		assigned-clocks = <0x12 0xdf 0x12 0xe0>;
++		assigned-clock-parents = <0x1e 0x02 0x12 0x05>;
++
++		ports {
++			#address-cells = <0x01>;
++			#size-cells = <0x00>;
++			phandle = <0x09>;
++
++			port@0 {
++				reg = <0x00>;
++				#address-cells = <0x01>;
++				#size-cells = <0x00>;
++			};
++
++			port@1 {
++				reg = <0x01>;
++				#address-cells = <0x01>;
++				#size-cells = <0x00>;
++			};
++
++			port@2 {
++				reg = <0x02>;
++				#address-cells = <0x01>;
++				#size-cells = <0x00>;
++			};
++		};
++	};
++
++	iommu@fe043e00 {
++		compatible = "rockchip,rk3568-iommu";
++		reg = <0x00 0xfe043e00 0x00 0x100 0x00 0xfe043f00 0x00 0x100>;
++		interrupts = <0x00 0x94 0x04>;
++		clocks = <0x12 0xdd 0x12 0xde>;
++		clock-names = "aclk", "iface";
++		#iommu-cells = <0x00>;
++		power-domains = <0x14 0x09>;
++		status = "okay";
++		phandle = <0x4f>;
++	};
++
++	dsi@fe060000 {
++		compatible = "rockchip,rk3568-mipi-dsi", "snps,dw-mipi-dsi";
++		reg = <0x00 0xfe060000 0x00 0x10000>;
++		interrupts = <0x00 0x44 0x04>;
++		clock-names = "pclk";
++		clocks = <0x12 0xe8>;
++		phy-names = "dphy";
++		phys = <0x50>;
++		power-domains = <0x14 0x09>;
++		reset-names = "apb";
++		resets = <0x12 0x110>;
++		rockchip,grf = <0x1f>;
++		status = "disabled";
++
++		ports {
++			#address-cells = <0x01>;
++			#size-cells = <0x00>;
++
++			port@0 {
++				reg = <0x00>;
++			};
++
++			port@1 {
++				reg = <0x01>;
++			};
++		};
++	};
++
++	dsi@fe070000 {
++		compatible = "rockchip,rk3568-mipi-dsi", "snps,dw-mipi-dsi";
++		reg = <0x00 0xfe070000 0x00 0x10000>;
++		interrupts = <0x00 0x45 0x04>;
++		clock-names = "pclk";
++		clocks = <0x12 0xe9>;
++		phy-names = "dphy";
++		phys = <0x51>;
++		power-domains = <0x14 0x09>;
++		reset-names = "apb";
++		resets = <0x12 0x111>;
++		rockchip,grf = <0x1f>;
++		status = "disabled";
++
++		ports {
++			#address-cells = <0x01>;
++			#size-cells = <0x00>;
++
++			port@0 {
++				reg = <0x00>;
++			};
++
++			port@1 {
++				reg = <0x01>;
++			};
++		};
++	};
++
++	hdmi@fe0a0000 {
++		compatible = "rockchip,rk3568-dw-hdmi";
++		reg = <0x00 0xfe0a0000 0x00 0x20000>;
++		interrupts = <0x00 0x2d 0x04>;
++		clocks = <0x12 0xe6 0x12 0xe7 0x12 0x193 0x1e 0x28 0x12 0xda>;
++		clock-names = "iahb", "isfr", "cec", "ref";
++		pinctrl-names = "default";
++		pinctrl-0 = <0x52 0x53 0x54>;
++		power-domains = <0x14 0x09>;
++		reg-io-width = <0x04>;
++		rockchip,grf = <0x1f>;
++		#sound-dai-cells = <0x00>;
++		status = "disabled";
++		phandle = <0x0b>;
++
++		ports {
++			#address-cells = <0x01>;
++			#size-cells = <0x00>;
++
++			port@0 {
++				reg = <0x00>;
++			};
++
++			port@1 {
++				reg = <0x01>;
++			};
++		};
++	};
++
++	otp@fe38c000 {
++		compatible = "rockchip,rk3568-otp";
++		reg = <0x00 0xfe38c000 0x00 0x4000>;
++		clocks = <0x12 0x73 0x12 0x72 0x12 0x71 0x12 0x181>;
++		clock-names = "usr", "sbpi", "apb", "phy";
++		resets = <0x12 0x1cf>;
++		reset-names = "otp_phy";
++		#address-cells = <0x01>;
++		#size-cells = <0x01>;
++
++		cpu-code@2 {
++			reg = <0x02 0x02>;
++			phandle = <0x08>;
++		};
++
++		cpu-version@8 {
++			reg = <0x08 0x01>;
++			bits = <0x03 0x03>;
++			phandle = <0x07>;
++		};
++
++		id@a {
++			reg = <0x0a 0x10>;
++			phandle = <0x06>;
++		};
++
++		cpu-leakage@1a {
++			reg = <0x1a 0x01>;
++		};
++
++		log-leakage@1b {
++			reg = <0x1b 0x01>;
++			phandle = <0xc6>;
++		};
++
++		npu-leakage@1c {
++			reg = <0x1c 0x01>;
++			phandle = <0xc9>;
++		};
++
++		gpu-leakage@1d {
++			reg = <0x1d 0x01>;
++		};
++
++		specification-serial-number@7 {
++			reg = <0x07 0x01>;
++			bits = <0x00 0x05>;
++			phandle = <0xcc>;
++		};
++
++		mbist-vmin@9 {
++			reg = <0x09 0x01>;
++			bits = <0x00 0x04>;
++			phandle = <0xca>;
++		};
++
++		core-pvtm@2a {
++			reg = <0x2a 0x02>;
++			phandle = <0xc3>;
++		};
++
++		remark-spec-serial-number@56 {
++			reg = <0x56 0x01>;
++			bits = <0x00 0x05>;
++			phandle = <0xcd>;
++		};
++
++		npu-opp-info@42 {
++			reg = <0x42 0x06>;
++			phandle = <0xcb>;
++		};
++	};
++
++	qos@fe128000 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe128000 0x00 0x20>;
++		phandle = <0x27>;
++	};
++
++	qos@fe138080 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe138080 0x00 0x20>;
++		phandle = <0x36>;
++	};
++
++	qos@fe138100 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe138100 0x00 0x20>;
++		phandle = <0x37>;
++	};
++
++	qos@fe138180 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe138180 0x00 0x20>;
++		phandle = <0x38>;
++	};
++
++	qos@fe148000 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe148000 0x00 0x20>;
++		phandle = <0x28>;
++	};
++
++	qos@fe148080 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe148080 0x00 0x20>;
++		phandle = <0x29>;
++	};
++
++	qos@fe148100 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe148100 0x00 0x20>;
++		phandle = <0x2a>;
++	};
++
++	qos@fe150000 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe150000 0x00 0x20>;
++		phandle = <0x34>;
++	};
++
++	qos@fe158000 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe158000 0x00 0x20>;
++		phandle = <0x2e>;
++	};
++
++	qos@fe158100 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe158100 0x00 0x20>;
++		phandle = <0x2f>;
++	};
++
++	qos@fe158180 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe158180 0x00 0x20>;
++		phandle = <0x30>;
++	};
++
++	qos@fe158200 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe158200 0x00 0x20>;
++		phandle = <0x31>;
++	};
++
++	qos@fe158280 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe158280 0x00 0x20>;
++		phandle = <0x32>;
++	};
++
++	qos@fe158300 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe158300 0x00 0x20>;
++		phandle = <0x33>;
++	};
++
++	qos@fe180000 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe180000 0x00 0x20>;
++		phandle = <0x3e>;
++	};
++
++	qos@fe190000 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe190000 0x00 0x20>;
++		phandle = <0x39>;
++	};
++
++	qos@fe190280 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe190280 0x00 0x20>;
++		phandle = <0x3a>;
++	};
++
++	qos@fe190300 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe190300 0x00 0x20>;
++		phandle = <0x3b>;
++	};
++
++	qos@fe190380 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe190380 0x00 0x20>;
++		phandle = <0x3c>;
++	};
++
++	qos@fe190400 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe190400 0x00 0x20>;
++		phandle = <0x3d>;
++	};
++
++	qos@fe198000 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe198000 0x00 0x20>;
++		phandle = <0x35>;
++	};
++
++	qos@fe1a8000 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe1a8000 0x00 0x20>;
++		phandle = <0x2b>;
++	};
++
++	qos@fe1a8080 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe1a8080 0x00 0x20>;
++		phandle = <0x2c>;
++	};
++
++	qos@fe1a8100 {
++		compatible = "rockchip,rk3568-qos", "syscon";
++		reg = <0x00 0xfe1a8100 0x00 0x20>;
++		phandle = <0x2d>;
++	};
++
++	dfi@fe230000 {
++		compatible = "rockchip,rk3568-dfi";
++		reg = <0x00 0xfe230000 0x00 0x400>;
++		interrupts = <0x00 0x0b 0x04>;
++		rockchip,pmu = <0x55>;
++	};
++
++	pcie@fe260000 {
++		compatible = "rockchip,rk3568-pcie";
++		reg = <0x03 0xc0000000 0x00 0x400000 0x00 0xfe260000 0x00 0x10000 0x00 0xf4000000 0x00 0x100000>;
++		reg-names = "dbi", "apb", "config";
++		interrupts = <0x00 0x4b 0x04 0x00 0x4a 0x04 0x00 0x49 0x04 0x00 0x48 0x04 0x00 0x47 0x04>;
++		interrupt-names = "sys", "pmc", "msg", "legacy", "err";
++		bus-range = <0x00 0x0f>;
++		clocks = <0x12 0x81 0x12 0x82 0x12 0x83 0x12 0x84 0x12 0x85>;
++		clock-names = "aclk_mst", "aclk_slv", "aclk_dbi", "pclk", "aux";
++		device_type = "pci";
++		#interrupt-cells = <0x01>;
++		interrupt-map-mask = <0x00 0x00 0x00 0x07>;
++		interrupt-map = <0x00 0x00 0x00 0x01 0x56 0x00 0x00 0x00 0x00 0x02 0x56 0x01 0x00 0x00 0x00 0x03 0x56 0x02 0x00 0x00 0x00 0x04 0x56 0x03>;
++		linux,pci-domain = <0x00>;
++		num-ib-windows = <0x06>;
++		num-ob-windows = <0x02>;
++		max-link-speed = <0x02>;
++		msi-map = <0x00 0x57 0x00 0x1000>;
++		num-lanes = <0x01>;
++		phys = <0x15 0x02>;
++		phy-names = "pcie-phy";
++		power-domains = <0x14 0x0f>;
++		ranges = <0x1000000 0x00 0xf4100000 0x00 0xf4100000 0x00 0x100000 0x2000000 0x00 0xf4200000 0x00 0xf4200000 0x00 0x1e00000 0x3000000 0x00 0x40000000 0x03 0x00 0x00 0x40000000>;
++		resets = <0x12 0xa1>;
++		reset-names = "pipe";
++		#address-cells = <0x03>;
++		#size-cells = <0x02>;
++		status = "disabled";
++
++		legacy-interrupt-controller {
++			#address-cells = <0x00>;
++			#interrupt-cells = <0x01>;
++			interrupt-controller;
++			interrupt-parent = <0x01>;
++			interrupts = <0x00 0x48 0x01>;
++			phandle = <0x56>;
++		};
++	};
++
++	mmc@fe2b0000 {
++		compatible = "rockchip,rk3568-dw-mshc", "rockchip,rk3288-dw-mshc";
++		reg = <0x00 0xfe2b0000 0x00 0x4000>;
++		interrupts = <0x00 0x62 0x04>;
++		clocks = <0x12 0xb0 0x12 0xb1 0x12 0x18a 0x12 0x18b>;
++		clock-names = "biu", "ciu", "ciu-drive", "ciu-sample";
++		fifo-depth = <0x100>;
++		max-frequency = <0x8f0d180>;
++		resets = <0x12 0xd4>;
++		reset-names = "reset";
++		status = "disabled";
++	};
++
++	mmc@fe2c0000 {
++		compatible = "rockchip,rk3568-dw-mshc", "rockchip,rk3288-dw-mshc";
++		reg = <0x00 0xfe2c0000 0x00 0x4000>;
++		interrupts = <0x00 0x63 0x04>;
++		clocks = <0x12 0xb2 0x12 0xb3 0x12 0x18c 0x12 0x18d>;
++		clock-names = "biu", "ciu", "ciu-drive", "ciu-sample";
++		fifo-depth = <0x100>;
++		max-frequency = <0x8f0d180>;
++		resets = <0x12 0xd6>;
++		reset-names = "reset";
++		status = "disabled";
++	};
++
++	spi@fe300000 {
++		compatible = "rockchip,sfc";
++		reg = <0x00 0xfe300000 0x00 0x4000>;
++		interrupts = <0x00 0x65 0x04>;
++		clocks = <0x12 0x78 0x12 0x76>;
++		clock-names = "clk_sfc", "hclk_sfc";
++		pinctrl-0 = <0x58>;
++		pinctrl-names = "default";
++		status = "disabled";
++	};
++
++	mmc@fe310000 {
++		compatible = "rockchip,rk3568-dwcmshc";
++		reg = <0x00 0xfe310000 0x00 0x10000>;
++		interrupts = <0x00 0x13 0x04>;
++		assigned-clocks = <0x12 0x7b 0x12 0x7d>;
++		assigned-clock-rates = <0xbebc200 0x16e3600>;
++		clocks = <0x12 0x7c 0x12 0x7a 0x12 0x79 0x12 0x7b 0x12 0x7d>;
++		clock-names = "core", "bus", "axi", "block", "timer";
++		status = "okay";
++		bus-width = <0x08>;
++		cap-mmc-highspeed;
++		max-frequency = <0xbebc200>;
++		mmc-hs200-1_8v;
++		non-removable;
++		pinctrl-names = "default";
++		pinctrl-0 = <0x59 0x5a 0x5b 0x5c>;
++	};
++
++	rng@fe388000 {
++		compatible = "rockchip,cryptov2-rng", "rockchip,rk3568-rng";
++		reg = <0x00 0xfe388000 0x00 0x2000>;
++		clocks = <0x12 0x70 0x12 0x6f>;
++		clock-names = "clk_trng", "hclk_trng";
++		resets = <0x12 0x6d>;
++		status = "okay";
++		reset-names = "reset";
++	};
++
++	i2s@fe400000 {
++		compatible = "rockchip,rk3568-i2s-tdm";
++		reg = <0x00 0xfe400000 0x00 0x1000>;
++		interrupts = <0x00 0x34 0x04>;
++		assigned-clocks = <0x12 0x3d 0x12 0x41>;
++		assigned-clock-rates = <0x46cf7100 0x46cf7100>;
++		clocks = <0x12 0x3f 0x12 0x43 0x12 0x39>;
++		clock-names = "mclk_tx", "mclk_rx", "hclk";
++		dmas = <0x5d 0x00>;
++		dma-names = "tx";
++		resets = <0x12 0x50 0x12 0x51>;
++		reset-names = "tx-m", "rx-m";
++		rockchip,grf = <0x1f>;
++		#sound-dai-cells = <0x00>;
++		status = "disabled";
++		phandle = <0x0c>;
++	};
++
++	i2s@fe410000 {
++		compatible = "rockchip,rk3568-i2s-tdm";
++		reg = <0x00 0xfe410000 0x00 0x1000>;
++		interrupts = <0x00 0x35 0x04>;
++		assigned-clocks = <0x12 0x45 0x12 0x49>;
++		assigned-clock-rates = <0x46cf7100 0x46cf7100>;
++		clocks = <0x12 0x47 0x12 0x4b 0x12 0x3a>;
++		clock-names = "mclk_tx", "mclk_rx", "hclk";
++		dmas = <0x5d 0x03 0x5d 0x02>;
++		dma-names = "rx", "tx";
++		resets = <0x12 0x52 0x12 0x53>;
++		reset-names = "tx-m", "rx-m";
++		rockchip,grf = <0x1f>;
++		pinctrl-names = "default";
++		pinctrl-0 = <0x5e 0x5f 0x60 0x61 0x62 0x63 0x64 0x65 0x66 0x67 0x68 0x69>;
++		#sound-dai-cells = <0x00>;
++		status = "disabled";
++	};
++
++	i2s@fe420000 {
++		compatible = "rockchip,rk3568-i2s-tdm";
++		reg = <0x00 0xfe420000 0x00 0x1000>;
++		interrupts = <0x00 0x36 0x04>;
++		assigned-clocks = <0x12 0x4d>;
++		assigned-clock-rates = <0x46cf7100>;
++		clocks = <0x12 0x4f 0x12 0x4f 0x12 0x3b>;
++		clock-names = "mclk_tx", "mclk_rx", "hclk";
++		dmas = <0x5d 0x04 0x5d 0x05>;
++		dma-names = "tx", "rx";
++		resets = <0x12 0x54>;
++		reset-names = "tx-m";
++		rockchip,grf = <0x1f>;
++		pinctrl-names = "default";
++		pinctrl-0 = <0x6a 0x6b 0x6c 0x6d>;
++		#sound-dai-cells = <0x00>;
++		status = "disabled";
++	};
++
++	i2s@fe430000 {
++		compatible = "rockchip,rk3568-i2s-tdm";
++		reg = <0x00 0xfe430000 0x00 0x1000>;
++		interrupts = <0x00 0x37 0x04>;
++		clocks = <0x12 0x53 0x12 0x57 0x12 0x3c>;
++		clock-names = "mclk_tx", "mclk_rx", "hclk";
++		dmas = <0x5d 0x06 0x5d 0x07>;
++		dma-names = "tx", "rx";
++		resets = <0x12 0x55 0x12 0x56>;
++		reset-names = "tx-m", "rx-m";
++		rockchip,grf = <0x1f>;
++		#sound-dai-cells = <0x00>;
++		status = "disabled";
++	};
++
++	pdm@fe440000 {
++		compatible = "rockchip,rk3568-pdm";
++		reg = <0x00 0xfe440000 0x00 0x1000>;
++		interrupts = <0x00 0x4c 0x04>;
++		clocks = <0x12 0x5a 0x12 0x59>;
++		clock-names = "pdm_clk", "pdm_hclk";
++		dmas = <0x5d 0x09>;
++		dma-names = "rx";
++		pinctrl-0 = <0x6e 0x6f 0x70 0x71 0x72 0x73>;
++		pinctrl-names = "default";
++		resets = <0x12 0x58>;
++		reset-names = "pdm-m";
++		#sound-dai-cells = <0x00>;
++		status = "disabled";
++	};
++
++	spdif@fe460000 {
++		compatible = "rockchip,rk3568-spdif";
++		reg = <0x00 0xfe460000 0x00 0x1000>;
++		interrupts = <0x00 0x66 0x04>;
++		clock-names = "mclk", "hclk";
++		clocks = <0x12 0x5f 0x12 0x5c>;
++		dmas = <0x5d 0x01>;
++		dma-names = "tx";
++		pinctrl-names = "default";
++		pinctrl-0 = <0x74>;
++		#sound-dai-cells = <0x00>;
++		status = "disabled";
++	};
++
++	dma-controller@fe530000 {
++		compatible = "arm,pl330", "arm,primecell";
++		reg = <0x00 0xfe530000 0x00 0x4000>;
++		interrupts = <0x00 0x0e 0x04 0x00 0x0d 0x04>;
++		arm,pl330-periph-burst;
++		clocks = <0x12 0x10d>;
++		clock-names = "apb_pclk";
++		#dma-cells = <0x01>;
++		phandle = <0x21>;
++	};
++
++	dma-controller@fe550000 {
++		compatible = "arm,pl330", "arm,primecell";
++		reg = <0x00 0xfe550000 0x00 0x4000>;
++		interrupts = <0x00 0x10 0x04 0x00 0x0f 0x04>;
++		arm,pl330-periph-burst;
++		clocks = <0x12 0x10d>;
++		clock-names = "apb_pclk";
++		#dma-cells = <0x01>;
++		phandle = <0x5d>;
++	};
++
++	i2c@fe5a0000 {
++		compatible = "rockchip,rk3568-i2c", "rockchip,rk3399-i2c";
++		reg = <0x00 0xfe5a0000 0x00 0x1000>;
++		interrupts = <0x00 0x2f 0x04>;
++		clocks = <0x12 0x148 0x12 0x147>;
++		clock-names = "i2c", "pclk";
++		pinctrl-0 = <0x75>;
++		pinctrl-names = "default";
++		#address-cells = <0x01>;
++		#size-cells = <0x00>;
++		status = "disabled";
++	};
++
++	i2c@fe5b0000 {
++		compatible = "rockchip,rk3568-i2c", "rockchip,rk3399-i2c";
++		reg = <0x00 0xfe5b0000 0x00 0x1000>;
++		interrupts = <0x00 0x30 0x04>;
++		clocks = <0x12 0x14a 0x12 0x149>;
++		clock-names = "i2c", "pclk";
++		pinctrl-0 = <0x76>;
++		pinctrl-names = "default";
++		#address-cells = <0x01>;
++		#size-cells = <0x00>;
++		status = "disabled";
++	};
++
++	i2c@fe5c0000 {
++		compatible = "rockchip,rk3568-i2c", "rockchip,rk3399-i2c";
++		reg = <0x00 0xfe5c0000 0x00 0x1000>;
++		interrupts = <0x00 0x31 0x04>;
++		clocks = <0x12 0x14c 0x12 0x14b>;
++		clock-names = "i2c", "pclk";
++		pinctrl-0 = <0x77>;
++		pinctrl-names = "default";
++		#address-cells = <0x01>;
++		#size-cells = <0x00>;
++		status = "disabled";
++	};
++
++	i2c@fe5d0000 {
++		compatible = "rockchip,rk3568-i2c", "rockchip,rk3399-i2c";
++		reg = <0x00 0xfe5d0000 0x00 0x1000>;
++		interrupts = <0x00 0x32 0x04>;
++		clocks = <0x12 0x14e 0x12 0x14d>;
++		clock-names = "i2c", "pclk";
++		pinctrl-0 = <0x78>;
++		pinctrl-names = "default";
++		#address-cells = <0x01>;
++		#size-cells = <0x00>;
++		status = "disabled";
++	};
++
++	i2c@fe5e0000 {
++		compatible = "rockchip,rk3568-i2c", "rockchip,rk3399-i2c";
++		reg = <0x00 0xfe5e0000 0x00 0x1000>;
++		interrupts = <0x00 0x33 0x04>;
++		clocks = <0x12 0x150 0x12 0x14f>;
++		clock-names = "i2c", "pclk";
++		pinctrl-0 = <0x79>;
++		pinctrl-names = "default";
++		#address-cells = <0x01>;
++		#size-cells = <0x00>;
++		status = "disabled";
++	};
++
++	watchdog@fe600000 {
++		compatible = "rockchip,rk3568-wdt", "snps,dw-wdt";
++		reg = <0x00 0xfe600000 0x00 0x100>;
++		interrupts = <0x00 0x95 0x04>;
++		clocks = <0x12 0x116 0x12 0x115>;
++		clock-names = "tclk", "pclk";
++	};
++
++	spi@fe610000 {
++		compatible = "rockchip,rk3568-spi", "rockchip,rk3066-spi";
++		reg = <0x00 0xfe610000 0x00 0x1000>;
++		interrupts = <0x00 0x67 0x04>;
++		clocks = <0x12 0x152 0x12 0x151>;
++		clock-names = "spiclk", "apb_pclk";
++		dmas = <0x21 0x14 0x21 0x15>;
++		dma-names = "tx", "rx";
++		pinctrl-names = "default";
++		pinctrl-0 = <0x7a 0x7b 0x7c>;
++		#address-cells = <0x01>;
++		#size-cells = <0x00>;
++		status = "disabled";
++	};
++
++	spi@fe620000 {
++		compatible = "rockchip,rk3568-spi", "rockchip,rk3066-spi";
++		reg = <0x00 0xfe620000 0x00 0x1000>;
++		interrupts = <0x00 0x68 0x04>;
++		clocks = <0x12 0x154 0x12 0x153>;
++		clock-names = "spiclk", "apb_pclk";
++		dmas = <0x21 0x16 0x21 0x17>;
++		dma-names = "tx", "rx";
++		pinctrl-names = "default";
++		pinctrl-0 = <0x7d 0x7e 0x7f>;
++		#address-cells = <0x01>;
++		#size-cells = <0x00>;
++		status = "disabled";
++	};
++
++	spi@fe630000 {
++		compatible = "rockchip,rk3568-spi", "rockchip,rk3066-spi";
++		reg = <0x00 0xfe630000 0x00 0x1000>;
++		interrupts = <0x00 0x69 0x04>;
++		clocks = <0x12 0x156 0x12 0x155>;
++		clock-names = "spiclk", "apb_pclk";
++		dmas = <0x21 0x18 0x21 0x19>;
++		dma-names = "tx", "rx";
++		pinctrl-names = "default";
++		pinctrl-0 = <0x80 0x81 0x82>;
++		#address-cells = <0x01>;
++		#size-cells = <0x00>;
++		status = "disabled";
++	};
++
++	spi@fe640000 {
++		compatible = "rockchip,rk3568-spi", "rockchip,rk3066-spi";
++		reg = <0x00 0xfe640000 0x00 0x1000>;
++		interrupts = <0x00 0x6a 0x04>;
++		clocks = <0x12 0x158 0x12 0x157>;
++		clock-names = "spiclk", "apb_pclk";
++		dmas = <0x21 0x1a 0x21 0x1b>;
++		dma-names = "tx", "rx";
++		pinctrl-names = "default";
++		pinctrl-0 = <0x83 0x84 0x85>;
++		#address-cells = <0x01>;
++		#size-cells = <0x00>;
++		status = "disabled";
++	};
++
++	serial@fe650000 {
++		compatible = "rockchip,rk3568-uart", "snps,dw-apb-uart";
++		reg = <0x00 0xfe650000 0x00 0x100>;
++		interrupts = <0x00 0x75 0x04>;
++		clocks = <0x12 0x11f 0x12 0x11c>;
++		clock-names = "baudclk", "apb_pclk";
++		dmas = <0x21 0x02 0x21 0x03>;
++		pinctrl-0 = <0x86>;
++		pinctrl-names = "default";
++		reg-io-width = <0x04>;
++		reg-shift = <0x02>;
++		status = "disabled";
++	};
++
++	serial@fe660000 {
++		compatible = "rockchip,rk3568-uart", "snps,dw-apb-uart";
++		reg = <0x00 0xfe660000 0x00 0x100>;
++		interrupts = <0x00 0x76 0x04>;
++		clocks = <0x12 0x123 0x12 0x120>;
++		clock-names = "baudclk", "apb_pclk";
++		dmas = <0x21 0x04 0x21 0x05>;
++		pinctrl-0 = <0x87>;
++		pinctrl-names = "default";
++		reg-io-width = <0x04>;
++		reg-shift = <0x02>;
++		status = "okay";
++	};
++
++	serial@fe670000 {
++		compatible = "rockchip,rk3568-uart", "snps,dw-apb-uart";
++		reg = <0x00 0xfe670000 0x00 0x100>;
++		interrupts = <0x00 0x77 0x04>;
++		clocks = <0x12 0x127 0x12 0x124>;
++		clock-names = "baudclk", "apb_pclk";
++		dmas = <0x21 0x06 0x21 0x07>;
++		pinctrl-0 = <0x88>;
++		pinctrl-names = "default";
++		reg-io-width = <0x04>;
++		reg-shift = <0x02>;
++		status = "disabled";
++	};
++
++	serial@fe680000 {
++		compatible = "rockchip,rk3568-uart", "snps,dw-apb-uart";
++		reg = <0x00 0xfe680000 0x00 0x100>;
++		interrupts = <0x00 0x78 0x04>;
++		clocks = <0x12 0x12b 0x12 0x128>;
++		clock-names = "baudclk", "apb_pclk";
++		dmas = <0x21 0x08 0x21 0x09>;
++		pinctrl-0 = <0x89>;
++		pinctrl-names = "default";
++		reg-io-width = <0x04>;
++		reg-shift = <0x02>;
++		status = "disabled";
++	};
++
++	serial@fe690000 {
++		compatible = "rockchip,rk3568-uart", "snps,dw-apb-uart";
++		reg = <0x00 0xfe690000 0x00 0x100>;
++		interrupts = <0x00 0x79 0x04>;
++		clocks = <0x12 0x12f 0x12 0x12c>;
++		clock-names = "baudclk", "apb_pclk";
++		dmas = <0x21 0x0a 0x21 0x0b>;
++		pinctrl-0 = <0x8a>;
++		pinctrl-names = "default";
++		reg-io-width = <0x04>;
++		reg-shift = <0x02>;
++		status = "okay";
++	};
++
++	serial@fe6a0000 {
++		compatible = "rockchip,rk3568-uart", "snps,dw-apb-uart";
++		reg = <0x00 0xfe6a0000 0x00 0x100>;
++		interrupts = <0x00 0x7a 0x04>;
++		clocks = <0x12 0x133 0x12 0x130>;
++		clock-names = "baudclk", "apb_pclk";
++		dmas = <0x21 0x0c 0x21 0x0d>;
++		pinctrl-0 = <0x8b>;
++		pinctrl-names = "default";
++		reg-io-width = <0x04>;
++		reg-shift = <0x02>;
++		status = "disabled";
++	};
++
++	serial@fe6b0000 {
++		compatible = "rockchip,rk3568-uart", "snps,dw-apb-uart";
++		reg = <0x00 0xfe6b0000 0x00 0x100>;
++		interrupts = <0x00 0x7b 0x04>;
++		clocks = <0x12 0x137 0x12 0x134>;
++		clock-names = "baudclk", "apb_pclk";
++		dmas = <0x21 0x0e 0x21 0x0f>;
++		pinctrl-0 = <0x8c>;
++		pinctrl-names = "default";
++		reg-io-width = <0x04>;
++		reg-shift = <0x02>;
++		status = "okay";
++	};
++
++	serial@fe6c0000 {
++		compatible = "rockchip,rk3568-uart", "snps,dw-apb-uart";
++		reg = <0x00 0xfe6c0000 0x00 0x100>;
++		interrupts = <0x00 0x7c 0x04>;
++		clocks = <0x12 0x13b 0x12 0x138>;
++		clock-names = "baudclk", "apb_pclk";
++		dmas = <0x21 0x10 0x21 0x11>;
++		pinctrl-0 = <0x8d>;
++		pinctrl-names = "default";
++		reg-io-width = <0x04>;
++		reg-shift = <0x02>;
++		status = "disabled";
++	};
++
++	serial@fe6d0000 {
++		compatible = "rockchip,rk3568-uart", "snps,dw-apb-uart";
++		reg = <0x00 0xfe6d0000 0x00 0x100>;
++		interrupts = <0x00 0x7d 0x04>;
++		clocks = <0x12 0x13f 0x12 0x13c>;
++		clock-names = "baudclk", "apb_pclk";
++		dmas = <0x21 0x12 0x21 0x13>;
++		pinctrl-0 = <0x8e>;
++		pinctrl-names = "default";
++		reg-io-width = <0x04>;
++		reg-shift = <0x02>;
++		status = "disabled";
++	};
++
++	thermal-zones {
++
++		cpu-thermal {
++			polling-delay-passive = <0x64>;
++			polling-delay = <0x3e8>;
++			thermal-sensors = <0x8f 0x00>;
++
++			trips {
++
++				cpu_alert0 {
++					temperature = <0x11170>;
++					hysteresis = <0x7d0>;
++					type = "passive";
++					phandle = <0x90>;
++				};
++
++				cpu_alert1 {
++					temperature = <0x124f8>;
++					hysteresis = <0x7d0>;
++					type = "passive";
++				};
++
++				cpu_crit {
++					temperature = <0x17318>;
++					hysteresis = <0x7d0>;
++					type = "critical";
++				};
++			};
++
++			cooling-maps {
++
++				map0 {
++					trip = <0x90>;
++					cooling-device = <0x0d 0xffffffff 0xffffffff 0x0e 0xffffffff 0xffffffff 0x0f 0xffffffff 0xffffffff 0x10 0xffffffff 0xffffffff>;
++				};
++			};
++		};
++
++		gpu-thermal {
++			polling-delay-passive = <0x14>;
++			polling-delay = <0x3e8>;
++			thermal-sensors = <0x8f 0x01>;
++
++			trips {
++
++				gpu-threshold {
++					temperature = <0x11170>;
++					hysteresis = <0x7d0>;
++					type = "passive";
++				};
++
++				gpu-target {
++					temperature = <0x124f8>;
++					hysteresis = <0x7d0>;
++					type = "passive";
++					phandle = <0x91>;
++				};
++
++				gpu-crit {
++					temperature = <0x17318>;
++					hysteresis = <0x7d0>;
++					type = "critical";
++				};
++			};
++
++			cooling-maps {
++
++				map0 {
++					trip = <0x91>;
++					cooling-device = <0x92 0xffffffff 0xffffffff>;
++				};
++			};
++		};
++	};
++
++	tsadc@fe710000 {
++		compatible = "rockchip,rk3568-tsadc";
++		reg = <0x00 0xfe710000 0x00 0x100>;
++		interrupts = <0x00 0x73 0x04>;
++		assigned-clocks = <0x12 0x110 0x12 0x111>;
++		assigned-clock-rates = <0x1036640 0xaae60>;
++		clocks = <0x12 0x111 0x12 0x10f>;
++		clock-names = "tsadc", "apb_pclk";
++		resets = <0x12 0x181 0x12 0x182 0x12 0x1d7>;
++		rockchip,grf = <0x1f>;
++		rockchip,hw-tshut-temp = <0x17318>;
++		pinctrl-names = "default", "sleep";
++		pinctrl-0 = <0x93>;
++		pinctrl-1 = <0x94>;
++		#thermal-sensor-cells = <0x01>;
++		status = "okay";
++		phandle = <0x8f>;
++	};
++
++	saradc@fe720000 {
++		compatible = "rockchip,rk3568-saradc", "rockchip,rk3399-saradc";
++		reg = <0x00 0xfe720000 0x00 0x100>;
++		interrupts = <0x00 0x5d 0x04>;
++		clocks = <0x12 0x113 0x12 0x112>;
++		clock-names = "saradc", "apb_pclk";
++		resets = <0x12 0x180>;
++		reset-names = "saradc-apb";
++		#io-channel-cells = <0x01>;
++		status = "okay";
++		vref-supply = <0x1c>;
++		phandle = <0xb2>;
++	};
++
++	pwm@fe6e0000 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfe6e0000 0x00 0x10>;
++		clocks = <0x12 0x15a 0x12 0x159>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x95>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	pwm@fe6e0010 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfe6e0010 0x00 0x10>;
++		clocks = <0x12 0x15a 0x12 0x159>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x96>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	pwm@fe6e0020 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfe6e0020 0x00 0x10>;
++		clocks = <0x12 0x15a 0x12 0x159>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x97>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	pwm@fe6e0030 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfe6e0030 0x00 0x10>;
++		clocks = <0x12 0x15a 0x12 0x159>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x98>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	pwm@fe6f0000 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfe6f0000 0x00 0x10>;
++		clocks = <0x12 0x15d 0x12 0x15c>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x99>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	pwm@fe6f0010 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfe6f0010 0x00 0x10>;
++		clocks = <0x12 0x15d 0x12 0x15c>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x9a>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	pwm@fe6f0020 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfe6f0020 0x00 0x10>;
++		clocks = <0x12 0x15d 0x12 0x15c>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x9b>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	pwm@fe6f0030 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfe6f0030 0x00 0x10>;
++		clocks = <0x12 0x15d 0x12 0x15c>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x9c>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	pwm@fe700000 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfe700000 0x00 0x10>;
++		clocks = <0x12 0x160 0x12 0x15f>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x9d>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	pwm@fe700010 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfe700010 0x00 0x10>;
++		clocks = <0x12 0x160 0x12 0x15f>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x9e>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	pwm@fe700020 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfe700020 0x00 0x10>;
++		clocks = <0x12 0x160 0x12 0x15f>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0x9f>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	pwm@fe700030 {
++		compatible = "rockchip,rk3568-pwm", "rockchip,rk3328-pwm";
++		reg = <0x00 0xfe700030 0x00 0x10>;
++		clocks = <0x12 0x160 0x12 0x15f>;
++		clock-names = "pwm", "pclk";
++		pinctrl-0 = <0xa0>;
++		pinctrl-names = "default";
++		#pwm-cells = <0x03>;
++		status = "disabled";
++	};
++
++	phy@fe830000 {
++		compatible = "rockchip,rk3568-naneng-combphy";
++		reg = <0x00 0xfe830000 0x00 0x100>;
++		clocks = <0x1e 0x22 0x12 0x17d 0x12 0x7f>;
++		clock-names = "ref", "apb", "pipe";
++		assigned-clocks = <0x1e 0x22>;
++		assigned-clock-rates = <0x5f5e100>;
++		resets = <0x12 0x1c7>;
++		reset-names = "phy";
++		rockchip,pipe-grf = <0xa1>;
++		rockchip,pipe-phy-grf = <0xa2>;
++		#phy-cells = <0x01>;
++		status = "okay";
++		phandle = <0x13>;
++	};
++
++	phy@fe840000 {
++		compatible = "rockchip,rk3568-naneng-combphy";
++		reg = <0x00 0xfe840000 0x00 0x100>;
++		clocks = <0x1e 0x25 0x12 0x17e 0x12 0x7f>;
++		clock-names = "ref", "apb", "pipe";
++		assigned-clocks = <0x1e 0x25>;
++		assigned-clock-rates = <0x5f5e100>;
++		resets = <0x12 0x1c9>;
++		reset-names = "phy";
++		rockchip,pipe-grf = <0xa1>;
++		rockchip,pipe-phy-grf = <0xa3>;
++		#phy-cells = <0x01>;
++		status = "okay";
++		pinctrl-0 = <0xa4>;
++		pinctrl-names = "default";
++		phandle = <0x15>;
++	};
++
++	phy@fe870000 {
++		compatible = "rockchip,rk3568-csi-dphy";
++		reg = <0x00 0xfe870000 0x00 0x10000>;
++		clocks = <0x12 0x179>;
++		clock-names = "pclk";
++		#phy-cells = <0x00>;
++		resets = <0x12 0x1ba>;
++		reset-names = "apb";
++		rockchip,grf = <0x1f>;
++		status = "disabled";
++	};
++
++	mipi-dphy@fe850000 {
++		compatible = "rockchip,rk3568-dsi-dphy";
++		reg = <0x00 0xfe850000 0x00 0x10000>;
++		clock-names = "ref", "pclk";
++		clocks = <0x1e 0x17 0x12 0x17a>;
++		#phy-cells = <0x00>;
++		power-domains = <0x14 0x09>;
++		reset-names = "apb";
++		resets = <0x12 0x1bb>;
++		status = "disabled";
++		phandle = <0x50>;
++	};
++
++	mipi-dphy@fe860000 {
++		compatible = "rockchip,rk3568-dsi-dphy";
++		reg = <0x00 0xfe860000 0x00 0x10000>;
++		clock-names = "ref", "pclk";
++		clocks = <0x1e 0x19 0x12 0x17b>;
++		#phy-cells = <0x00>;
++		power-domains = <0x14 0x09>;
++		reset-names = "apb";
++		resets = <0x12 0x1bc>;
++		status = "disabled";
++		phandle = <0x51>;
++	};
++
++	usb2phy@fe8a0000 {
++		compatible = "rockchip,rk3568-usb2phy";
++		reg = <0x00 0xfe8a0000 0x00 0x10000>;
++		clocks = <0x1e 0x13>;
++		clock-names = "phyclk";
++		clock-output-names = "clk_usbphy0_480m";
++		interrupts = <0x00 0x87 0x04>;
++		rockchip,usbgrf = <0xa5>;
++		#clock-cells = <0x00>;
++		status = "okay";
++		phandle = <0x17>;
++
++		host-port {
++			#phy-cells = <0x00>;
++			status = "okay";
++			phy-supply = <0xa6>;
++			phandle = <0x18>;
++		};
++
++		otg-port {
++			#phy-cells = <0x00>;
++			status = "okay";
++			phandle = <0x16>;
++		};
++	};
++
++	usb2phy@fe8b0000 {
++		compatible = "rockchip,rk3568-usb2phy";
++		reg = <0x00 0xfe8b0000 0x00 0x10000>;
++		clocks = <0x1e 0x15>;
++		clock-names = "phyclk";
++		clock-output-names = "clk_usbphy1_480m";
++		interrupts = <0x00 0x88 0x04>;
++		rockchip,usbgrf = <0xa7>;
++		#clock-cells = <0x00>;
++		status = "okay";
++
++		host-port {
++			#phy-cells = <0x00>;
++			status = "okay";
++			phy-supply = <0xa6>;
++			phandle = <0x1a>;
++		};
++
++		otg-port {
++			#phy-cells = <0x00>;
++			status = "okay";
++			phy-supply = <0xa6>;
++			phandle = <0x19>;
++		};
++	};
++
++	pinctrl {
++		compatible = "rockchip,rk3568-pinctrl";
++		rockchip,grf = <0x1f>;
++		rockchip,pmu = <0x55>;
++		#address-cells = <0x02>;
++		#size-cells = <0x02>;
++		ranges;
++		phandle = <0xa8>;
++
++		gpio@fdd60000 {
++			compatible = "rockchip,gpio-bank";
++			reg = <0x00 0xfdd60000 0x00 0x100>;
++			interrupts = <0x00 0x21 0x04>;
++			clocks = <0x1e 0x2e 0x1e 0x0c>;
++			gpio-controller;
++			gpio-ranges = <0xa8 0x00 0x00 0x20>;
++			#gpio-cells = <0x02>;
++			interrupt-controller;
++			#interrupt-cells = <0x02>;
++			phandle = <0xb7>;
++		};
++
++		gpio@fe740000 {
++			compatible = "rockchip,gpio-bank";
++			reg = <0x00 0xfe740000 0x00 0x100>;
++			interrupts = <0x00 0x22 0x04>;
++			clocks = <0x12 0x163 0x12 0x164>;
++			gpio-controller;
++			gpio-ranges = <0xa8 0x00 0x20 0x20>;
++			#gpio-cells = <0x02>;
++			interrupt-controller;
++			#interrupt-cells = <0x02>;
++		};
++
++		gpio@fe750000 {
++			compatible = "rockchip,gpio-bank";
++			reg = <0x00 0xfe750000 0x00 0x100>;
++			interrupts = <0x00 0x23 0x04>;
++			clocks = <0x12 0x165 0x12 0x166>;
++			gpio-controller;
++			gpio-ranges = <0xa8 0x00 0x40 0x20>;
++			#gpio-cells = <0x02>;
++			interrupt-controller;
++			#interrupt-cells = <0x02>;
++		};
++
++		gpio@fe760000 {
++			compatible = "rockchip,gpio-bank";
++			reg = <0x00 0xfe760000 0x00 0x100>;
++			interrupts = <0x00 0x24 0x04>;
++			clocks = <0x12 0x167 0x12 0x168>;
++			gpio-controller;
++			gpio-ranges = <0xa8 0x00 0x60 0x20>;
++			#gpio-cells = <0x02>;
++			interrupt-controller;
++			#interrupt-cells = <0x02>;
++			phandle = <0xb6>;
++		};
++
++		gpio@fe770000 {
++			compatible = "rockchip,gpio-bank";
++			reg = <0x00 0xfe770000 0x00 0x100>;
++			interrupts = <0x00 0x25 0x04>;
++			clocks = <0x12 0x169 0x12 0x16a>;
++			gpio-controller;
++			gpio-ranges = <0xa8 0x00 0x80 0x20>;
++			#gpio-cells = <0x02>;
++			interrupt-controller;
++			#interrupt-cells = <0x02>;
++			phandle = <0x4e>;
++		};
++
++		pcfg-pull-up {
++			bias-pull-up;
++			phandle = <0xab>;
++		};
++
++		pcfg-pull-none {
++			bias-disable;
++			phandle = <0xa9>;
++		};
++
++		pcfg-pull-none-drv-level-1 {
++			bias-disable;
++			drive-strength = <0x01>;
++			phandle = <0xad>;
++		};
++
++		pcfg-pull-none-drv-level-2 {
++			bias-disable;
++			drive-strength = <0x02>;
++			phandle = <0xac>;
++		};
++
++		pcfg-pull-none-drv-level-3 {
++			bias-disable;
++			drive-strength = <0x03>;
++			phandle = <0xb1>;
++		};
++
++		pcfg-pull-up-drv-level-1 {
++			bias-pull-up;
++			drive-strength = <0x01>;
++			phandle = <0xb0>;
++		};
++
++		pcfg-pull-up-drv-level-2 {
++			bias-pull-up;
++			drive-strength = <0x02>;
++			phandle = <0xaa>;
++		};
++
++		pcfg-pull-none-smt {
++			bias-disable;
++			input-schmitt-enable;
++			phandle = <0xae>;
++		};
++
++		pcfg-output-high {
++			output-high;
++			phandle = <0xaf>;
++		};
++
++		acodec {
++		};
++
++		audiopwm {
++		};
++
++		bt656 {
++		};
++
++		bt1120 {
++		};
++
++		cam {
++		};
++
++		can0 {
++		};
++
++		can1 {
++		};
++
++		can2 {
++		};
++
++		cif {
++		};
++
++		clk32k {
++
++			clk32k-out0 {
++				rockchip,pins = <0x00 0x08 0x02 0xa9>;
++				phandle = <0x11>;
++			};
++		};
++
++		cpu {
++		};
++
++		ebc {
++		};
++
++		edpdp {
++		};
++
++		emmc {
++
++			emmc-bus8 {
++				rockchip,pins = <0x01 0x0c 0x01 0xaa 0x01 0x0d 0x01 0xaa 0x01 0x0e 0x01 0xaa 0x01 0x0f 0x01 0xaa 0x01 0x10 0x01 0xaa 0x01 0x11 0x01 0xaa 0x01 0x12 0x01 0xaa 0x01 0x13 0x01 0xaa>;
++				phandle = <0x59>;
++			};
++
++			emmc-clk {
++				rockchip,pins = <0x01 0x15 0x01 0xaa>;
++				phandle = <0x5a>;
++			};
++
++			emmc-cmd {
++				rockchip,pins = <0x01 0x14 0x01 0xaa>;
++				phandle = <0x5b>;
++			};
++
++			emmc-datastrobe {
++				rockchip,pins = <0x01 0x16 0x01 0xa9>;
++				phandle = <0x5c>;
++			};
++		};
++
++		eth0 {
++		};
++
++		eth1 {
++		};
++
++		flash {
++		};
++
++		fspi {
++
++			fspi-pins {
++				rockchip,pins = <0x01 0x18 0x01 0xa9 0x01 0x1b 0x01 0xa9 0x01 0x19 0x01 0xa9 0x01 0x1a 0x01 0xa9 0x01 0x17 0x02 0xa9 0x01 0x1c 0x01 0xa9>;
++				phandle = <0x58>;
++			};
++		};
++
++		gmac0 {
++		};
++
++		gmac1 {
++
++			gmac1m1-miim {
++				rockchip,pins = <0x04 0x0e 0x03 0xa9 0x04 0x0f 0x03 0xa9>;
++				phandle = <0x47>;
++			};
++
++			gmac1m1-clkinout {
++				rockchip,pins = <0x04 0x11 0x03 0xa9>;
++				phandle = <0x4c>;
++			};
++
++			gmac1m1-rx-bus2 {
++				rockchip,pins = <0x04 0x07 0x03 0xa9 0x04 0x08 0x03 0xa9 0x04 0x09 0x03 0xa9>;
++				phandle = <0x49>;
++			};
++
++			gmac1m1-tx-bus2 {
++				rockchip,pins = <0x04 0x04 0x03 0xac 0x04 0x05 0x03 0xac 0x04 0x06 0x03 0xa9>;
++				phandle = <0x48>;
++			};
++
++			gmac1m1-rgmii-clk {
++				rockchip,pins = <0x04 0x03 0x03 0xa9 0x04 0x00 0x03 0xad>;
++				phandle = <0x4a>;
++			};
++
++			gmac1m1-rgmii-bus {
++				rockchip,pins = <0x04 0x01 0x03 0xa9 0x04 0x02 0x03 0xa9 0x03 0x1e 0x03 0xac 0x03 0x1f 0x03 0xac>;
++				phandle = <0x4b>;
++			};
++		};
++
++		gpu {
++		};
++
++		hdmitx {
++
++			hdmitxm0-cec {
++				rockchip,pins = <0x04 0x19 0x01 0xa9>;
++				phandle = <0x54>;
++			};
++
++			hdmitx-scl {
++				rockchip,pins = <0x04 0x17 0x01 0xa9>;
++				phandle = <0x52>;
++			};
++
++			hdmitx-sda {
++				rockchip,pins = <0x04 0x18 0x01 0xa9>;
++				phandle = <0x53>;
++			};
++		};
++
++		i2c0 {
++
++			i2c0-xfer {
++				rockchip,pins = <0x00 0x09 0x01 0xae 0x00 0x0a 0x01 0xae>;
++				phandle = <0x20>;
++			};
++		};
++
++		i2c1 {
++
++			i2c1-xfer {
++				rockchip,pins = <0x00 0x0b 0x01 0xae 0x00 0x0c 0x01 0xae>;
++				phandle = <0x75>;
++			};
++		};
++
++		i2c2 {
++
++			i2c2m0-xfer {
++				rockchip,pins = <0x00 0x0d 0x01 0xae 0x00 0x0e 0x01 0xae>;
++				phandle = <0x76>;
++			};
++		};
++
++		i2c3 {
++
++			i2c3m0-xfer {
++				rockchip,pins = <0x01 0x01 0x01 0xae 0x01 0x00 0x01 0xae>;
++				phandle = <0x77>;
++			};
++		};
++
++		i2c4 {
++
++			i2c4m0-xfer {
++				rockchip,pins = <0x04 0x0b 0x01 0xae 0x04 0x0a 0x01 0xae>;
++				phandle = <0x78>;
++			};
++		};
++
++		i2c5 {
++
++			i2c5m0-xfer {
++				rockchip,pins = <0x03 0x0b 0x04 0xae 0x03 0x0c 0x04 0xae>;
++				phandle = <0x79>;
++			};
++		};
++
++		i2s1 {
++
++			i2s1m0-lrckrx {
++				rockchip,pins = <0x01 0x06 0x01 0xa9>;
++				phandle = <0x61>;
++			};
++
++			i2s1m0-lrcktx {
++				rockchip,pins = <0x01 0x05 0x01 0xa9>;
++				phandle = <0x60>;
++			};
++
++			i2s1m0-sclkrx {
++				rockchip,pins = <0x01 0x04 0x01 0xa9>;
++				phandle = <0x5f>;
++			};
++
++			i2s1m0-sclktx {
++				rockchip,pins = <0x01 0x03 0x01 0xa9>;
++				phandle = <0x5e>;
++			};
++
++			i2s1m0-sdi0 {
++				rockchip,pins = <0x01 0x0b 0x01 0xa9>;
++				phandle = <0x62>;
++			};
++
++			i2s1m0-sdi1 {
++				rockchip,pins = <0x01 0x0a 0x02 0xa9>;
++				phandle = <0x63>;
++			};
++
++			i2s1m0-sdi2 {
++				rockchip,pins = <0x01 0x09 0x02 0xa9>;
++				phandle = <0x64>;
++			};
++
++			i2s1m0-sdi3 {
++				rockchip,pins = <0x01 0x08 0x02 0xa9>;
++				phandle = <0x65>;
++			};
++
++			i2s1m0-sdo0 {
++				rockchip,pins = <0x01 0x07 0x01 0xa9>;
++				phandle = <0x66>;
++			};
++
++			i2s1m0-sdo1 {
++				rockchip,pins = <0x01 0x08 0x01 0xa9>;
++				phandle = <0x67>;
++			};
++
++			i2s1m0-sdo2 {
++				rockchip,pins = <0x01 0x09 0x01 0xa9>;
++				phandle = <0x68>;
++			};
++
++			i2s1m0-sdo3 {
++				rockchip,pins = <0x01 0x0a 0x01 0xa9>;
++				phandle = <0x69>;
++			};
++		};
++
++		i2s2 {
++
++			i2s2m0-lrcktx {
++				rockchip,pins = <0x02 0x13 0x01 0xa9>;
++				phandle = <0x6b>;
++			};
++
++			i2s2m0-sclktx {
++				rockchip,pins = <0x02 0x12 0x01 0xa9>;
++				phandle = <0x6a>;
++			};
++
++			i2s2m0-sdi {
++				rockchip,pins = <0x02 0x15 0x01 0xa9>;
++				phandle = <0x6c>;
++			};
++
++			i2s2m0-sdo {
++				rockchip,pins = <0x02 0x14 0x01 0xa9>;
++				phandle = <0x6d>;
++			};
++		};
++
++		i2s3 {
++		};
++
++		isp {
++		};
++
++		jtag {
++		};
++
++		lcdc {
++		};
++
++		mcu {
++		};
++
++		npu {
++		};
++
++		pcie20 {
++		};
++
++		pcie30x1 {
++		};
++
++		pcie30x2 {
++		};
++
++		pdm {
++
++			pdmm0-clk {
++				rockchip,pins = <0x01 0x06 0x03 0xa9>;
++				phandle = <0x6e>;
++			};
++
++			pdmm0-clk1 {
++				rockchip,pins = <0x01 0x04 0x03 0xa9>;
++				phandle = <0x6f>;
++			};
++
++			pdmm0-sdi0 {
++				rockchip,pins = <0x01 0x0b 0x02 0xa9>;
++				phandle = <0x70>;
++			};
++
++			pdmm0-sdi1 {
++				rockchip,pins = <0x01 0x0a 0x03 0xa9>;
++				phandle = <0x71>;
++			};
++
++			pdmm0-sdi2 {
++				rockchip,pins = <0x01 0x09 0x03 0xa9>;
++				phandle = <0x72>;
++			};
++
++			pdmm0-sdi3 {
++				rockchip,pins = <0x01 0x08 0x03 0xa9>;
++				phandle = <0x73>;
++			};
++		};
++
++		pmic {
++		};
++
++		pmu {
++		};
++
++		pwm0 {
++
++			pwm0m0-pins {
++				rockchip,pins = <0x00 0x0f 0x01 0xa9>;
++				phandle = <0x23>;
++			};
++		};
++
++		pwm1 {
++
++			pwm1m0-pins {
++				rockchip,pins = <0x00 0x10 0x01 0xa9>;
++				phandle = <0x24>;
++			};
++		};
++
++		pwm2 {
++
++			pwm2m0-pins {
++				rockchip,pins = <0x00 0x11 0x01 0xa9>;
++				phandle = <0x25>;
++			};
++		};
++
++		pwm3 {
++
++			pwm3-pins {
++				rockchip,pins = <0x00 0x12 0x01 0xa9>;
++				phandle = <0x26>;
++			};
++		};
++
++		pwm4 {
++
++			pwm4-pins {
++				rockchip,pins = <0x00 0x13 0x01 0xa9>;
++				phandle = <0x95>;
++			};
++		};
++
++		pwm5 {
++
++			pwm5-pins {
++				rockchip,pins = <0x00 0x14 0x01 0xa9>;
++				phandle = <0x96>;
++			};
++		};
++
++		pwm6 {
++
++			pwm6-pins {
++				rockchip,pins = <0x00 0x15 0x01 0xa9>;
++				phandle = <0x97>;
++			};
++		};
++
++		pwm7 {
++
++			pwm7-pins {
++				rockchip,pins = <0x00 0x16 0x01 0xa9>;
++				phandle = <0x98>;
++			};
++		};
++
++		pwm8 {
++
++			pwm8m0-pins {
++				rockchip,pins = <0x03 0x09 0x05 0xa9>;
++				phandle = <0x99>;
++			};
++		};
++
++		pwm9 {
++
++			pwm9m0-pins {
++				rockchip,pins = <0x03 0x0a 0x05 0xa9>;
++				phandle = <0x9a>;
++			};
++		};
++
++		pwm10 {
++
++			pwm10m0-pins {
++				rockchip,pins = <0x03 0x0d 0x05 0xa9>;
++				phandle = <0x9b>;
++			};
++		};
++
++		pwm11 {
++
++			pwm11m0-pins {
++				rockchip,pins = <0x03 0x0e 0x05 0xa9>;
++				phandle = <0x9c>;
++			};
++		};
++
++		pwm12 {
++
++			pwm12m0-pins {
++				rockchip,pins = <0x03 0x0f 0x02 0xa9>;
++				phandle = <0x9d>;
++			};
++		};
++
++		pwm13 {
++
++			pwm13m0-pins {
++				rockchip,pins = <0x03 0x10 0x02 0xa9>;
++				phandle = <0x9e>;
++			};
++		};
++
++		pwm14 {
++
++			pwm14m0-pins {
++				rockchip,pins = <0x03 0x14 0x01 0xa9>;
++				phandle = <0x9f>;
++			};
++		};
++
++		pwm15 {
++
++			pwm15m0-pins {
++				rockchip,pins = <0x03 0x15 0x01 0xa9>;
++				phandle = <0xa0>;
++			};
++		};
++
++		refclk {
++		};
++
++		sata {
++
++			sata-pm-reset {
++				rockchip,pins = <0x00 0x06 0x00 0xaf>;
++				phandle = <0xa4>;
++			};
++		};
++
++		sata0 {
++		};
++
++		sata1 {
++		};
++
++		sata2 {
++		};
++
++		scr {
++		};
++
++		sdmmc0 {
++		};
++
++		sdmmc1 {
++		};
++
++		sdmmc2 {
++		};
++
++		spdif {
++
++			spdifm0-tx {
++				rockchip,pins = <0x01 0x04 0x04 0xa9>;
++				phandle = <0x74>;
++			};
++		};
++
++		spi0 {
++
++			spi0m0-pins {
++				rockchip,pins = <0x00 0x0d 0x02 0xa9 0x00 0x15 0x02 0xa9 0x00 0x0e 0x02 0xa9>;
++				phandle = <0x7c>;
++			};
++
++			spi0m0-cs0 {
++				rockchip,pins = <0x00 0x16 0x02 0xa9>;
++				phandle = <0x7a>;
++			};
++
++			spi0m0-cs1 {
++				rockchip,pins = <0x00 0x14 0x02 0xa9>;
++				phandle = <0x7b>;
++			};
++		};
++
++		spi1 {
++
++			spi1m0-pins {
++				rockchip,pins = <0x02 0x0d 0x03 0xa9 0x02 0x0e 0x03 0xa9 0x02 0x0f 0x04 0xa9>;
++				phandle = <0x7f>;
++			};
++
++			spi1m0-cs0 {
++				rockchip,pins = <0x02 0x10 0x04 0xa9>;
++				phandle = <0x7d>;
++			};
++
++			spi1m0-cs1 {
++				rockchip,pins = <0x02 0x16 0x03 0xa9>;
++				phandle = <0x7e>;
++			};
++		};
++
++		spi2 {
++
++			spi2m0-pins {
++				rockchip,pins = <0x02 0x11 0x04 0xa9 0x02 0x12 0x04 0xa9 0x02 0x13 0x04 0xa9>;
++				phandle = <0x82>;
++			};
++
++			spi2m0-cs0 {
++				rockchip,pins = <0x02 0x14 0x04 0xa9>;
++				phandle = <0x80>;
++			};
++
++			spi2m0-cs1 {
++				rockchip,pins = <0x02 0x15 0x04 0xa9>;
++				phandle = <0x81>;
++			};
++		};
++
++		spi3 {
++
++			spi3m0-pins {
++				rockchip,pins = <0x04 0x0b 0x04 0xa9 0x04 0x08 0x04 0xa9 0x04 0x0a 0x04 0xa9>;
++				phandle = <0x85>;
++			};
++
++			spi3m0-cs0 {
++				rockchip,pins = <0x04 0x06 0x04 0xa9>;
++				phandle = <0x83>;
++			};
++
++			spi3m0-cs1 {
++				rockchip,pins = <0x04 0x07 0x04 0xa9>;
++				phandle = <0x84>;
++			};
++		};
++
++		tsadc {
++
++			tsadc-shutorg {
++				rockchip,pins = <0x00 0x01 0x02 0xa9>;
++				phandle = <0x93>;
++			};
++
++			tsadc-pin {
++				rockchip,pins = <0x00 0x01 0x00 0xa9>;
++				phandle = <0x94>;
++			};
++		};
++
++		uart0 {
++
++			uart0-xfer {
++				rockchip,pins = <0x00 0x10 0x03 0xab 0x00 0x11 0x03 0xab>;
++				phandle = <0x22>;
++			};
++		};
++
++		uart1 {
++
++			uart1m0-xfer {
++				rockchip,pins = <0x02 0x0b 0x02 0xab 0x02 0x0c 0x02 0xab>;
++				phandle = <0x86>;
++			};
++		};
++
++		uart2 {
++
++			uart2m0-xfer {
++				rockchip,pins = <0x00 0x18 0x01 0xab 0x00 0x19 0x01 0xab>;
++				phandle = <0x87>;
++			};
++		};
++
++		uart3 {
++
++			uart3m0-xfer {
++				rockchip,pins = <0x01 0x00 0x02 0xab 0x01 0x01 0x02 0xab>;
++				phandle = <0x88>;
++			};
++		};
++
++		uart4 {
++
++			uart4m0-xfer {
++				rockchip,pins = <0x01 0x04 0x02 0xab 0x01 0x06 0x02 0xab>;
++				phandle = <0x89>;
++			};
++		};
++
++		uart5 {
++
++			uart5m1-xfer {
++				rockchip,pins = <0x03 0x13 0x04 0xab 0x03 0x12 0x04 0xab>;
++				phandle = <0x8a>;
++			};
++		};
++
++		uart6 {
++
++			uart6m0-xfer {
++				rockchip,pins = <0x02 0x03 0x03 0xab 0x02 0x04 0x03 0xab>;
++				phandle = <0x8b>;
++			};
++		};
++
++		uart7 {
++
++			uart7m1-xfer {
++				rockchip,pins = <0x03 0x15 0x04 0xab 0x03 0x14 0x04 0xab>;
++				phandle = <0x8c>;
++			};
++		};
++
++		uart8 {
++
++			uart8m0-xfer {
++				rockchip,pins = <0x02 0x16 0x02 0xab 0x02 0x15 0x03 0xab>;
++				phandle = <0x8d>;
++			};
++		};
++
++		uart9 {
++
++			uart9m0-xfer {
++				rockchip,pins = <0x02 0x07 0x03 0xab 0x02 0x08 0x03 0xab>;
++				phandle = <0x8e>;
++			};
++		};
++
++		vop {
++		};
++
++		spi0-hs {
++		};
++
++		spi1-hs {
++		};
++
++		spi2-hs {
++		};
++
++		spi3-hs {
++		};
++
++		gmac-txd-level3 {
++		};
++
++		gmac-txc-level2 {
++		};
++
++		gpio-leds {
++
++			red-led-pin {
++				rockchip,pins = <0x00 0x13 0x00 0xa9>;
++				phandle = <0xb3>;
++			};
++
++			blue-led-pin {
++				rockchip,pins = <0x03 0x0b 0x00 0xa9>;
++				phandle = <0xb4>;
++			};
++
++			green-led-pin {
++				rockchip,pins = <0x03 0x0c 0x00 0xa9>;
++				phandle = <0xb5>;
++			};
++		};
++
++		gmac {
++
++			eth-phy-reset-pin {
++				rockchip,pins = <0x04 0x12 0x00 0xab>;
++				phandle = <0x4d>;
++			};
++		};
++
++		usb {
++
++			vcc5v0-host-en {
++				rockchip,pins = <0x00 0x16 0x00 0xa9>;
++				phandle = <0xb9>;
++			};
++		};
++	};
++
++	chosen {
++		stdout-path = "serial2:1500000n8";
++	};
++
++	adc-keys {
++		compatible = "adc-keys";
++		io-channels = <0xb2 0x00>;
++		io-channel-names = "buttons";
++		keyup-threshold-microvolt = <0x1b7740>;
++		poll-interval = <0x64>;
++
++		button-vol-up {
++			label = "volume up";
++			linux,code = <0x73>;
++			press-threshold-microvolt = <0x6d6>;
++		};
++
++		button-vol-down {
++			label = "volume down";
++			linux,code = <0x72>;
++			press-threshold-microvolt = <0x48a1c>;
++		};
++	};
++
++	external-gmac1-clock {
++		compatible = "fixed-clock";
++		clock-frequency = <0x7735940>;
++		clock-output-names = "gmac1_clkin";
++		#clock-cells = <0x00>;
++		phandle = <0x45>;
++	};
++
++	gpio-leds {
++		compatible = "gpio-leds";
++		pinctrl-names = "default";
++		pinctrl-0 = <0xb3 0xb4 0xb5>;
++
++		led-0 {
++			color = <0x03>;
++			function = "status";
++			gpios = <0xb6 0x0b 0x01>;
++			default-state = "on";
++		};
++
++		led-1 {
++			color = <0x01>;
++			function = "status";
++			gpios = <0xb7 0x13 0x01>;
++		};
++
++		led-2 {
++			color = <0x02>;
++			function = "status";
++			gpios = <0xb6 0x0c 0x01>;
++		};
++	};
++
++	regulator-dc-12v {
++		compatible = "regulator-fixed";
++		regulator-name = "dc_12v";
++		regulator-always-on;
++		regulator-boot-on;
++		regulator-min-microvolt = <0xb71b00>;
++		regulator-max-microvolt = <0xb71b00>;
++		phandle = <0xb8>;
++	};
++
++	regulator-vcc3v3-sys {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc3v3_sys";
++		regulator-always-on;
++		regulator-boot-on;
++		regulator-min-microvolt = <0x325aa0>;
++		regulator-max-microvolt = <0x325aa0>;
++		vin-supply = <0xb8>;
++	};
++
++	regulator-vcc5v0-host {
++		compatible = "regulator-fixed";
++		enable-active-high;
++		gpios = <0xb7 0x16 0x00>;
++		pinctrl-0 = <0xb9>;
++		pinctrl-names = "default";
++		regulator-name = "vcc5v0_host";
++		regulator-always-on;
++		regulator-boot-on;
++		regulator-min-microvolt = <0x4c4b40>;
++		regulator-max-microvolt = <0x4c4b40>;
++		vin-supply = <0xba>;
++		phandle = <0xa6>;
++	};
++
++	regulator-vcc5v0-sys {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc5v0_sys";
++		regulator-always-on;
++		regulator-boot-on;
++		regulator-min-microvolt = <0x4c4b40>;
++		regulator-max-microvolt = <0x4c4b40>;
++		vin-supply = <0xb8>;
++		phandle = <0xba>;
++	};
++
++	regulator-vcc-1v8 {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc_1v8";
++		regulator-always-on;
++		regulator-boot-on;
++		regulator-min-microvolt = <0x1b7740>;
++		regulator-max-microvolt = <0x1b7740>;
++		vin-supply = <0xba>;
++		phandle = <0x1c>;
++	};
++
++	regulator-vcc-3v3 {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc_3v3";
++		regulator-always-on;
++		regulator-boot-on;
++		regulator-min-microvolt = <0x325aa0>;
++		regulator-max-microvolt = <0x325aa0>;
++		vin-supply = <0xba>;
++		phandle = <0x1b>;
++	};
++
++	regulator-vdd-cpu {
++		compatible = "pwm-regulator";
++		pwms = <0xbb 0x00 0x1388 0x01>;
++		pwm-supply = <0xba>;
++		regulator-name = "vdd_cpu";
++		regulator-always-on;
++		regulator-boot-on;
++		regulator-min-microvolt = "", "\f5";
++		regulator-max-microvolt = <0x124f80>;
++		regulator-settling-time-up-us = <0xfa>;
++		phandle = <0x05>;
++	};
++
++	regulator-vdd-fixed {
++		compatible = "regulator-fixed";
++		regulator-name = "vdd_fixed";
++		regulator-always-on;
++		regulator-boot-on;
++		regulator-min-microvolt = <0xe7ef0>;
++		regulator-max-microvolt = <0xe7ef0>;
++		vin-supply = <0xba>;
++		phandle = <0x40>;
++	};
++
++	vdd-logic {
++		compatible = "pwm-regulator";
++		pwms = <0xbc 0x00 0x1388 0x01>;
++		pwm-supply = <0xba>;
++		regulator-name = "vdd_logic";
++		regulator-always-on;
++		regulator-boot-on;
++		regulator-min-microvolt = "", "\f5";
++		regulator-max-microvolt = <0x10c8e0>;
++		regulator-settling-time-up-us = <0xfa>;
++		phandle = <0xc2>;
++	};
++
++	rockchip-system-monitor {
++		compatible = "rockchip,system-monitor";
++		rockchip,thermal-zone = "cpu-thermal";
++		status = "disabled";
++	};
++
++	sram@fdcc0000 {
++		compatible = "mmio-sram";
++		reg = <0x00 0xfdcc0000 0x00 0xb000>;
++		#address-cells = <0x01>;
++		#size-cells = <0x01>;
++		ranges = <0x00 0x00 0xfdcc0000 0xb000>;
++
++		rkvdec-sram@0 {
++			reg = <0x00 0xb000>;
++			phandle = <0xc5>;
++		};
++	};
++
++	mpp-srv {
++		compatible = "rockchip,mpp-service";
++		rockchip,taskqueue-count = <0x06>;
++		rockchip,resetgroup-count = <0x06>;
++		status = "okay";
++		phandle = <0xbd>;
++	};
++
++	vdpu@fdea0400 {
++		compatible = "rockchip,vpu-decoder-v2";
++		reg = <0x00 0xfdea0400 0x00 0x400>;
++		interrupts = <0x00 0x8b 0x04>;
++		interrupt-names = "irq_dec";
++		clocks = <0x12 0xee 0x12 0xef>;
++		clock-names = "aclk_vcodec", "hclk_vcodec";
++		resets = <0x12 0x11a 0x12 0x11b>;
++		reset-names = "video_a", "video_h";
++		iommus = <0x41>;
++		power-domains = <0x14 0x0b>;
++		rockchip,srv = <0xbd>;
++		rockchip,taskqueue-node = <0x00>;
++		rockchip,resetgroup-node = <0x00>;
++		status = "okay";
++	};
++
++	rk_rga@fdeb0000 {
++		compatible = "rockchip,rga2";
++		reg = <0x00 0xfdeb0000 0x00 0x1000>;
++		interrupts = <0x00 0x5a 0x04>;
++		clocks = <0x12 0xf3 0x12 0xf4 0x12 0xf5>;
++		clock-names = "aclk_rga", "hclk_rga", "clk_rga";
++		power-domains = <0x14 0x0a>;
++		status = "okay";
++	};
++
++	jpegd@fded0000 {
++		compatible = "rockchip,rkv-jpeg-decoder-v1";
++		reg = <0x00 0xfded0000 0x00 0x400>;
++		interrupts = <0x00 0x3e 0x04>;
++		clocks = <0x12 0xfb 0x12 0xfc>;
++		clock-names = "aclk_vcodec", "hclk_vcodec";
++		rockchip,disable-auto-freq;
++		resets = <0x12 0x12c 0x12 0x12d>;
++		reset-names = "video_a", "video_h";
++		iommus = <0xbe>;
++		rockchip,srv = <0xbd>;
++		rockchip,taskqueue-node = <0x01>;
++		rockchip,resetgroup-node = <0x01>;
++		power-domains = <0x14 0x0a>;
++		status = "okay";
++	};
++
++	iommu@fded0480 {
++		compatible = "rockchip,rk3568-iommu", "rockchip,iommu-v2";
++		reg = <0x00 0xfded0480 0x00 0x40>;
++		interrupts = <0x00 0x3d 0x04>;
++		interrupt-names = "jpegd_mmu";
++		clock-names = "aclk", "iface";
++		clocks = <0x12 0xfb 0x12 0xfc>;
++		power-domains = <0x14 0x0a>;
++		#iommu-cells = <0x00>;
++		status = "okay";
++		phandle = <0xbe>;
++	};
++
++	vepu@fdee0000 {
++		compatible = "rockchip,vpu-encoder-v2";
++		reg = <0x00 0xfdee0000 0x00 0x400>;
++		interrupts = <0x00 0x40 0x04>;
++		clocks = <0x12 0xfd 0x12 0xfe>;
++		clock-names = "aclk_vcodec", "hclk_vcodec";
++		rockchip,disable-auto-freq;
++		resets = <0x12 0x12e 0x12 0x12f>;
++		reset-names = "video_a", "video_h";
++		iommus = <0xbf>;
++		rockchip,srv = <0xbd>;
++		rockchip,taskqueue-node = <0x02>;
++		rockchip,resetgroup-node = <0x02>;
++		power-domains = <0x14 0x0a>;
++		status = "okay";
++	};
++
++	iep@fdef0000 {
++		compatible = "rockchip,iep-v2";
++		reg = <0x00 0xfdef0000 0x00 0x500>;
++		interrupts = <0x00 0x38 0x04>;
++		clocks = <0x12 0xf6 0x12 0xf7 0x12 0xf8>;
++		clock-names = "aclk", "hclk", "sclk";
++		resets = <0x12 0x127 0x12 0x128 0x12 0x129>;
++		reset-names = "rst_a", "rst_h", "rst_s";
++		power-domains = <0x14 0x0a>;
++		rockchip,srv = <0xbd>;
++		rockchip,taskqueue-node = <0x05>;
++		rockchip,resetgroup-node = <0x05>;
++		iommus = <0xc0>;
++		status = "okay";
++	};
++
++	iommu@fdef0800 {
++		compatible = "rockchip,rk3568-iommu", "rockchip,iommu-v2";
++		reg = <0x00 0xfdef0800 0x00 0x100>;
++		interrupts = <0x00 0x38 0x04>;
++		interrupt-names = "iep_mmu";
++		clocks = <0x12 0xf6 0x12 0xf7>;
++		clock-names = "aclk", "iface";
++		#iommu-cells = <0x00>;
++		power-domains = <0x14 0x0a>;
++		status = "okay";
++		phandle = <0xc0>;
++	};
++
++	rkvenc@fdf40000 {
++		compatible = "rockchip,rkv-encoder-v1";
++		reg = <0x00 0xfdf40000 0x00 0x400>;
++		interrupts = <0x00 0x8c 0x04>;
++		interrupt-names = "irq_enc";
++		clocks = <0x12 0x103 0x12 0x104 0x12 0x105>;
++		clock-names = "aclk_vcodec", "hclk_vcodec", "clk_core";
++		rockchip,normal-rates = <0x11b3dc40 0x00 0x11b3dc40>;
++		resets = <0x12 0x133 0x12 0x134 0x12 0x135>;
++		reset-names = "video_a", "video_h", "video_core";
++		assigned-clocks = <0x12 0x103 0x12 0x105>;
++		assigned-clock-rates = <0x11b3dc40 0x11b3dc40>;
++		iommus = <0xc1>;
++		node-name = "rkvenc";
++		rockchip,srv = <0xbd>;
++		rockchip,taskqueue-node = <0x03>;
++		rockchip,resetgroup-node = <0x03>;
++		power-domains = <0x14 0x0e>;
++		status = "okay";
++		venc-supply = <0xc2>;
++	};
++
++	rkvenc-opp-table {
++		compatible = "operating-points-v2";
++		nvmem-cells = <0xc3>;
++		nvmem-cell-names = "pvtm";
++		rockchip,pvtm-voltage-sel = <0x00 0x14820 0x00 0x14821 0x16378 0x01 0x16379 0x186a0 0x02>;
++		rockchip,pvtm-ch = <0x00 0x05>;
++
++		opp-297000000 {
++			opp-hz = <0x00 0x11b3dc40>;
++			opp-microvolt = <0xdbba0>;
++			opp-microvolt-L0 = <0xdbba0>;
++			opp-microvolt-L1 = <0xd59f8>;
++			opp-microvolt-L2 = <0xd59f8>;
++		};
++
++		opp-400000000 {
++			opp-hz = <0x00 0x17d78400>;
++			opp-microvolt = <0xe7ef0>;
++			opp-microvolt-L0 = <0xe7ef0>;
++			opp-microvolt-L1 = <0xe1d48>;
++			opp-microvolt-L2 = <0xdbba0>;
++		};
++	};
++
++	iommu@fdf40f00 {
++		compatible = "rockchip,rk3568-iommu", "rockchip,iommu-v2";
++		reg = <0x00 0xfdf40f00 0x00 0x40 0x00 0xfdf40f40 0x00 0x40>;
++		interrupts = <0x00 0x8d 0x04 0x00 0x8e 0x04>;
++		interrupt-names = "rkvenc_mmu0", "rkvenc_mmu1";
++		clocks = <0x12 0x103 0x12 0x104>;
++		clock-names = "aclk", "iface";
++		rockchip,disable-mmu-reset;
++		rockchip,enable-cmd-retry;
++		#iommu-cells = <0x00>;
++		power-domains = <0x14 0x0e>;
++		status = "okay";
++		phandle = <0xc1>;
++	};
++
++	rkvdec@fdf80200 {
++		compatible = "rockchip,rkv-decoder-rk3568", "rockchip,rkv-decoder-v2";
++		reg = <0x00 0xfdf80200 0x00 0x400 0x00 0xfdf80100 0x00 0x100>;
++		reg-names = "regs", "link";
++		interrupts = <0x00 0x5b 0x04>;
++		interrupt-names = "irq_dec";
++		clocks = <0x12 0x108 0x12 0x109 0x12 0x10a 0x12 0x10b 0x12 0x10c>;
++		clock-names = "aclk_vcodec", "hclk_vcodec", "clk_cabac", "clk_core", "clk_hevc_cabac";
++		rockchip,normal-rates = <0x11b3dc40 0x00 0x11b3dc40 0x11b3dc40 0x23c34600>;
++		rockchip,advanced-rates = <0x179a7b00 0x00 0x179a7b00 0x179a7b00 0x23c34600>;
++		rockchip,default-max-load = <0x1fe000>;
++		resets = <0x12 0x142 0x12 0x143 0x12 0x144 0x12 0x145 0x12 0x146>;
++		assigned-clocks = <0x12 0x108 0x12 0x10a 0x12 0x10b 0x12 0x10c>;
++		assigned-clock-rates = <0x179a7b00 0x179a7b00 0x179a7b00 0x23c34600>;
++		reset-names = "video_a", "video_h", "video_cabac", "video_core", "video_hevc_cabac";
++		power-domains = <0x14 0x0d>;
++		vdec-supply = <0xc2>;
++		iommus = <0xc4>;
++		rockchip,srv = <0xbd>;
++		rockchip,taskqueue-node = <0x04>;
++		rockchip,resetgroup-node = <0x04>;
++		rockchip,sram = <0xc5>;
++		rockchip,rcb-iova = <0x10000000 0x10000>;
++		rockchip,rcb-min-width = <0x200>;
++		rockchip,task-capacity = <0x10>;
++		status = "okay";
++		rockchip,disable-auto-freq;
++	};
++
++	rkvdec-opp-table {
++		compatible = "operating-points-v2";
++		nvmem-cells = <0xc6 0xc3>;
++		nvmem-cell-names = "leakage", "pvtm";
++		rockchip,leakage-voltage-sel = <0x01 0x50 0x00 0x51 0xfe 0x01>;
++		rockchip,pvtm-voltage-sel = <0x00 0x14820 0x00 0x14821 0x186a0 0x01>;
++		rockchip,pvtm-ch = <0x00 0x05>;
++
++		opp-297000000 {
++			opp-hz = <0x00 0x11b3dc40>;
++			opp-microvolt = <0xdbba0>;
++			opp-microvolt-L0 = <0xdbba0>;
++			opp-microvolt-L1 = <0xd59f8>;
++		};
++
++		opp-400000000 {
++			opp-hz = <0x00 0x17d78400>;
++			opp-microvolt = <0xdbba0>;
++		};
++	};
++
++	iommu@fdf80800 {
++		compatible = "rockchip,rk3568-iommu", "rockchip,iommu-v2";
++		reg = <0x00 0xfdf80800 0x00 0x40 0x00 0xfdf80840 0x00 0x40>;
++		interrupts = <0x00 0x5c 0x04>;
++		interrupt-names = "rkvdec_mmu";
++		clocks = <0x12 0x108 0x12 0x109>;
++		clock-names = "aclk", "iface";
++		power-domains = <0x14 0x0d>;
++		#iommu-cells = <0x00>;
++		status = "okay";
++		phandle = <0xc4>;
++	};
++
++	npu@fde40000 {
++		compatible = "rockchip,rk3568-rknpu", "rockchip,rknpu";
++		reg = <0x00 0xfde40000 0x00 0x10000>;
++		interrupts = <0x00 0x97 0x04>;
++		clocks = <0x02 0x02 0x12 0x23 0x12 0x28 0x12 0x29>;
++		clock-names = "scmi_clk", "clk", "aclk", "hclk";
++		assigned-clocks = <0x12 0x23>;
++		assigned-clock-rates = <0x23c34600>;
++		resets = <0x12 0x2b 0x12 0x2c>;
++		reset-names = "srst_a", "srst_h";
++		power-domains = <0x14 0x06>;
++		operating-points-v2 = <0xc7>;
++		iommus = <0xc8>;
++		status = "disabled";
++		rknpu-supply = <0x40>;
++	};
++
++	npu-opp-table {
++		compatible = "operating-points-v2";
++		mbist-vmin = <0xc96a8 0xdbba0 0xe7ef0>;
++		nvmem-cells = <0xc9 0xc3 0xca 0xcb 0xcc 0xcd>;
++		nvmem-cell-names = "leakage", "pvtm", "mbist-vmin", "opp-info", "specification_serial_number", "remark_spec_serial_number";
++		rockchip,supported-hw;
++		rockchip,max-volt = <0xf4240>;
++		rockchip,temp-hysteresis = <0x1388>;
++		rockchip,low-temp = <0x00>;
++		rockchip,low-temp-adjust-volt = <0x00 0x3e8 0xc350>;
++		rockchip,pvtm-voltage-sel = <0x00 0x14820 0x00 0x14821 0x153d8 0x01 0x153d9 0x16378 0x02 0x16379 0x186a0 0x03>;
++		rockchip,pvtm-ch = <0x00 0x05>;
++		rockchip,init-freq = <0xdbba0>;
++		phandle = <0xc7>;
++
++		opp-200000000 {
++			opp-supported-hw = <0xfb 0xffff>;
++			opp-hz = <0x00 0xbebc200>;
++			opp-microvolt = <0xcf850 0xcf850 0xf4240>;
++		};
++
++		opp-300000000 {
++			opp-supported-hw = <0xfb 0xffff>;
++			opp-hz = <0x00 0x11b3dc40>;
++			opp-microvolt = <0xcf850 0xcf850 0xf4240>;
++		};
++
++		opp-400000000 {
++			opp-supported-hw = <0xfb 0xffff>;
++			opp-hz = <0x00 0x17d78400>;
++			opp-microvolt = <0xcf850 0xcf850 0xf4240>;
++		};
++
++		opp-600000000 {
++			opp-supported-hw = <0xfb 0xffff>;
++			opp-hz = <0x00 0x23c34600>;
++			opp-microvolt = <0xcf850 0xcf850 0xf4240>;
++		};
++
++		opp-700000000 {
++			opp-supported-hw = <0xfb 0xffff>;
++			opp-hz = <0x00 0x29b92700>;
++			opp-microvolt = <0xd59f8 0xd59f8 0xf4240>;
++			opp-microvolt-L0 = <0xd59f8 0xd59f8 0xf4240>;
++			opp-microvolt-L1 = <0xcf850 0xcf850 0xf4240>;
++			opp-microvolt-L2 = <0xcf850 0xcf850 0xf4240>;
++			opp-microvolt-L3 = <0xcf850 0xcf850 0xf4240>;
++		};
++
++		opp-800000000 {
++			opp-supported-hw = <0xfb 0xffff>;
++			opp-hz = <0x00 0x2faf0800>;
++			opp-microvolt = <0xe1d48 0xe1d48 0xf4240>;
++			opp-microvolt-L0 = <0xe1d48 0xe1d48 0xf4240>;
++			opp-microvolt-L1 = <0xdbba0 0xdbba0 0xf4240>;
++			opp-microvolt-L2 = <0xd59f8 0xd59f8 0xf4240>;
++			opp-microvolt-L3 = <0xd59f8 0xd59f8 0xf4240>;
++		};
++
++		opp-900000000 {
++			opp-supported-hw = <0xf9 0xffff>;
++			opp-hz = <0x00 0x35a4e900>;
++			opp-microvolt = <0xee098 0xee098 0xf4240>;
++			opp-microvolt-L0 = <0xee098 0xee098 0xf4240>;
++			opp-microvolt-L1 = <0xe7ef0 0xe7ef0 0xf4240>;
++			opp-microvolt-L2 = <0xe1d48 0xe1d48 0xf4240>;
++			opp-microvolt-L3 = <0xdbba0 0xdbba0 0xf4240>;
++		};
++
++		opp-1000000000 {
++			opp-supported-hw = <0xf9 0xffff>;
++			opp-hz = <0x00 0x3b9aca00>;
++			opp-microvolt = <0xf4240 0xf4240 0xf4240>;
++			opp-microvolt-L0 = <0xf4240 0xf4240 0xf4240>;
++			opp-microvolt-L1 = <0xee098 0xee098 0xf4240>;
++			opp-microvolt-L2 = <0xe7ef0 0xe7ef0 0xf4240>;
++			opp-microvolt-L3 = <0xe1d48 0xe1d48 0xf4240>;
++			status = "disabled";
++		};
++	};
++
++	bus-npu {
++		compatible = "rockchip,rk3568-bus";
++		rockchip,busfreq-policy = "clkfreq";
++		clocks = <0x02 0x02>;
++		clock-names = "bus";
++		operating-points-v2 = <0xce>;
++		status = "disabled";
++		bus-supply = <0xc2>;
++		pvtm-supply = <0x05>;
++	};
++
++	bus-npu-opp-table {
++		compatible = "operating-points-v2";
++		opp-shared;
++		nvmem-cells = <0xc3>;
++		nvmem-cell-names = "pvtm";
++		rockchip,pvtm-voltage-sel = <0x00 0x14820 0x00 0x14821 0x16378 0x01 0x16379 0x186a0 0x02>;
++		rockchip,pvtm-ch = <0x00 0x05>;
++		phandle = <0xce>;
++
++		opp-700000000 {
++			opp-hz = <0x00 0x29b92700>;
++			opp-microvolt = <0xdbba0>;
++			opp-microvolt-L0 = <0xdbba0>;
++			opp-microvolt-L1 = <0xd59f8>;
++			opp-microvolt-L2 = <0xd59f8>;
++		};
++
++		opp-900000000 {
++			opp-hz = <0x00 0x35a4e900>;
++			opp-microvolt = <0xdbba0>;
++		};
++
++		opp-1000000000 {
++			opp-hz = <0x00 0x3b9aca00>;
++			opp-microvolt = <0xe7ef0>;
++			opp-microvolt-L0 = <0xe7ef0>;
++			opp-microvolt-L1 = <0xe1d48>;
++			opp-microvolt-L2 = <0xdbba0>;
++		};
++	};
++
++	iommu@fde4b000 {
++		compatible = "rockchip,rk3568-iommu", "rockchip,iommu-v2";
++		reg = <0x00 0xfde4b000 0x00 0x40>;
++		interrupts = <0x00 0x97 0x04>;
++		interrupt-names = "rknpu_mmu";
++		clocks = <0x12 0x28 0x12 0x29>;
++		clock-names = "aclk", "iface";
++		power-domains = <0x14 0x06>;
++		#iommu-cells = <0x00>;
++		status = "disabled";
++		phandle = <0xc8>;
++	};
++
++	crypto@fe380000 {
++		compatible = "rockchip,rk3568-crypto";
++		reg = <0x00 0xfe380000 0x00 0x4000>;
++		interrupts = <0x00 0x04 0x04>;
++		clocks = <0x12 0x6a 0x12 0x6b 0x12 0x6c 0x12 0x6d>;
++		clock-names = "aclk", "hclk", "sclk", "apb_pclk";
++		assigned-clocks = <0x12 0x6c>;
++		assigned-clock-rates = <0xbebc200>;
++		resets = <0x12 0x69>;
++		reset-names = "crypto-rst";
++		status = "okay";
++	};
++};

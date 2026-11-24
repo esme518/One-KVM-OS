@@ -15,14 +15,12 @@ import uuid
 
 import loop_devices
 from original_resources import materialize
-from root_initramfs import qemu_for_arch
+from root_initramfs import guest_run, qemu_for_arch
 from stage_files import configure_luci
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'make-openwrt/openwrt-files/common-files/usr/lib'))
 from one_kvm_boot import validate_initramfs
-sys.path.insert(0, str(ROOT / 'tests'))
-from verify_image import guest_run
 MIB = 1024 * 1024
 REPLACED = {'PARTITION:boot:sparse', 'PARTITION:rootfs:sparse'}
 

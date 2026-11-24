@@ -12,7 +12,7 @@ import tempfile
 import copy
 from original_resources import materialize, sunxi_kernel_lock
 
-from board_profiles import load_board
+from board_profiles import kernel_source, load_board
 from rockchip_image import verify_seeve_dtb
 
 def digest(path):
@@ -48,6 +48,12 @@ def export(source, deb, output, board_name="n1", reference_dir=None):
     board = load_board(board_name)
     arch = board["kernel_arch"]
     seeve = board['id'] == 'seeve-rk3399'
+    oect = board['id'] == 'oec-turbo'
+    locked_source = kernel_source(board)
+    if locked_source:
+        commit = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip()
+        if commit != locked_source['commit']:
+            raise ValueError('kernel source checkout does not match the board lock')
     release = board['kernel_version'] + board['kernel_localversion']
     if (source / 'include/config/kernel.release').read_text().strip() != release:
         raise ValueError('kernel release does not match board profile')
@@ -63,7 +69,8 @@ def export(source, deb, output, board_name="n1", reference_dir=None):
     elif board['platform'] == 'rockchip':
         boot_drivers = ('USB_DWC3', 'USB_XHCI_HCD', 'USB_XHCI_PLATFORM',
                         'USB_EHCI_HCD_PLATFORM', 'PHY_ROCKCHIP_INNO_USB2',
-                        'MMC_SDHCI_OF_ARASAN')
+                        'MMC_SDHCI_OF_DWCMSHC' if oect else 'MMC_SDHCI_OF_ARASAN',
+                        'DWMAC_ROCKCHIP', 'ROCKCHIP_MPP_SERVICE')
     elif arch == 'arm':
         boot_drivers = ('USB_DWC2', 'PHY_MESON8B_USB2')
     else:
@@ -114,8 +121,11 @@ def export(source, deb, output, board_name="n1", reference_dir=None):
         subprocess.run(['mkimage', '-A', arch, '-O', 'linux', '-T', 'ramdisk',
                         '-C', 'gzip', '-n', 'One-KVM kernel placeholder',
                         '-d', str(ramdisk), str(boot / ('uInitrd-' + release))], check=True)
-        for path in (source / 'arch' / arch / 'boot/dts' / board.get('kernel_dtb_directory', 'amlogic')).glob('*.dtb'):
-            if not seeve or path.name == board['dtb']:
+        dtb_directory = source / 'arch' / arch / 'boot/dts' / board.get('kernel_dtb_directory', 'amlogic')
+        if board['platform'] == 'rockchip':
+            shutil.copyfile(dtb_directory / board.get('kernel_dtb', board['dtb']), dtbs / board['dtb'])
+        else:
+            for path in dtb_directory.glob('*.dtb'):
                 shutil.copyfile(path, dtbs / path.name)
         if board['platform'] == 'allwinner':
             overlays = source / 'arch/arm/boot/dts/allwinner/overlay'
@@ -171,6 +181,14 @@ def export(source, deb, output, board_name="n1", reference_dir=None):
             gadget = '/usb@fe800000/usb@fe800000'
             subprocess.run(['fdtput', '-t', 's', str(dtb), gadget, 'dr_mode', 'peripheral'], check=True)
             dtb_changes.append({'node': gadget, 'property': 'dr_mode', 'value': 'peripheral'})
+        if oect:
+            compatible = subprocess.check_output(['fdtget', '-t', 's', str(dtb), '/', 'compatible'], text=True)
+            if board['compatible'] not in compatible.split():
+                raise ValueError('OECT DTB does not match the board profile')
+            for node, mode in (('/usb@fcc00000', 'peripheral'), ('/usb@fd000000', 'host')):
+                actual = subprocess.check_output(['fdtget', '-t', 's', str(dtb), node, 'dr_mode'], text=True).strip()
+                if actual != mode:
+                    raise ValueError(f'OECT USB controller {node} must be {mode}')
         modules = extracted / 'lib/modules'
         module_tree = modules / release
         for name in ('build', 'source'):
@@ -184,6 +202,8 @@ def export(source, deb, output, board_name="n1", reference_dir=None):
                   'board_dtb': {'name': board['dtb'], 'source_sha256': original_dtb_sha256,
                                 'sha256': digest(dtb), 'changes': dtb_changes},
                   'archives': {}}
+        if locked_source:
+            result['kernel_source'] = locked_source
         if board['platform'] == 'allwinner':
             from sunxi_image import export_reference
             if reference_dir is None:
@@ -193,11 +213,6 @@ def export(source, deb, output, board_name="n1", reference_dir=None):
             result['armbian_source'] = json.loads(provenance.read_text())
             if result['armbian_source']['lock'] != sunxi_kernel_lock():
                 raise ValueError('Kernel Armbian source provenance differs from the board lock')
-        if seeve:
-            if reference_dir is None:
-                raise ValueError('Seeve export requires --reference-dir with the loader and Wi-Fi firmware')
-            from rockchip_image import export_seeve_reference
-            result['seeve_reference'] = export_seeve_reference(reference_dir, output, board)
         for kind, directory, name in (
                 ('boot', boot, f'boot-{release}.tar.gz'),
                 ('dtb', dtbs, f'dtb-{board["platform"]}-{release}.tar.gz'),
@@ -217,7 +232,6 @@ def export(source, deb, output, board_name="n1", reference_dir=None):
             item['path'] = Path(item['path']).name
         (output / 'export.json').write_text(json.dumps(portable, indent=2) + '\n')
         checksum_items = list(result['archives'].values())
-        checksum_items.extend(result.get('seeve_reference', {}).values())
         if 'armbian_reference' in result:
             checksum_items.extend(result['armbian_reference'][key] for key in ('prefix', 'assets'))
         (output / 'sha256sums').write_text(''.join(
@@ -232,6 +246,5 @@ if __name__ == '__main__':
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--deb', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--reference-dir', type=Path, help='board reference directory containing original boot resources')
     args = parser.parse_args()
-    print(json.dumps(export(args.source.resolve(), args.deb.resolve(), args.output.resolve(), args.board, args.reference_dir), indent=2))
+    print(json.dumps(export(args.source.resolve(), args.deb.resolve(), args.output.resolve(), args.board), indent=2))

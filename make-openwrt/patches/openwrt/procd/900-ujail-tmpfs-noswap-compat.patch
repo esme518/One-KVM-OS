@@ -1,0 +1,19 @@
+--- a/jail/fs.c
++++ b/jail/fs.c
+@@ -622,6 +622,16 @@
+ 	const char *hack_fstype = ((!filesystemtype || strcmp(filesystemtype, "cgroup"))?filesystemtype:"cgroup2");
+ 	if (mount(source?:(is_bind?new:NULL), new, hack_fstype?:"none", mountflags, mount_data)) {
+ 		int mount_errno = errno;
++
++		/* Older kernels reject the automatically added tmpfs option.
++		 * Preserve explicit noswap requests and all security mount flags. */
++		if (mount_data == tmpfs_data && mount_errno == EINVAL) {
++			if (!mount(source?:(is_bind?new:NULL), new, hack_fstype?:"none",
++				   mountflags, optstr))
++				goto mount_ok;
++			mount_errno = errno;
++			mount_data = optstr;
++		}
+ 
+ 		if ((mountflags & MS_REMOUNT) && mount_errno == EPERM) {
+ 			/* Not a heuristic: re-read the kernel-enforced flags from

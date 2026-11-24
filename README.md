@@ -1,6 +1,6 @@
 # One-KVM OS
 
-基于 [ophub OpenWrt](https://github.com/ophub/amlogic-s9xxx-openwrt) 的目录和平台资源，原生运行 [One-KVM](https://github.com/mofeng-git/One-KVM)，使用 LuCI / Argon 管理系统。构建和槽位升级支持斐讯 N1、OneCloud（玩客云 S805）和 OneCloud Pro（S912）。初代 Orange Pi Zero（H2+）支持 SD 卡构建及双根分区升级，用户已确认基础使用正常；完整应用功能和升级仍需上板复验，步骤见 [Orange Pi Zero](documents/orangepi-zero.md)。
+基于 ophub OpenWrt 的平台资源，原生运行 One-KVM，使用 LuCI / Argon 管理系统。支持构建斐讯 N1、OneCloud（玩客云 S805）、OneCloud Pro（S912）、初代 Orange Pi Zero（H2+）、OEC Turbo（RK3566）、Seeve（RK3399）和 x86_64 虚拟机镜像。[ophub OpenWrt](https://github.com/ophub/amlogic-s9xxx-openwrt) · [One-KVM](https://github.com/mofeng-git/One-KVM)
 
 ## 使用
 
@@ -38,30 +38,29 @@ One-KVM 在本系统通过 UCI 和 ubus/netifd 管理 USB 有线网络桥接。�
 
 本项目生成搭载 One-KVM 的 OpenWrt 固件。板级引导文件和补丁从 [resources/](resources/README.md) 校验读取，展开缓存位于 `work/` 或 `ONE_KVM_RESOURCE_CACHE`。
 
-OpenWrt 源码、feeds 和平台资源使用 `config/upstreams.lock.json` 的固定提交。One-KVM 应用代码在独立的 `../One-KVM` 项目维护，本项目不叠加应用补丁；特定板子的硬件适配可在本项目保留。媒体依赖版本沿用 One-KVM ARM64 构建输入，锁定在 `config/native-dependencies.lock.json`，使用 OpenWrt musl 工具链；FFmpeg 使用固定的 `ffmpeg-rockchip` 提交，N1 通过 V4L2 M2M 使用硬件编码。
+构建自动从 GitHub 拉取 One-KVM 应用代码，默认使用公开 `dev` 分支上的锁定提交。OpenWrt、feeds 和媒体库也按固定提交或摘要获取。应用及媒体库使用同一套 OpenWrt musl 工具链。[One-KVM 来源锁](package/one-kvm/source.lock.json) · [OpenWrt 来源锁](config/upstreams.lock.json) · [媒体库来源锁](config/native-dependencies.lock.json)
 
-运行 `remake build` 即可准备和配置工作区、构建或复用板级内核、编译应用和 OpenWrt，再组装镜像。网页构建需要 Node.js 20.19+ 或 22.12+ 和 npm。
-
-```sh
-MAKE_JOBS=12 ./remake build --board n1 --workspace "$PWD/work/n1-release" \
-  --output "$PWD/output/images/n1-release" --os-version stable-1.0.0 --jobs 6
-```
-
-首次构建请指定一个新工作区。再次运行会复用有效的工作区配置和 `output/kernel/<board>/` 下匹配板型的内核导出。可通过 `--kernel-dir` 复用另一个已导出的内核。使用 `ROOTFS_ONLY=1` 可只构建应用和 OpenWrt rootfs。`prepare`、`configure` 和 `pack` 也可以单独运行，内核的独立构建见 [内核说明](config/kernel/README.md)。
-
-默认应用源码来自 `../One-KVM`。构建复制其当前工作树到工作区 `build/one-kvm-source`，包含未提交修改、新文件和删除，排除 Git 忽略的文件及 `.git`。
-
-使用其他本地 clone 时加 `--application-source /path/to/One-KVM`。从远端拉取时使用以下选项替代本地源：
+在 Linux x86_64 上安装 Git、Python 3.11+、Node.js 20.19+ 或 22.12+、npm 和 Rust stable。Debian/Ubuntu 上的构建与镜像工具可通过以下命令安装。
 
 ```sh
-./remake build --board n1 --workspace "$PWD/work/n1-release" \
-  --application-url https://github.com/mofeng-git/One-KVM.git \
-  --application-ref 'branch-tag-or-commit' --jobs 6
+sudo apt-get install build-essential clang libclang-dev git rsync curl wget file patch \
+  gawk gettext flex bison pkgconf libncurses-dev libssl-dev zlib1g-dev libelf-dev \
+  unzip xz-utils zstd python3 python3-setuptools python3-dev libpython3-dev \
+  bc cpio debhelper dpkg-dev fakeroot device-tree-compiler u-boot-tools \
+  gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf qemu-user-static qemu-utils \
+  fdisk parted kmod dosfstools e2fsprogs btrfs-progs openssl udev
+rustup target add aarch64-unknown-linux-musl armv7-unknown-linux-musleabihf x86_64-unknown-linux-musl
 ```
 
-省略 `--application-ref` 时拉取远端 HEAD；正式发布建议指定完整提交。远端版本必须已包含 One-KVM 的 OpenWrt 支持及网页依赖锁。每次构建记录实际提交、本地修改状态和源码快照摘要，组装时校验应用与该快照一致。媒体依赖仍校验实际构建输入摘要，应用提交变化无需重新锁定媒体库。
+运行 `./remake list-boards` 查看板型。以下命令会准备工作区、编译内核和系统，并组装固件。完整镜像组装需要 root、loop 设备和挂载权限。请让执行构建的用户能够访问 Node.js 和 Rust。
 
-版本号为示例，可按发布命名调整。镜像组装需要 root 和 loop 挂载权限。APK、ELF 和来源清单输出到 `output/one-kvm/`，镜像及摘要输出到指定目录；日志在工作区 `logs/`。软件包细节见 [package/one-kvm](package/one-kvm/README.md)。
+```sh
+./remake build --board n1 --jobs 6
+```
+
+工作区默认位于 `work/<board>/`，镜像和校验和默认输出到 `output/images/`。重复构建可复用工作区，使用 `--output` 指定新的镜像目录。使用 `ROOTFS_ONLY=1` 只构建应用和 OpenWrt rootfs。`prepare`、`configure` 和 `pack` 也可分步运行，内核目录及独立导出方式见 [内核说明](config/kernel/README.md)。
+
+用 `--application-ref` 临时选择 One-KVM 的其他提交或分支，用 `--application-source` 构建本地应用改动。APK、ELF 和来源清单位于 `output/one-kvm/`，构建日志在工作区 `logs/`。软件包细节见 [package/one-kvm](package/one-kvm/README.md)。
 
 ## x86_64 虚拟机
 
@@ -128,7 +127,7 @@ S805 普通镜像的安装实现保留现有引导程序，不套用 S9xxx 的�
 
 ## 玩客云 USB 线刷版（burn.img）
 
-S805 玩客云可从已组装、带 `image-manifest.json` 的普通镜像生成 Amlogic USB Burning Tool 烧录容器。实现参考 `../One-KVM-RUST-build/lib/package.sh`，保留锁定模板的 DDR、U-Boot 和板级资源，将新的 boot/rootfs 转为 Android sparse 后由 AmlImg 打包。它不是普通镜像改后缀，不用于在线升级，也不直接写入 TF 卡或 U 盘。
+S805 玩客云可从已组装、带 `image-manifest.json` 的普通镜像生成 Amlogic USB Burning Tool 烧录容器。保留锁定模板的 DDR、U-Boot 和板级资源，将新的 boot/rootfs 转为 Android sparse 后由 AmlImg 打包。TF 卡、U 盘和在线升级使用普通镜像。
 
 ```sh
 ./remake pack-burn \
@@ -139,7 +138,7 @@ S805 玩客云可从已组装、带 `image-manifest.json` 的普通镜像生成 
 
 默认读取仓库内的 `commands.txt`、六个固定引导资源和 AmlImg，也可通过 `--burn-assets` 提供拆分后的文件。工具与引导资源的 SHA-256 由 `config/burn/onecloud.json` 校验。目前只支持 S805 OneCloud，需要 root、loop/mount、`img2simg`、`simg2img`、cpio、mkimage、文件系统工具和 QEMU ARM。
 
-烧录版与卡刷版共用 Btrfs ROOTFS1/ROOTFS2、独立 ext4 SHARED 和同一套固件升级程序。封装时 `4.bootloader.PARTITION` 保持与原厂模板逐字节一致。此前修改其中 7 字节与线刷失败相关，但尚缺烧录日志或串口证据来确定失败阶段和根因。
+烧录版与卡刷版共用 Btrfs ROOTFS1/ROOTFS2、独立 ext4 SHARED 和同一套固件升级程序。封装时 `4.bootloader.PARTITION` 保持与原厂模板逐字节一致。
 
 原厂分区表中的 ROOTFS1 大于实际写入的 Btrfs 文件系统。首次启动按当前分区和文件系统容量调整第二分区表项的长度，不绑定原厂 MBR 摘要或根 UUID；只检查文件系统能否完整放入目标范围，避免截断数据。修改后用 `partprobe` 在线刷新分区范围，然后按 ophub 的布局创建 ROOTFS2 和 SHARED；刷新失败则报错停止。
 
@@ -147,26 +146,26 @@ S805 玩客云可从已组装、带 `image-manifest.json` 的普通镜像生成 
 
 产物包含 `.burn.img`、`burn-manifest.json` 和 `sha256sums`。打包时自动执行容器解包回读、两分区 sparse 还原摘要校验、bootloader 与原厂模板的摘要一致校验（不修改任何字节），以及 One-KVM、GOSTC 和标准升级载荷的目标运行时检查。日常升级使用普通 `.img` / `.img.xz`，与卡刷版相同；`.burn.img` 仅用于 USB Burning Tool 首次烧录。烧录会覆盖原有 eMMC 系统和数据；这些检查不代表已经完成实机烧录启动、采集或 USB 验收。
 
+## OEC Turbo 与 Seeve
+
+两块板使用同一 ophub Rockchip 6.1 BSP 固定提交，加上本仓库的 PiKVM 和板级补丁。构建自动编译内核、模块和设备树，仓库附带各板的引导区以及 Seeve 的 BCM4356 固件。[内核来源锁](config/kernel/sources.lock.json) · [资源说明](resources/README.md)
+
+```sh
+./remake build --board oec-turbo
+./remake build --board seeve-rk3399
+```
+
+OECT 的 GPT BOOT 分区从 180 MiB 开始，容量为 511 MiB，使用 ext4。ROOTFS1 从 692 MiB 开始，使用 Btrfs。首次启动修复更大介质上的 GPT 备份表位置，创建等大的 ROOTFS2 和剩余空间上的 ext4 SHARED。首次安装写入整盘镜像，GPT 元数据以外的厂商引导字节保持一致。旧 Armbian 系统需先安装完整的新镜像。
+
+Seeve 使用 DOS 分区表并保留原盘前 16 MiB 的引导区。镜像使用 RKMPP 后端和 ext4 BOOT，首次安装写入整盘镜像。此板的 OTA 和系统内 eMMC 安装未启用。
+
 ## 升级
 
 ### OEC Turbo / OECT（RK3566）
 
-OECT 整合镜像使用 OpenWrt / LuCI、One-KVM Rust 和独立的固件升级适配器，板型为 `oec-turbo`。引导区及内核来自本地已锁定的 `Armbian_26.08.0_rockchip_wxy-oect_bookworm_6.1.141-ipkvm-release.img`；这里只复用匹配的内核、模块、设备树和厂商引导字节，根系统为 OpenWrt。导入器校验完整参考镜像 SHA256，使用通用 OEC/OECT 设备树，并将 `/usb@fcc00000` 设为 `peripheral`，保留另一控制器的 `host` 模式。
-
-已有内核导出时可直接运行 `./remake build --board oec-turbo`。首次建立该板的内核导出可使用锁定参考镜像，导入后可独立复用：
-
-```sh
-python3 make-openwrt/scripts/import-oect-kernel.py \
-  --image /path/to/Armbian_26.08.0_rockchip_wxy-oect_bookworm_6.1.141-ipkvm-release.img \
-  --output "$PWD/output/kernel/oec-turbo"
-./remake build --board oec-turbo --os-version testing-oec-turbo-1
-```
-
-工作区和 ARM64 rootfs 路径可替换为当前构建路径。GPT 的 BOOT 保留在 180 MiB，容量为 511 MiB，使用 ext4；ROOTFS1 从 692 MiB 开始，使用 Btrfs。首次启动修复更大介质上的 GPT 备份表位置，创建等大的 ROOTFS2 和剩余空间上的 ext4 SHARED；初始化中断可继续。GPT 元数据以外的厂商引导字节保持一致，首次安装沿用 OECT 的整盘镜像刷写流程，不提供 Amlogic 的 `openwrt-install-amlogic` 命令。旧 Armbian 的两分区系统需要先安装完整的新镜像，不能直接使用本项目的槽位升级。
-
 网络默认 DHCP；One-KVM 为 `http://IP:8080`，LuCI 为 `http://IP:8081`，SSH 默认 `root` / `1234`。LuCI“系统 → 固件升级”可上传 OECT 的 `.img.xz` 或 `.img`，校验板型、GPT 主备表 CRC、启动载荷和 initramfs 后写入备用槽位，同步切换 `uEnv.txt` 和 `extlinux.conf`。升级保留 SHARED、密码和 SSH 主机密钥，网络配置可选择保留；不改动分区表和厂商引导区。在线发布清单同样支持 OECT，公网版本需要另行发布。
 
-磁盘级测试覆盖 GPT 扩展、中断恢复、XZ 校验、真实槽位写入和配置保留。镜像构建及这些测试不等同于 OECT 实机启动、USB 和升级后重启验收。
+### 通用升级流程
 
 LuCI“系统 → 固件升级”支持 `.img` / `.img.xz`，推荐直接上传 `.img.xz`，无需解压。上传和下载均直接写入 SHARED，不经 `/tmp` 中转；上传完成后自动校验。受当前 uhttpd 限制，单次上传需小于 2 GiB，较大的 IMG 请使用 XZ 压缩格式。在线更新预设 `https://update.one-kvm.cn` 的 `stable` 通道，也可改用其他固件网站或 GitHub 仓库；校验通过后确认升级。
 
@@ -183,15 +182,6 @@ LuCI“系统 → 固件升级”支持 `.img` / `.img.xz`，推荐直接上传 
 | `upgrade-server/` | 独立固件发布网站 |
 | `tests/` | 通用功能测试 |
 
-`work/`、`output/`、`documents/` 为本地资源，不提交。系统覆盖按公共 → 平台 → 板级合并。
-
-已验证 N1 启动、存储、服务和有限无线连接；复杂输入编码仍有超时，完整采集、USB 功能及实机槽位升级尚未完成验收。本次源码整理后需完整构建，现有本地旧产物不代表当前源码。
+`work/` 和 `output/` 保存本地构建文件。系统覆盖按公共 → 平台 → 板级合并。
 
 根目录 [LICENSE](LICENSE) 为 GPL-2.0；One-KVM 应用遵循 AGPL-3.0-only，各依赖和固件保留原有许可及来源。
-
-
-## QEMU 虚拟机管理
-
-QEMU 模拟器和本地虚拟机管理网页已独立为 `/root/code/ARM-Borad-VM`
-（独立项目）。该目录包含 OneCloud / N1 板级模型、CLI、镜像处理和 Web 管理端；
-原 One-KVM-OS 仓库不再包含 `simulation/`。

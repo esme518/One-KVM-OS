@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from board_profiles import config_seed, load_board
+from board_profiles import config_seed, kernel_source, load_board
 from stage_files import stage
 from native_dependencies import stage as stage_native_dependencies
 from docker_profile import configure as configure_docker, verify_base as verify_docker_base
@@ -180,20 +180,27 @@ def configure(workspace, board, lock):
     return result
 
 
-def ensure_kernel(workspace, board, kernel_dir, reference_dir, env, *, use_existing):
+def default_kernel_dir(board):
+    name = board['id']
+    if source := kernel_source(board):
+        name += '-bsp-' + source['commit'][:12]
+    return ROOT / 'output/kernel' / name
+
+
+def ensure_kernel(workspace, board, kernel_dir, env, *, use_existing):
     manifest = kernel_dir / 'export.json'
     if manifest.is_file():
         record = read_json(manifest)
         if (record.get('board') != board['id'] or record.get('kernel_name') !=
                 board['kernel_version'] + board['kernel_localversion']):
             raise ValueError(f'kernel export does not match board {board["id"]}: {manifest}')
+        if record.get('kernel_source') != kernel_source(board):
+            raise ValueError(f'kernel export does not match the locked source for {board["id"]}: {manifest}')
         return
     if use_existing:
         raise ValueError(f'kernel export is missing: {manifest}')
     if not board.get('kernel_profile'):
-        raise ValueError(f'{board["id"]} requires a kernel export from import-oect-kernel.py: {manifest}')
-    if board['id'] == 'seeve-rk3399' and reference_dir is None:
-        raise ValueError('Seeve requires --kernel-reference-dir or an existing kernel export')
+        raise ValueError(f'{board["id"]} has no kernel profile: {manifest}')
     if kernel_dir.exists() and any(kernel_dir.iterdir()):
         raise ValueError(f'kernel export directory contains files without export.json: {kernel_dir}')
     with tempfile.TemporaryDirectory(prefix='.' + kernel_dir.name + '-', dir=kernel_dir.parent) as temporary:
@@ -201,8 +208,6 @@ def ensure_kernel(workspace, board, kernel_dir, reference_dir, env, *, use_exist
         command = [str(ROOT / 'make-openwrt/scripts/build-kernel.sh'),
                    Path(board['kernel_profile']).stem, '--output-dir', str(workspace / 'kernel-packages'),
                    '--export-dir', str(export)]
-        if reference_dir is not None:
-            command += ['--reference-dir', str(reference_dir.resolve())]
         subprocess.run(command, env=env, check=True)
         export.rename(kernel_dir)
 
@@ -215,7 +220,8 @@ def build(args, board, lock):
     env.pop('ONE_KVM_SOURCE_REF', None)
     if args.application_url:
         env['ONE_KVM_SOURCE_URL'] = args.application_url
-        env['ONE_KVM_SOURCE_REF'] = args.application_ref or 'HEAD'
+    if args.application_ref:
+        env['ONE_KVM_SOURCE_REF'] = args.application_ref
     if args.output:
         env['IMAGE_OUTPUT_DIR'] = str(args.output.resolve())
     if args.os_version:
@@ -229,19 +235,19 @@ def build(args, board, lock):
         configure(workspace, board, lock)
     if board.get('image_builder') != 'openwrt-x86' and env.get('ROOTFS_ONLY') != '1':
         selected_kernel = args.kernel_dir or env.get('KERNEL_EXPORT_DIR')
-        kernel_dir = (Path(selected_kernel) if selected_kernel else ROOT / 'output/kernel' / board['id']).resolve()
-        if selected_kernel or (kernel_dir / 'export.json').is_file():
-            ensure_kernel(workspace, board, kernel_dir, args.kernel_reference_dir, env, use_existing=True)
+        kernel_dir = (Path(selected_kernel) if selected_kernel else default_kernel_dir(board)).resolve()
+        if selected_kernel:
+            ensure_kernel(workspace, board, kernel_dir, env, use_existing=True)
         else:
             kernel_dir.parent.mkdir(parents=True, exist_ok=True)
             with (kernel_dir.parent / ('.' + kernel_dir.name + '.export.lock')).open('a') as guard:
                 fcntl.flock(guard, fcntl.LOCK_EX)
-                ensure_kernel(workspace, board, kernel_dir, args.kernel_reference_dir, env, use_existing=False)
+                ensure_kernel(workspace, board, kernel_dir, env, use_existing=False)
         env['KERNEL_EXPORT_DIR'] = str(kernel_dir)
-    local_source = args.application_source or ROOT.parent / 'One-KVM'
-    return subprocess.run([
-        str(ROOT / 'package/one-kvm/build-openwrt.sh'), str(workspace), str(local_source.resolve()),
-    ], env=env).returncode
+    command = [str(ROOT / 'package/one-kvm/build-openwrt.sh'), str(workspace)]
+    if args.application_source:
+        command.append(str(args.application_source.resolve()))
+    return subprocess.run(command, env=env).returncode
 
 
 def main():
@@ -251,13 +257,12 @@ def main():
     parser.add_argument("--workspace", type=Path, help="new isolated workspace for prepare; owned prepared workspace for configure")
     parser.add_argument("--source-cache", type=Path, help="optional directory of clean locked git checkouts; cloned independently")
     application = parser.add_mutually_exclusive_group()
-    application.add_argument("--application-source", type=Path, help="local One-KVM working tree to copy (default: ../One-KVM), including uncommitted edits")
-    application.add_argument("--application-url", help="Git remote URL to fetch instead of copying local One-KVM")
-    parser.add_argument("--application-ref", help="remote branch, tag, or commit (default: remote HEAD)")
+    application.add_argument("--application-source", type=Path, help="local One-KVM working tree to copy, including uncommitted edits")
+    application.add_argument("--application-url", help="override the locked One-KVM Git remote")
+    parser.add_argument("--application-ref", help="remote branch, tag, or commit (default: locked commit, or HEAD with --application-url)")
     parser.add_argument("--jobs", type=int, default=6, help="parallel jobs for native build")
     parser.add_argument("--rootfs", type=Path, help="existing OpenWrt rootfs tar.gz for pack")
     parser.add_argument("--kernel-dir", type=Path, help="reuse an exported board kernel for build or pack")
-    parser.add_argument("--kernel-reference-dir", type=Path, help="board boot reference for automatic kernel export")
     parser.add_argument("--output", type=Path, help="image output directory")
     parser.add_argument("--os-version", help="firmware version")
     parser.add_argument("--filename", help="custom image filename or stem for pack")
@@ -268,8 +273,6 @@ def main():
     parser.add_argument("--burn-assets", type=Path, help="pinned extracted OneCloud burn boot assets")
     parser.add_argument("--aml-tool", type=Path, help="pinned AmlImg executable")
     args = parser.parse_args()
-    if args.kernel_reference_dir and args.command != 'build':
-        parser.error('--kernel-reference-dir requires build')
     if args.command == "pack-burn":
         if args.image_manifest is None or (args.burn_template and args.burn_assets):
             parser.error("pack-burn requires --image-manifest; choose at most one of --burn-template / --burn-assets")
@@ -309,7 +312,7 @@ def main():
         command = [sys.executable, str(ROOT / "make-openwrt/scripts/assemble-n1.py"),
                    "--board", board["id"], "--rootfs", str(args.rootfs.resolve()),
                    "--workspace", str(args.workspace.resolve()),
-                   "--kernel-dir", str((args.kernel_dir or ROOT / "output/kernel" / board["id"]).resolve()),
+                   "--kernel-dir", str((args.kernel_dir or default_kernel_dir(board)).resolve()),
                    "--output", str((args.output or ROOT / "output/images" / (board["id"] + "-ophub")).resolve())]
         if args.os_version:
             command += ["--os-version", args.os_version]
@@ -325,9 +328,9 @@ def main():
     if args.command == "build":
         if args.jobs < 1:
             parser.error("--jobs must be positive")
-        if args.application_ref and not args.application_url:
-            parser.error("--application-ref requires --application-url")
-        if board.get('image_builder') == 'openwrt-x86' and (args.kernel_dir or args.kernel_reference_dir):
+        if args.application_ref and args.application_source:
+            parser.error("--application-ref cannot be combined with --application-source")
+        if board.get('image_builder') == 'openwrt-x86' and args.kernel_dir:
             parser.error('VM build uses the OpenWrt x86 kernel')
     lock = read_json(ROOT / 'config/upstreams.lock.json')
     workspace = args.workspace

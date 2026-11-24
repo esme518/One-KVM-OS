@@ -13,6 +13,7 @@
   "uboot_overload": null,
   "uboot_emmc": null,
   "kernel_profile": "config/kernel/profiles/seeve-rk3399.conf",
+  "kernel_source": "rockchip",
   "kernel_version": "6.1.141",
   "kernel_localversion": "-ipkvm-release",
   "network_default": "dhcp-client",

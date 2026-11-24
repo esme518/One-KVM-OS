@@ -4,9 +4,9 @@
 
 ## 源码与依赖
 
-应用功能、跨系统适配和通用硬件后端在独立的 `../One-KVM` 项目维护，本目录不存放应用补丁。只有特定板子的硬件适配可留在 OS 项目。
+应用功能和通用硬件后端在 One-KVM 上游维护，板级系统适配保存在本仓库。[One-KVM](https://github.com/mofeng-git/One-KVM)
 
-`./remake build` 默认从 `../One-KVM` 复制当前工作树，包括未提交修改、新文件和删除；通过 `--application-source` 指定其他本地 clone，或通过 `--application-url` 和可选的 `--application-ref` 从远端拉取。源项目不参与编译，构建使用工作区 `build/one-kvm-source` 的独立快照，记录提交、来源、本地修改状态、每个源码文件的摘要和整体摘要。远端源码须已包含所需的 OpenWrt 支持及 `web/package-lock.json`。
+`./remake build` 默认从 GitHub 拉取锁定提交。可用 `--application-ref` 选择该仓库的其他提交、分支或标签，或用 `--application-url` 选择其他远端。开发时可用 `--application-source` 复制本地工作树，包括未提交修改、新文件和删除。构建使用工作区 `build/one-kvm-source` 中的独立快照，并记录实际提交、来源及文件摘要。[来源锁](source.lock.json)
 
 也可单独准备和校验快照：
 
@@ -22,7 +22,7 @@ python3 package/one-kvm/prepare-source.py --output work/one-kvm-source --verify
 
 媒体依赖以 One-KVM 的 `build/cross/Dockerfile.arm64` 和 FFmpeg 补丁的文件摘要为依据，固定版本、参考应用提交和归档摘要见 [依赖锁](../../config/native-dependencies.lock.json)。应用提交可以独立变化，媒体输入变化时必须更新依赖锁。FFmpeg 使用 `nyanmisaka/ffmpeg-rockchip` 和上游 V4L2 缓冲补丁。
 
-当前应用使用独立 Cargo 特性，构建器显式启用全部 11 项功能：`airferry,rustdesk,easytier,vnc,rtsp,redfish,mcp,terminal,gostc,easyfrp,frpc`，不选择 Rockchip 专用的 `rkmpp` 后端。旧源码仍兼容 `desktop/openwrt-system`；未知或缺失部分功能的特性表会终止构建，避免静默生成不含可选功能的程序。实际特性写入应用 manifest 的 `features` 和 `feature_profile`。
+当前应用使用独立 Cargo 特性。构建器显式启用 `airferry,rustdesk,easytier,vnc,rtsp,redfish,mcp,terminal,gostc,easyfrp,frpc`，并为 Seeve 启用 `rkmpp`。旧源码兼容 `desktop/openwrt-system`。实际特性写入应用 manifest 的 `features` 和 `feature_profile`。
 
 镜像组装安装锁定版本的 ARM/ARM64 静态远程客户端，包含 `gostc`、`easyfrpc`、`easytier-core`、`easytier-cli`、`frpc`，`ttyd` 由 OpenWrt 软件包提供。客户端版本、发布包摘要和实际 ELF 摘要写入镜像 manifest；验收在目标用户态执行版本查询。编译启用表示功能可用，需要服务地址、凭据或端口的功能由用户在应用中配置并启动。
 
@@ -30,7 +30,7 @@ ALSA、DRM、udev、OpenSSL、sodium 和 zlib 由锁定 OpenWrt 提供。应用�
 
 OneCloud ARMv7 使用 musl 1.2 的 64 位时间 ABI，构建器为目标 Rust crate 启用 `--cfg=libc_unstable_musl_v1_2_3`，让 `libc` 的时间类型和符号重定向与 bindgen 使用的 C 头文件一致；需要支持该选项的 Rust `libc`（0.2.187 起，见 [上游变更](https://github.com/rust-lang/libc/blob/0.2.189/CHANGELOG.md#02187---2026-07-20)）。参数记录在应用清单的 `rust_flags` 中。
 
-应用的 ALSA 依赖也须兼容 time64：`alsa 0.11.0` 的 `timespec { tv_sec: 0, tv_nsec: 0 }` 初始化缺少 ARM32 填充字段，需要在应用源码或其依赖中改为 `timespec::default()`。OS 构建器不修改应用依赖源码；应通过 `--application-source` 传入包含此修复的应用工作树。
+OneCloud 构建使用支持 ARM32 time64 的应用及 ALSA 依赖。切换应用版本时需保持该兼容性。
 
 ## 配方与产物校验
 

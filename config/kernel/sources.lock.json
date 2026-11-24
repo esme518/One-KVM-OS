@@ -1,0 +1,7 @@
+{
+  "rockchip": {
+    "url": "https://github.com/ophub/linux-6.1.y-rockchip.git",
+    "branch": "main",
+    "commit": "ad49432c1ce70aeda7362101b939dd36647e6154"
+  }
+}

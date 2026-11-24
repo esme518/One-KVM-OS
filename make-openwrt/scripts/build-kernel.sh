@@ -10,7 +10,7 @@
 #
 # Kernel sources are cached locally and reused across builds:
 #   * release tarballs  -> ${KERNEL_CACHE}/tarballs/linux-<ver>.tar.xz
-#   * optional git repo -> ${KERNEL_CACHE}/linux-stable.git (local bare mirror)
+#   * locked BSP Git sources -> ${KERNEL_CACHE}/git/<source>.git
 # Only a missing input is downloaded; network proxy settings are honored.
 set -Eeuo pipefail
 
@@ -42,7 +42,6 @@ Options:
   --deb-version STR       override KDEB_PKGVERSION
   --output-dir DIR        output directory (default: $OUTPUT_DEFAULT)
   --export-dir DIR        export the current kernel build for OpenWrt assembly
-  --reference-dir DIR     board boot reference input for the export
   --cache-dir DIR         local source cache (default: $KERNEL_CACHE_DEFAULT)
   --work-dir DIR          working directory (default: cache/work/PROFILE)
   --no-config-update      skip olddefconfig after merging the configuration
@@ -53,7 +52,6 @@ Environment:
   JOBS=N                 parallel make jobs (default: nproc)
   KERNEL_CACHE=DIR       alias for --cache-dir
   KERNEL_SOURCE_CACHE=DIR
-  KERNEL_GIT_URL=URL     git mirror for stable/linux (only cloned when needed)
   KERNEL_TARBALL_URL=URL override download URL template (%s placeholders or -)
   http_proxy/https_proxy/all_proxy are passed through to curl/git unchanged
 EOF
@@ -66,7 +64,7 @@ EOF
 PROFILE=""
 O_VERSION="" O_PATCH_DIR="" O_EXTRA_PATCH_DIRS=() O_CONFIG="" O_ARCH=""
 O_CROSS="" O_DEFCONFIG="" O_LOCALVERSION="" O_DEB_VERSION=""
-O_OUTPUT="" O_CACHE="" O_WORK="" O_EXPORT="" O_REFERENCE=""
+O_OUTPUT="" O_CACHE="" O_WORK="" O_EXPORT=""
 UPDATE_CONFIG=1 WANT_CLEAN=0 REUSE_WORK=0
 
 while (($#)); do
@@ -84,7 +82,6 @@ while (($#)); do
         --deb-version) O_DEB_VERSION="$2"; shift 2;;
         --output-dir) O_OUTPUT="$2"; shift 2;;
         --export-dir) O_EXPORT="$2"; shift 2;;
-        --reference-dir) O_REFERENCE="$2"; shift 2;;
         --cache-dir) O_CACHE="$2"; shift 2;;
         --work-dir) O_WORK="$2"; shift 2;;
         --no-config-update) UPDATE_CONFIG=0; shift;;
@@ -120,7 +117,7 @@ profile_file="$PROFILE_DIR/$PROFILE.conf"
 
 # Profile variables (all KEY="value" shell assignments)
 KERNEL_VERSION=""; ARCH=""; CROSS_COMPILE=""; DEFCONFIG=""; LOCALVERSION=""
-KERNEL_CONFIG=""; PATCH_DIRS=(); KDEB_PKGVERSION=""; SOURCE_MODE=""; BUNDLED_SUNXI_INPUTS=0; KERNEL_SOURCE_TARBALL=""
+KERNEL_CONFIG=""; PATCH_DIRS=(); KDEB_PKGVERSION=""; BUNDLED_SUNXI_INPUTS=0
 HID_WAKEUP_FIX="make-openwrt/patches/kernel/pikvm/1003-pikvm-hid-serialize-wakeup-with-unbind.patch"
 # shellcheck disable=SC1090
 source "$profile_file"
@@ -132,7 +129,6 @@ localversion="${O_LOCALVERSION:-$LOCALVERSION}"
 config="${O_CONFIG:-$KERNEL_CONFIG}"
 version="${O_VERSION:-$KERNEL_VERSION}"
 deb_version="${O_DEB_VERSION:-$KDEB_PKGVERSION}"
-source_mode="${SOURCE_MODE:-tarball}"
 
 profile_patch_dirs=("${PATCH_DIRS[@]:-}")
 # Remove empty entry produced by unset array
@@ -156,7 +152,30 @@ done
 
 output="${O_OUTPUT:-$OUTPUT_DEFAULT}"
 cache_dir="${O_CACHE:-${KERNEL_CACHE:-${KERNEL_SOURCE_CACHE:-$KERNEL_CACHE_DEFAULT}}}"
+mkdir -p "$cache_dir"
+cache_dir="$(realpath "$cache_dir")"
 source_ref=""
+source_settings="$(PYTHONPATH="$SCRIPT_DIR${PYTHONPATH:+:$PYTHONPATH}" python3 - "$PROFILE" <<'PYSOURCE'
+import sys
+from board_profiles import kernel_source, load_board
+
+board = load_board(sys.argv[1])
+if spec := kernel_source(board):
+    print(board['kernel_source'])
+    print(spec['url'])
+    print(spec['branch'])
+    print(spec['commit'])
+PYSOURCE
+)"
+source_mode=tarball
+if [[ -n "$source_settings" ]]; then
+    mapfile -t locked_source <<< "$source_settings"
+    source_mode=git
+    git_cache="$cache_dir/git/${locked_source[0]}.git"
+    git_url="${locked_source[1]}"
+    git_branch="${locked_source[2]}"
+    source_ref="${locked_source[3]}"
+fi
 [[ -n "$O_WORK" ]] || O_WORK="${KERNEL_WORK_ROOT:-$cache_dir/work}/$PROFILE"
 
 [[ -z "$config" || -f "$config" ]] || { echo "kernel config not found: $config" >&2; exit 1; }
@@ -221,13 +240,6 @@ major_branch() { # 6.12.111 -> v6.x
 
 ensure_tarball() {
     local ver="$1" branch url tarball
-    if [[ -n "$KERNEL_SOURCE_TARBALL" ]]; then
-        tarball="$KERNEL_SOURCE_TARBALL"
-        [[ "$tarball" = /* ]] || tarball="$REPO_ROOT/$tarball"
-        [[ -f "$tarball" ]] || { echo "Required profile tarball missing: $tarball" >&2; return 1; }
-        realpath "$tarball"
-        return
-    fi
     branch="$(major_branch "$ver")"
     tarball="$cache_dir/tarballs/linux-$ver.tar.xz"
     if [[ -f "$tarball" ]]; then
@@ -250,26 +262,23 @@ ensure_tarball() {
     echo "$tarball"
 }
 
-ensure_git_mirror() {
-    local ver="$1" bare="$cache_dir/linux-stable.git"
-    if [[ ! -d "$bare" ]]; then
-        mkdir -p "$(dirname "$bare")"
-        log "cloning local bare kernel mirror (one time, cached at $bare)"
-        local url="${KERNEL_GIT_URL:-https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git}"
-        git clone --bare "$url" "$bare"
+ensure_git_source() (
+    mkdir -p "$(dirname "$git_cache")"
+    exec {source_lock_fd}>"$git_cache.lock"
+    flock "$source_lock_fd"
+    if [[ ! -f "$git_cache/HEAD" ]]; then
+        git init --bare --quiet "$git_cache"
     fi
-    if ! git -C "$bare" rev-parse --verify "refs/tags/v$ver^{commit}" >/dev/null 2>&1; then
-        log "fetching missing kernel tag: v$ver"
-        git -C "$bare" fetch origin "refs/tags/v$ver:refs/tags/v$ver"
+    if ! git -C "$git_cache" cat-file -e "$source_ref^{commit}" 2>/dev/null; then
+        log "fetching $git_url ($git_branch at $source_ref)"
+        git -C "$git_cache" fetch --depth=1 --no-tags "$git_url" "$source_ref:refs/one-kvm/$source_ref"
     fi
-    source_ref="$(git -C "$bare" rev-parse --verify "refs/tags/v$ver^{commit}")"
-}
+)
 
 extract_sources() {
     case "$source_mode" in
         git)
-            git -C "$cache_dir/linux-stable.git" worktree prune
-            git -C "$cache_dir/linux-stable.git" worktree add --detach "$work/src" "$source_ref"
+            git -C "$git_cache" worktree add --force --detach "$work/src" "$source_ref"
             ;;
         tarball|"")
             log "extracting cached tarball: $source_ref"
@@ -283,7 +292,7 @@ extract_sources() {
 # Resolve the immutable source input before deciding whether a tree is reusable.
 case "$source_mode" in
     tarball|"") source_ref="$(ensure_tarball "${version:?}")";;
-    git) ensure_git_mirror "${version:?}";;
+    git) ensure_git_source;;
 esac
 
 if [[ "$BUNDLED_SUNXI_INPUTS" == 1 ]]; then
@@ -439,6 +448,9 @@ if [[ -n "$localversion" ]]; then
     log "forcing CONFIG_LOCALVERSION=\"$localversion\""
     "$src/scripts/config" --file "$src/.config" --set-str LOCALVERSION "$localversion"
 fi
+if [[ "$source_mode" == git ]]; then
+    "$src/scripts/config" --file "$src/.config" --disable LOCALVERSION_AUTO
+fi
 
 if [[ "$UPDATE_CONFIG" == 1 ]]; then
     log "olddefconfig"
@@ -465,7 +477,7 @@ log "KDEB_PKGVERSION=$deb_version  (target: $arch, jobs: $JOBS)"
 DPKG_FLAGS="${DPKG_FLAGS:--d}"
 
 touch "$work/.build-started"
-if [[ -n "$KERNEL_SOURCE_TARBALL" ]]; then
+if [[ "$source_mode" == git ]]; then
     log "building Image, modules and dtbs"
     make -C "$src" "${make_args[@]}" -j"$JOBS" Image modules dtbs
 fi
@@ -509,9 +521,8 @@ fi
 [[ -n "$image_deb" ]] || { echo "error: linux-image deb was not produced" >&2; exit 1; }
 
 if [[ -n "$O_EXPORT" ]]; then
-    export_args=(--board "$PROFILE" --source "$src" --deb "$image_deb" --output "$O_EXPORT")
-    [[ -z "$O_REFERENCE" ]] || export_args+=(--reference-dir "$O_REFERENCE")
-    python3 "$SCRIPT_DIR/export-kernel.py" "${export_args[@]}"
+    python3 "$SCRIPT_DIR/export-kernel.py" --board "$PROFILE" --source "$src" \
+        --deb "$image_deb" --output "$O_EXPORT"
 fi
 
 # Machine-readable final line for callers

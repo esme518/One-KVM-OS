@@ -30,7 +30,7 @@ build_arch="${board_settings[5]}"
 rkmpp="${board_settings[6]}"
 rust_env="${rust_target//-/_}"
 rust_env_upper="${rust_env^^}"
-app_input="${2:-$project_root/../One-KVM}"
+app_input="${2:-}"
 app="$workspace/build/one-kvm-source"
 openwrt="$workspace/build/openwrt"
 jobs="${JOBS:-4}"
@@ -53,8 +53,10 @@ grep -qx "CONFIG_TARGET_ARCH_PACKAGES=\"$package_arch\"" "$openwrt/.config" || {
 source_args=(--output "$app" --refresh)
 if [[ -n "${ONE_KVM_SOURCE_URL:-}" ]]; then
     source_args+=(--source-url "$ONE_KVM_SOURCE_URL" --ref "${ONE_KVM_SOURCE_REF:-HEAD}")
-else
+elif [[ -n "$app_input" ]]; then
     source_args+=(--source-repo "$app_input")
+elif [[ -n "${ONE_KVM_SOURCE_REF:-}" ]]; then
+    source_args+=(--ref "$ONE_KVM_SOURCE_REF")
 fi
 python3 "$project_root/package/one-kvm/prepare-source.py" "${source_args[@]}" >"$logs/application-source.log" 2>&1
 application_version="$(python3 - "$app/Cargo.toml" <<'PYVERSION'

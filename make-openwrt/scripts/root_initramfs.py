@@ -34,6 +34,20 @@ def qemu_for_arch(arch):
     raise ValueError('A statically linked ' + name + ' or ' + name + '-static is required')
 
 
+def guest_run(root, qemu, *args):
+    """Run the static emulator by descriptor inside the target filesystem."""
+    child = '''import os, shutil, sys
+fd = os.open(shutil.which(sys.argv[2]), os.O_RDONLY)
+os.chroot(sys.argv[1])
+os.chdir('/')
+os.execve(fd, [sys.argv[2], *sys.argv[3:]],
+          {'PATH': '/usr/sbin:/usr/bin:/sbin:/bin', 'PYTHONDONTWRITEBYTECODE': '1'})
+'''
+    return subprocess.check_output(
+        [sys.executable, '-c', child, str(root), str(qemu), *map(str, args)],
+        text=True).strip()
+
+
 def copy_runtime(root, target, guest, visited=None):
     """Copy a target ELF and its exact musl loader/libraries into the initramfs."""
     visited = set() if visited is None else visited

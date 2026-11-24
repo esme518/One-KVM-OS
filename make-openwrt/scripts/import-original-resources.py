@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Split verified original boot resources from local pinned checkouts and imports."""
 import argparse
-import copy
 import json
 import os
 from pathlib import Path
@@ -11,14 +10,6 @@ import tarfile
 import tempfile
 
 from original_resources import ROOT, SUNXI_KERNEL_INPUTS, checked_file, digest, index
-
-
-def portable_table(table):
-    table = copy.deepcopy(table)
-    table.pop('device', None)
-    for part in table['partitions']:
-        part.pop('node', None)
-    return table
 
 
 def file_record(path):
@@ -79,45 +70,27 @@ def collect(args):
     for name, path in binaries.items():
         result['files'][name]['bundle'] = 'upstream-binaries'
         path.unlink()
-    # Keep the existing checked boot and kernel inputs for the Zero.
     bundled = index()['bundles']
-    for name in (SUNXI_KERNEL_INPUTS, 'orangepi-zero-armbian'):
+    for name in (SUNXI_KERNEL_INPUTS, 'orangepi-zero-armbian', 'oec-turbo-loader', 'seeve-rk3399-boot'):
         record = bundled[name]
         shutil.copyfile(checked_file(record['path'], record), output / record['path'])
         result['bundles'][name] = record
-    with tempfile.TemporaryDirectory(prefix='original-resource-metadata-') as temporary:
-        temporary = Path(temporary)
-        oect = json.loads((args.oect_export / 'export.json').read_text())
-        loader = copy.deepcopy(oect['rockchip_bootloader'])
-        original = args.oect_export / Path(loader['path']).name
-        board = json.loads((ROOT / 'config/boards/oec-turbo.json').read_text())
-        if digest(original) != loader['sha256'] or oect['source']['sha256'] != board['reference_image_sha256']:
-            raise ValueError('OECT original resource checksum differs')
-        loader['path'] = original.name
-        loader['partition_table'] = portable_table(loader['partition_table'])
-        loader['source_sha256'] = oect['source']['sha256']
-        meta = temporary / 'loader.json'
-        meta.write_text(json.dumps(loader, indent=2) + '\n')
-        result['bundles']['oec-turbo-loader'] = bundle(output, 'oec-turbo-loader',
-            {'loader.json': meta, original.name: original},
-            {'filename': oect['source'].get('filename') or Path(oect['source']['path']).name,
-             'image_sha256': oect['source']['sha256']})
-        burn = json.loads((ROOT / 'config/burn/onecloud.json').read_text())
-        burn_files = {}
-        for item in burn['items'].values():
-            if 'sha256' not in item:
-                continue
-            original = args.burn_assets / item['file']
-            if digest(original) != item['sha256']:
-                raise ValueError('OneCloud burn resource checksum differs')
-            burn_files[original.name] = original
-        for name, expected in [('commands.txt', burn['commands_sha256']),
-                               (burn['aml_tool']['filename'], burn['aml_tool']['sha256'])]:
-            original = args.burn_assets / name
-            if digest(original) != expected:
-                raise ValueError('OneCloud burn tool/commands checksum differs')
-            burn_files[name] = original
-        result['bundles']['onecloud-burn'] = bundle(output, 'onecloud-burn', burn_files, burn['template'])
+    burn = json.loads((ROOT / 'config/burn/onecloud.json').read_text())
+    burn_files = {}
+    for item in burn['items'].values():
+        if 'sha256' not in item:
+            continue
+        original = args.burn_assets / item['file']
+        if digest(original) != item['sha256']:
+            raise ValueError('OneCloud burn resource checksum differs')
+        burn_files[original.name] = original
+    for name, expected in [('commands.txt', burn['commands_sha256']),
+                           (burn['aml_tool']['filename'], burn['aml_tool']['sha256'])]:
+        original = args.burn_assets / name
+        if digest(original) != expected:
+            raise ValueError('OneCloud burn tool/commands checksum differs')
+        burn_files[name] = original
+    result['bundles']['onecloud-burn'] = bundle(output, 'onecloud-burn', burn_files, burn['template'])
     (output / 'manifest.json').write_text(json.dumps(result, indent=2) + '\n')
     sums = {**{name: item for name, item in result['files'].items() if 'bundle' not in item},
             **{item['path']: item for item in result['bundles'].values()}}
@@ -130,7 +103,6 @@ def collect(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workspace', required=True, type=Path)
-    parser.add_argument('--oect-export', required=True, type=Path)
     parser.add_argument('--burn-assets', required=True, type=Path)
     parser.add_argument('--output', type=Path, default=ROOT/'resources')
     args = parser.parse_args()

@@ -16,8 +16,7 @@ git am /path/to/meson-codec/kernel/patches/linux-6.12/*.patch
 | 0030～0033 | GXM WAVE420L 资源及 HEVC、QP anchor、667 MHz 时钟 |
 | 0034～0036 | 全会话固定 QP、GXM IDR/P 分开调度及实际桌面 P-picture stall 修复 |
 
-当前控制行为以 [状态说明](../../../docs/STATUS.md) 为准，板型与测试版本见
-[测试报告](../../../docs/TEST_REPORT.md)。历史补丁的标题保留其当时的变更含义，
+当前控制行为见 [状态说明](../../../docs/STATUS.md)。历史补丁的标题保留其当时的变更含义，
 不能当作最终功能说明。
 
 GX 的 VDEC 父设备管理 DOS，编码子设备借用 MMIO、AO、Canvas、clocks、IRQ 和锁。

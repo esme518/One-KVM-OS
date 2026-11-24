@@ -15,6 +15,12 @@ def load_board(name):
     return json.loads(path.read_text())
 
 
+def kernel_source(board):
+    if name := board.get('kernel_source'):
+        return json.loads((ROOT / 'config/kernel/sources.lock.json').read_text())[name]
+    return None
+
+
 def config_seed(board):
     text = (ROOT / 'config/openwrt_main/config').read_text()
     if board.get('image_builder') == 'openwrt-x86':

@@ -27,22 +27,23 @@ OneCloud 使用 ARM zImage、Meson8b 板级补丁和 HCODEC enablement；直接�
 
 OneCloud 板型配置指定 `cma_mib: 128`，组装时写入 `uEnv.txt` 的 `cma=128M`。1080p 下 FFmpeg 编码队列和 HCODEC 工作区会耗尽内核默认的 64 MiB CMA，表现为 `avcodec_receive_packet` 返回 `-12`、内核 `cma: alloc failed` 和浏览器黑屏。板级 USB helper 由 `S19one-kvm-platform` 在应用启动前执行，通过 `/sys/class/usb_role/c9040000.usb-role-switch/role` 设置 `device`；OpenWrt 的默认 `rc.local` 没有这项设置。
 
-板级补丁和 OneCloud 配置来自本地旧工程 `One-KVM-RUST-build/kernel/`：OneCloud 原始系列来自 hzyitc / Armbian Meson 6.12，保留作者与来源头；Pro DTS 来自 ophub/unifreq（Flippy）。本仓库补充直接挂载 Btrfs 根分区所需配置，继续使用当前 Meson codec 与 PiKVM 补丁系列。
+OneCloud 板级补丁来自 hzyitc / Armbian Meson 6.12，Pro DTS 来自 ophub/unifreq（Flippy）。本仓库保留作者与来源头，并补充直接挂载 Btrfs 根分区所需的配置、Meson codec 和 PiKVM 补丁。
 
-## Seeve RK3399
+## OEC Turbo 与 Seeve
 
-使用重打包后的 PiKVM 源码 `work/kernel/tarballs/linux-6.1.141.tar.xz`，归档顶层为
-`linux-6.1.141/`。Seeve 独立构建 Image、modules 和 dtbs，运行版本为
-`6.1.141-ipkvm-release`，Debian 包版本为 `6.1.141`。
+两个板型都从 ophub Rockchip BSP 的 `main` 分支固定提交构建。构建器缓存 Git 对象，
+对独立源码工作树依次应用 `make-openwrt/patches/kernel/rockchip/` 和对应板级目录中的补丁，
+再编译 Image、模块和 DTB。运行版本为 `6.1.141-ipkvm-release`。[来源锁](sources.lock.json)
 
 ```sh
-./remake build --board seeve-rk3399 --kernel-reference-dir /path/to/seeve-reference
+./remake build --board oec-turbo
+./remake build --board seeve-rk3399
 ```
 
-`--kernel-reference-dir` 包含原版 Seeve 固件的前 16 MiB
-（`seeve-loader-prefix.bin`），以及该镜像 `lib/firmware/brcm/` 下的
-`brcmfmac4356-sdio.bin`、`brcmfmac4356-sdio.txt` 和
-`brcmfmac4356-sdio.clm_blob`。四项均按板级配置校验 SHA-256 并随内核导出。
-`remake build` 使用 aarch64 musl 和 RKMPP 特性，默认组装 DOS 磁盘镜像到
-`output/images/seeve-rk3399-ophub/`。引导区由原版加载器、独立 ext4 BOOT 分区
-和 UUID 根分区配置组成。此目标的 OTA 与系统内 eMMC 安装未启用。
+默认导出位于 `output/kernel/<board>-bsp-<commit前12位>/`，导出清单记录固定上游提交。
+修改板级配置或补丁后，可用 `build-kernel.sh <board> --export-dir <目录>` 重新导出，再用
+`remake build --board <board> --kernel-dir <目录>` 组装。
+
+OECT 使用与原镜像启动载荷相同的 OEC 设备树，`/usb@fcc00000` 用于 gadget，
+`/usb@fd000000` 用作 host。Seeve 的设备树配置 RKMPP、VOPB HDMI 路由和独立 USB host。
+组装时自动从仓库资源读取原版引导区及 Seeve 无线固件。[资源说明](../../resources/README.md)

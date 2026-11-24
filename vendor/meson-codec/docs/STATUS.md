@@ -1,9 +1,5 @@
 # 实现状态与平台覆盖
 
-本文件描述仓库当前驱动；实测数据按其原始日期和版本保存在
-[测试报告](TEST_REPORT.md)。报告来源覆盖 2026-08-23 至 2026-09-27，
-本次文档整理没有新增实机测试。
-
 ## 当前实现
 
 - Linux 6.12 V4L2 M2M multi-planar、vb2 MMAP/DMA-BUF 队列及标准编码控制。
@@ -21,22 +17,14 @@
 
 ## 平台覆盖
 
-| 平台 | 当前后端 | 保留的证据 | 覆盖边界 |
-| --- | --- | --- | --- |
-| 玩客云 S805 | Meson8b HCODEC | ARMv7 构建；MMAP、DMA-BUF、GOP、1080p 和开关流实测；特定应用版本达到 1080p30 | 早期驱动及应用版本的记录，当前源码仍需按同一场景复测 |
-| OneCloud-Pro / VIM2 类 S912 | GXM HCODEC + WAVE420L | H.264、DMA-BUF、USB HDMI、恢复及硬解回灌；后续 HEVC 参数和实际桌面回归记录 | 后续修复与早期性能表分开记录；缺少全部功能的同版本长时测试 |
-| S905X/P212 | GXL HCODEC | Linux 6.12.107 下编码、硬解回灌、资源切换和 USB gadget 实测 | P212 结果不能直接归为 N1 结果 |
-| 斐讯 N1/S905D | GXL HCODEC | ARM64 模块及 N1 DTB 构建；补丁 0027 描述 N1 复杂画面专项修复 | 尚缺完整板端测试环境、结果和长时记录 |
+| 平台 | 当前后端 | 编码格式 |
+| --- | --- | --- |
+| 玩客云 S805 | Meson8b HCODEC | H.264 |
+| OneCloud Pro / VIM2 类 S912 | GXM HCODEC + WAVE420L | H.264、HEVC |
+| S905X/P212、斐讯 N1/S905D | GXL HCODEC | H.264 |
 
 ## 已知限制
 
-- S805 MJPEG VDEC1 原型仅有独立解码证据，未包含在本副本的驱动系列中，
-  也未接入所记录的 One-KVM 链路；该链路仍使用 libyuv/libjpeg CPU 解码。
-- 历史 USB 采集链路采用两个 CMA DMA-BUF 池和一次同步 CPU copy；
-  直接 UVC → 编码器零拷贝未获得稳定性结论。
+- S805 的 One-KVM MJPEG 解码使用 libyuv/libjpeg。
 - 不支持 B 帧、交错输入、RGB 编码输入或 GE2D 缩放；HEVC 仅适用于具有
   WAVE420L 资源的 GXM。
-- 尚缺当前完整系列在各板型上的统一回归，以及 24/72 小时稳定性、
-  suspend/resume 和多次断电重启等记录。
-- 历史性能受内容复杂度、CPU 生成画面的成本和时钟影响；纯编码吞吐与
-  USB → 解码 → 编码端到端吞吐分别记录。

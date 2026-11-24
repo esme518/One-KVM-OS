@@ -16,7 +16,7 @@ import tempfile
 import time
 import uuid
 import struct
-from board_profiles import load_board
+from board_profiles import kernel_source, load_board
 import loop_devices
 import root_initramfs
 import rockchip_image
@@ -176,6 +176,8 @@ def inputs(rootfs, kernel_dir, workspace, destination, board_name="n1"):
     release = board['kernel_version'] + board['kernel_localversion']
     if kernel['kernel_name'] != release or kernel['kernel_version'] != board['kernel_version']:
         raise ValueError('kernel export does not match the board profile')
+    if kernel.get('kernel_source') != kernel_source(board):
+        raise ValueError('kernel export does not match the locked BSP source')
     expected = {'boot': f'boot-{release}.tar.gz',
                 'dtb': f'dtb-{board["platform"]}-{release}.tar.gz',
                 'modules': f'modules-{release}.tar.gz'}
@@ -191,6 +193,8 @@ def inputs(rootfs, kernel_dir, workspace, destination, board_name="n1"):
     manifest = {'board': board['id'], 'rootfs': {'path': str(rootfs), 'sha256': digest(rootfs)},
                 'kernel': {'version': board['kernel_version'], 'name': release, **kernel['archives']},
                 'sources': sources}
+    if 'kernel_source' in kernel:
+        manifest['kernel']['source'] = kernel['kernel_source']
     destination.write_text(json.dumps(manifest, indent=2) + '\n')
     return board, kernel, manifest
 
@@ -261,9 +265,10 @@ def assemble(rootfs, kernel_dir, workspace, output, os_version=None, release_sou
     if bootloader and bootloader.stat().st_size > 4 * MIB:
         raise ValueError('bootloader exceeds the reserved first 4 MiB')
     if board['id'] == 'seeve-rk3399':
-        root_partuuid = rockchip_image.create_seeve(image, kernel, board, root_mb, kernel_dir)
+        seeve_resources = rockchip_image.seeve_resources(board)
+        root_partuuid = rockchip_image.create_seeve(image, board, root_mb, seeve_resources)
     elif board['platform'] == 'rockchip':
-        root_partuuid = rockchip_image.create(image, kernel, board, root_mb)
+        root_partuuid = rockchip_image.create_oect(image, board, root_mb)
     elif board['platform'] == 'allwinner':
         root_partuuid = sunxi_image.create(image, kernel, board, root_mb, kernel_dir)
     else:
@@ -402,13 +407,15 @@ def assemble(rootfs, kernel_dir, workspace, output, os_version=None, release_sou
             admin_acl_sha256 = digest(admin_acl)
             put(root, 'usr/share/one-kvm/admin-manifest.json', json.dumps(admin_manifest, indent=2) + '\n')
             wifi_firmware = {}
-            if 'wifi_firmware_sha256' in board:
+            if board['id'] == 'seeve-rk3399':
                 firmware_target = root / 'lib/firmware/brcm'
                 firmware_target.mkdir(parents=True, exist_ok=True)
                 wifi_firmware = board['wifi_firmware_sha256']
-                for name, expected in wifi_firmware.items():
-                    firmware = rockchip_image.checked_reference(kernel_dir / name, expected)
-                    shutil.copyfile(firmware, firmware_target / name)
+                for name in wifi_firmware:
+                    shutil.copyfile(seeve_resources / name, firmware_target / name)
+                license_path = root / 'usr/share/licenses/seeve-bcm4356'
+                license_path.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(seeve_resources / 'LICENCE.cypress', license_path / 'LICENCE.cypress')
                 put(root, 'usr/share/one-kvm/wifi-firmware.json', json.dumps(wifi_firmware, indent=2) + '\n')
             elif board['wifi']:
                 firmware_names = ('brcmfmac43455-sdio.bin', 'brcmfmac43455-sdio.phicomm,n1.bin',

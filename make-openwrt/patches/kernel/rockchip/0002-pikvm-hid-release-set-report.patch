@@ -1,0 +1,29 @@
+Subject: [PATCH] usb: gadget: f_hid: free SET_REPORT state on disable
+
+Backport PiKVM SET_REPORT buffer cleanup to the Rockchip 6.1 hidg_disable() layout.
+
+--- a/drivers/usb/gadget/function/f_hid.c
++++ b/drivers/usb/gadget/function/f_hid.c
+@@ -394,7 +394,7 @@
+ 		count -= copy_to_user(buffer, tmp_buf, count);
+ 		kfree(tmp_buf);
+ 	} else {
+-		count = -ENOMEM;
++		count = -ESHUTDOWN;
+ 	}
+ 
+ 	wake_up(&hidg->read_queue);
+@@ -800,6 +800,13 @@
+ 		spin_unlock_irqrestore(&hidg->read_spinlock, flags);
+ 	}
+ 
++	if (!hidg->use_out_ep) {
++		spin_lock_irqsave(&hidg->read_spinlock, flags);
++		kfree(hidg->set_report_buf);
++		hidg->set_report_buf = NULL;
++		spin_unlock_irqrestore(&hidg->read_spinlock, flags);
++	}
++
+ 	spin_lock_irqsave(&hidg->write_spinlock, flags);
+ 	if (!hidg->write_pending) {
+ 		free_ep_req(hidg->in_ep, hidg->req);

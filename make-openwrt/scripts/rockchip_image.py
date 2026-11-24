@@ -1,26 +1,21 @@
 """Assemble Rockchip disks with their original board-specific loaders."""
-import hashlib
 import json
 from pathlib import Path
 import shutil
 import subprocess
 import struct
 import uuid
-from original_resources import materialize
+from original_resources import digest, materialize
 
 MIB = 1024 * 1024
 
 
-def create(image, kernel, board, root_size_mib):
+def create_oect(image, board, root_size_mib):
     reference = materialize('oec-turbo-loader')
     loader = json.loads((reference / 'loader.json').read_text())
-    if (loader['source_sha256'] != board['reference_image_sha256']
-            or loader['sha256'] != kernel['rockchip_bootloader']['sha256']):
-        raise ValueError('Bundled Rockchip loader differs from the kernel reference')
     prefix = reference / loader['path']
-    with prefix.open('rb') as stream:
-        if hashlib.file_digest(stream, 'sha256').hexdigest() != loader['sha256']:
-            raise ValueError('Rockchip reference bootloader prefix checksum differs')
+    if digest(prefix) != loader['sha256']:
+        raise ValueError('OECT bootloader prefix checksum differs')
     if prefix.stat().st_size != board['bootfs_start_mib'] * MIB:
         raise ValueError('Unexpected Rockchip bootloader prefix size')
     table = loader['partition_table']
@@ -50,34 +45,16 @@ def create(image, kernel, board, root_size_mib):
 SEEVE_LOADER = 'seeve-loader-prefix.bin'
 
 
-def seeve_reference_files(board):
-    return {SEEVE_LOADER: board['loader_sha256'], **board['wifi_firmware_sha256']}
+def seeve_resources(board):
+    directory = materialize('seeve-rk3399-boot')
+    for name, expected in {SEEVE_LOADER: board['loader_sha256'], **board['wifi_firmware_sha256']}.items():
+        if digest(directory / name) != expected:
+            raise ValueError(f'Seeve resource checksum differs: {name}')
+    return directory
 
 
-def checked_reference(path, expected):
-    with path.open('rb') as stream:
-        if hashlib.file_digest(stream, 'sha256').hexdigest() != expected:
-            raise ValueError(f'Seeve reference checksum differs: {path.name}')
-    return path
-
-
-def export_seeve_reference(reference, output, board):
-    record = {}
-    for name, expected in seeve_reference_files(board).items():
-        source = checked_reference(reference / name, expected)
-        target = output / name
-        if source.resolve() != target.resolve():
-            shutil.copyfile(source, target)
-        record[name] = {'path': name, 'sha256': expected}
-    return record
-
-
-def create_seeve(image, kernel, board, root_size_mib, kernel_dir):
-    expected = seeve_reference_files(board)
-    if kernel['seeve_reference'] != {
-            name: {'path': name, 'sha256': checksum} for name, checksum in expected.items()}:
-        raise ValueError('Seeve reference does not match the board profile')
-    prefix = checked_reference(kernel_dir / SEEVE_LOADER, expected[SEEVE_LOADER])
+def create_seeve(image, board, root_size_mib, resources):
+    prefix = resources / SEEVE_LOADER
     boot_start, root_start = board['bootfs_start_mib'], board['rootfs_start_mib']
     boot_size = board['bootfs_size_mib']
     if prefix.stat().st_size != boot_start * MIB or boot_start + boot_size != root_start:

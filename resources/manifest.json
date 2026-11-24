@@ -2137,6 +2137,42 @@
         "filename": "Armbian-unofficial_25.11.0-trunk_Onecloud_bookworm_6.12.98-ipkvm-release.burn.img",
         "sha256": "0e216a5c910c7afcc2e6775469a2645dc468854d1408c81383d50f5e3a3eb211"
       }
+    },
+    "seeve-rk3399-boot": {
+      "path": "seeve-rk3399-boot.tar.xz",
+      "sha256": "d60e79eb80bf286d7dd7a7cc3209c9a69eb3f0c6c7dfc923d0105afa354829ba",
+      "size": 720532,
+      "files": {
+        "brcmfmac4356-sdio.bin": {
+          "sha256": "cc689fc1b39bd3d1655eff9fcfac60a3bf73fb6a45e77fdbab1e762aeeecf34e",
+          "size": 577139
+        },
+        "brcmfmac4356-sdio.txt": {
+          "sha256": "81efd86f47fac54596d3c614872b2997ed0079303136e4c675a8eaa1a39db120",
+          "size": 2737
+        },
+        "brcmfmac4356-sdio.clm_blob": {
+          "sha256": "e048470d674de8865c30521138af248e5f96a9878ac73b707d834698cbf9a08a",
+          "size": 25228
+        },
+        "seeve-loader-prefix.bin": {
+          "sha256": "36c800b028ad4581358c79a53a65db2cbb14108df16087755456b8d0cec121be",
+          "size": 16777216
+        },
+        "LICENCE.cypress": {
+          "sha256": "ae0db6cc4db33941148df0f67de53e76a77b1b5a46b3165edb7040aa2750015f",
+          "size": 8914
+        }
+      },
+      "source": {
+        "loader": "Seeve RK3399 original disk image, first 16 MiB",
+        "wifi_firmware": {
+          "repository": "https://github.com/armbian/firmware.git",
+          "commit": "9c800d7e16616dd30cfd854f26e563fb675e3f8a",
+          "directory": "brcm",
+          "license": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/refs/tags/20251125/LICENCE.cypress"
+        }
+      }
     }
   }
 }

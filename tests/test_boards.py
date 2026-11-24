@@ -75,7 +75,7 @@ class BoardTests(unittest.TestCase):
                     exporter.package_image_encoding(package, image)
 
     def test_build_forwards_each_board_and_its_default_workspace(self):
-        for name in ('n1', 'onecloud', 'onecloud-pro', 'orangepi-zero'):
+        for name in ('n1', 'onecloud', 'onecloud-pro', 'orangepi-zero', 'oec-turbo', 'seeve-rk3399'):
             with self.subTest(board=name), patch.object(sys, 'argv', ['remake', 'build', '--board', name]), \
                     patch.object(CLI, 'prepare'), patch.object(CLI, 'prepared_source', return_value=(ROOT, {})), \
                     patch.object(CLI, 'configure'), patch.object(CLI, 'ensure_kernel'), \

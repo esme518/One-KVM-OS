@@ -45,7 +45,7 @@ class WorkspaceTests(unittest.TestCase):
         for name, spec in self.lock["feeds"].items():
             self.assertIn(f"src-git {name} {spec['url']}^{spec['commit']}\n", content)
 
-    def test_build_defaults_to_sibling_working_tree(self):
+    def test_build_uses_the_locked_application_without_a_local_source(self):
         with patch.object(sys, 'argv', ['remake', 'build']), patch.object(CLI, 'prepare'), \
                 patch.object(CLI, 'prepared_source', return_value=(SCRIPTS, {})), \
                 patch.object(CLI, 'configure'), patch.object(CLI, 'ensure_kernel'), \
@@ -53,7 +53,7 @@ class WorkspaceTests(unittest.TestCase):
             run.return_value.returncode = 0
             with patch.dict(os.environ, {'ONE_KVM_SOURCE_URL': 'ambient-remote'}):
                 self.assertEqual(CLI.main(), 0)
-            self.assertEqual(run.call_args.args[0][-1], str(CLI.ROOT.parent / 'One-KVM'))
+            self.assertEqual(len(run.call_args.args[0]), 2)
             self.assertNotIn('ONE_KVM_SOURCE_URL', run.call_args.kwargs['env'])
 
     def test_build_forwards_remote_url_and_ref(self):
@@ -71,7 +71,8 @@ class WorkspaceTests(unittest.TestCase):
             self.assertEqual(environment['JOBS'], '3')
 
     def test_local_source_cannot_select_remote_ref(self):
-        with patch.object(sys, 'argv', ['remake', 'build', '--application-ref', 'release']), patch.object(CLI.subprocess, 'run') as run:
+        argv = ['remake', 'build', '--application-source', '/local/One-KVM', '--application-ref', 'release']
+        with patch.object(sys, 'argv', argv), patch.object(CLI.subprocess, 'run') as run:
             with self.assertRaises(SystemExit):
                 CLI.main()
             run.assert_not_called()

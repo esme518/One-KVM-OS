@@ -1,7 +1,7 @@
 work/
 output/
 openwrt-armsr/
-openwrt/
+/openwrt/
 make-openwrt/kernel/
 make-openwrt/tmp/
 __pycache__/

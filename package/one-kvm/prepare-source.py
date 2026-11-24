@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 METADATA = '.one-kvm-os-source.json'
-DEFAULT_SOURCE = Path(__file__).resolve().parents[3] / 'One-KVM'
+SOURCE_LOCK = Path(__file__).with_name('source.lock.json')
 
 
 def run(*args, cwd=None):
@@ -54,16 +54,20 @@ def validate_snapshot(source):
 
 def prepare(source_repo, output, *, source_url=None, ref=None, refresh=False):
     output = output.absolute()
-    if source_url and source_repo is not None:
-        raise ValueError('choose source-repo or source-url')
-    if ref and not source_url:
-        raise ValueError('ref is only supported with source-url; local copies use the current working tree')
-    if not source_url:
-        source_repo = (source_repo or DEFAULT_SOURCE).resolve()
+    if source_repo is not None:
+        if source_url:
+            raise ValueError('choose source-repo or source-url')
+        if ref:
+            raise ValueError('ref is only supported for a remote source; local copies use the current working tree')
+        source_repo = source_repo.resolve()
         if not source_repo.is_dir():
             raise ValueError(f'local One-KVM source missing: {source_repo}; provide source-url to fetch remotely')
         if output.resolve().is_relative_to(source_repo) or source_repo.is_relative_to(output.resolve()):
             raise ValueError('source and output directories must not overlap')
+    elif not source_url:
+        lock = json.loads(SOURCE_LOCK.read_text())
+        source_url = lock['url']
+        ref = ref or lock['commit']
     if output.exists() or output.is_symlink():
         if not refresh or output.is_symlink():
             raise ValueError('output already exists; refusing to replace it')
@@ -151,9 +155,9 @@ def prepare(source_repo, output, *, source_url=None, ref=None, refresh=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sources = parser.add_mutually_exclusive_group()
-    sources.add_argument('--source-repo', type=Path, help='local working tree (default: ../One-KVM), including uncommitted source edits')
-    sources.add_argument('--source-url', help='Git remote URL to fetch instead of a local copy')
-    parser.add_argument('--ref', help='remote branch, tag, or commit (default: remote HEAD)')
+    sources.add_argument('--source-repo', type=Path, help='local working tree, including uncommitted source edits')
+    sources.add_argument('--source-url', help='Git remote URL (default: source.lock.json)')
+    parser.add_argument('--ref', help='remote branch, tag, or commit (default: locked commit, or HEAD with --source-url)')
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--refresh', action='store_true', help='refresh only a snapshot previously created by this tool')
     parser.add_argument('--verify', action='store_true', help='verify an existing source snapshot without copying or fetching')
