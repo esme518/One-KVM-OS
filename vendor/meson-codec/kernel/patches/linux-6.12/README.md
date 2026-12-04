@@ -1,6 +1,6 @@
 # Linux 6.12 补丁系列
 
-本目录包含 0001～0036。目标 Linux 6.12 源码树中按文件名顺序应用完整系列：
+本目录包含 0001～0037。目标 Linux 6.12 源码树中按文件名顺序应用完整系列：
 
 ```sh
 git am /path/to/meson-codec/kernel/patches/linux-6.12/*.patch
@@ -15,10 +15,11 @@ git am /path/to/meson-codec/kernel/patches/linux-6.12/*.patch
 | 0027～0029 | GX reference 等待、固件表顺序和调度修正 |
 | 0030～0033 | GXM WAVE420L 资源及 HEVC、QP anchor、667 MHz 时钟 |
 | 0034～0036 | 全会话固定 QP、GXM IDR/P 分开调度及实际桌面 P-picture stall 修复 |
+| 0037 | Meson8b VDEC1 MJPEG 与 HCODEC H.264 并发 |
 
 当前控制行为见 [状态说明](../../../docs/STATUS.md)。历史补丁的标题保留其当时的变更含义，
 不能当作最终功能说明。
 
 GX 的 VDEC 父设备管理 DOS，编码子设备借用 MMIO、AO、Canvas、clocks、IRQ 和锁。
-旧 DTB 缺少可选编码资源时保持 decoder-only 行为；Meson8b 独立公共节点默认禁用，
-由板级 DTS 在确认资源不重叠后启用。完整步骤见 [USAGE](../../../docs/USAGE.md)。
+旧 DTB 缺少可选编码资源时保持 decoder-only 行为。S805 玩客云的板级补丁
+使用单个 DOS 节点为 VDEC1 和 HCODEC 提供独立的时钟和中断。完整步骤见 [USAGE](../../../docs/USAGE.md)。

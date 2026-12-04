@@ -1103,9 +1103,12 @@ static int meson_venc_power_on(struct meson_venc_dev *venc)
 	}
 	meson_venc_trace_stage(venc, "HCODEC clock enabled");
 
+	if (venc->core->dos_reg_lock)
+		mutex_lock(venc->core->dos_reg_lock);
 	val = meson_venc_read(venc, DOS_GCLK_EN0);
-	meson_venc_write(venc, DOS_GCLK_EN0,
-			 val | DOS_GCLK_EN0_HCODEC);
+	meson_venc_write(venc, DOS_GCLK_EN0, val | DOS_GCLK_EN0_HCODEC);
+	if (venc->core->dos_reg_lock)
+		mutex_unlock(venc->core->dos_reg_lock);
 	meson_venc_trace_stage(venc, "HCODEC internal gates enabled");
 
 	meson_venc_write(venc, DOS_MEM_PD_HCODEC, 0);
@@ -1115,9 +1118,13 @@ static int meson_venc_power_on(struct meson_venc_dev *venc)
 	usleep_range(10, 20);
 	meson_venc_trace_stage(venc, "HCODEC isolation cleared");
 
+	if (venc->core->dos_reg_lock)
+		mutex_lock(venc->core->dos_reg_lock);
 	val = meson_venc_read(venc, DOS_GEN_CTRL0);
 	meson_venc_write(venc, DOS_GEN_CTRL0, val | BIT(0));
 	meson_venc_write(venc, DOS_GEN_CTRL0, val & ~BIT(0));
+	if (venc->core->dos_reg_lock)
+		mutex_unlock(venc->core->dos_reg_lock);
 	meson_venc_trace_stage(venc, "HCODEC automatic gate reset");
 	if (!venc->variant->has_gx_protocol)
 		usleep_range(10000, 11000);
@@ -1174,9 +1181,12 @@ static void meson_venc_power_off(struct meson_venc_dev *venc)
 	regmap_update_bits(venc->core->regmap_ao, venc->variant->ao_iso_reg,
 			   HCODEC_PWR_ISO_MASK, HCODEC_PWR_ISO_MASK);
 	meson_venc_write(venc, DOS_MEM_PD_HCODEC, U32_MAX);
+	if (venc->core->dos_reg_lock)
+		mutex_lock(venc->core->dos_reg_lock);
 	val = meson_venc_read(venc, DOS_GCLK_EN0);
-	meson_venc_write(venc, DOS_GCLK_EN0,
-			 val & ~DOS_GCLK_EN0_HCODEC);
+	meson_venc_write(venc, DOS_GCLK_EN0, val & ~DOS_GCLK_EN0_HCODEC);
+	if (venc->core->dos_reg_lock)
+		mutex_unlock(venc->core->dos_reg_lock);
 	clk_disable_unprepare(venc->core->hcodec_clk);
 	regmap_update_bits(venc->core->regmap_ao, venc->variant->ao_sleep_reg,
 			   HCODEC_PWR_SLEEP_MASK, HCODEC_PWR_SLEEP_MASK);
@@ -2478,6 +2488,11 @@ static int meson_venc_probe(struct platform_device *pdev)
 				core->revision);
 			goto err_mutex;
 		}
+		if (variant->direct_hhi_clock && !core->regmap_hhi) {
+			ret = -EINVAL;
+			goto err_mutex;
+		}
+		venc->regmap_hhi = core->regmap_hhi;
 		venc->core = core;
 		venc->variant = variant;
 	}

@@ -18,13 +18,13 @@ CONFIG_CMA=y
 CONFIG_DMA_CMA=y
 ```
 
-GX 父设备还需要启用 `VIDEO_MESON_VDEC`。使用 CMA DMA heap 的应用需要
+GX 和支持 MJPEG 硬解的 S805 玩客云还需要启用 `VIDEO_MESON_VDEC`。使用 CMA DMA heap 的应用需要
 `CONFIG_DMABUF_HEAPS=y` 和 `CONFIG_DMABUF_HEAPS_CMA=y`；具体依赖由 Kconfig 选择。
 HEVC 需要 GXM DTB 中的 WAVE420L 资源及相应固件。
 
-Meson8b 的 HCODEC 节点应位于 `d0000000` APB 总线，资源为
-`0xd0050000..0xd005ffff`，并提供 HHI syscon。GX 编码器通过现有 VDEC 父设备
-获取共享 DOS 资源。设备树细节见内核补丁及 [Meson8b 绑定](../kernel/Documentation/devicetree/bindings/media/amlogic,meson8b-hcodec.yaml)。
+S805 玩客云使用一个 VDEC 父设备映射 `0xd0050000..0xd005ffff`，并提供 HHI
+syscon 及 VDEC1、HCODEC 所需的时钟和中断。GX 编码器也通过 VDEC 父设备
+获取共享 DOS 资源。设备树细节见板级和内核补丁。
 
 ## 2. 安装与启动
 
@@ -32,7 +32,7 @@ Meson8b 的 HCODEC 节点应位于 `d0000000` APB 总线，资源为
 `/lib/modules/<kernel-release>/`。更换启动文件前，从实际 bootloader 配置确认
 Image/uImage、DTB 和 initramfs 路径，并保存对应备份。
 
-固件从本副本的 `rootfs/lib/firmware/meson/venc/` 安装到设备同一绝对路径，
+按照 [固件说明](FIRMWARE.md) 安装根文件系统中的编解码固件，
 重新生成模块依赖后重启匹配的内核：
 
 ```sh
@@ -68,9 +68,9 @@ Meson8b 的 platform 地址应为 `d0050000.video-codec`。没有 CMA heap 时 M
 One-KVM 通过 V4L2 M2M 调用驱动。查找编码节点后，停止占用视频设备的旧会话，
 再启动 One-KVM；设备服务和数据目录按 OS 的配置管理。
 
-历史 S805 应用通过 `ONE_KVM_V4L2M2M_ALLOW=1` 启用编码；具体应用版本是否
-使用此开关，应查看其配置或启动日志。该开关不会启用实验性的 MJPEG VDEC1。
-所保留的 S805 链路是 MJPEG → libyuv/libjpeg CPU 解码 → HCODEC H.264 编码。
+S805 玩客云的 One-KVM 服务启用 V4L2 M2M 编码。使用 MJPEG 采集和 WebRTC
+输出时，可在视频设置中选择 V4L2 M2M 编码和硬件解码，同时使用 VDEC1 和
+HCODEC。显式选择硬件解码后，设备或固件错误会通过应用报告。
 
 驱动在 STREAMON 前读取初始 I-QP，默认 26。更换质量设置需停止两条队列、
 设置对应 codec 的 I-QP，再开始新会话；流中设置码率或 P-QP 不会改变实际编码。

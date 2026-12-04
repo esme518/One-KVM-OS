@@ -1,0 +1,36 @@
+From: mofeng-git <mofeng654321@hotmail.com>
+Subject: [PATCH] ARM: dts: amlogic: enable shared VDEC and HCODEC on OneCloud
+
+Use one DOS mapping for VDEC1 and HCODEC on the S805 OneCloud, with
+separate interrupts and clocks for the two engines.
+
+---
+diff --git a/arch/arm/boot/dts/amlogic/meson8b-onecloud.dts b/arch/arm/boot/dts/amlogic/meson8b-onecloud.dts
+--- a/arch/arm/boot/dts/amlogic/meson8b-onecloud.dts
++++ b/arch/arm/boot/dts/amlogic/meson8b-onecloud.dts
+@@ -476,6 +476,22 @@
+ 	};
+ };
+
+-&venc {
+-	status = "okay";
+-};
++/ {
++	video-codec@d0050000 {
++		compatible = "amlogic,meson8b-vdec";
++		reg = <0xd0050000 0x10000>, <0xc110a580 0xe4>;
++		reg-names = "dos", "esparser";
++		interrupts = <GIC_SPI 44 IRQ_TYPE_EDGE_RISING>,
++			     <GIC_SPI 32 IRQ_TYPE_EDGE_RISING>,
++			     <GIC_SPI 45 IRQ_TYPE_EDGE_RISING>;
++		interrupt-names = "vdec", "esparser", "venc";
++		clocks = <&clkc CLKID_DOS_PARSER>, <&clkc CLKID_DOS>,
++			 <&clkc CLKID_VDEC_1>, <&clkc CLKID_VDEC_HCODEC>;
++		clock-names = "dos_parser", "dos", "vdec_1", "hcodec";
++		resets = <&reset RESET_PARSER>;
++		reset-names = "esparser";
++		amlogic,ao-sysctrl = <&pmu>;
++		amlogic,hhi-sysctrl = <&hhi>;
++		amlogic,canvas = <&canvas>;
++	};
++};

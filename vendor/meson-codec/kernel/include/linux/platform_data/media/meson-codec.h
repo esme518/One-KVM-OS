@@ -31,10 +31,12 @@ enum meson_codec_revision {
  * struct meson_codec_child_data - resources borrowed from the DOS parent
  * @dos_base: parent-owned mapping of the DOS register range
  * @regmap_ao: parent-owned always-on bus regmap
+ * @regmap_hhi: optional Meson8b clock control regmap
  * @canvas: parent-owned Canvas provider reference
  * @dos_clk: parent-owned DOS bus clock
  * @hcodec_clk: parent-owned HCODEC clock
- * @hw_lock: serializes users of shared DOS power and reset registers
+ * @hw_lock: serializes HCODEC streams and, on GX, VDEC streams
+ * @dos_reg_lock: optional Meson8b mutex for shared DOS register updates
  * @dma_dev: parent device used for DMA allocations and vb2 buffers
  * @revision: SoC generation used to select the HCODEC backend
  * @irq: HCODEC mailbox interrupt
@@ -47,11 +49,12 @@ enum meson_codec_revision {
 struct meson_codec_child_data {
 	void __iomem *dos_base;
 	struct regmap *regmap_ao;
+	struct regmap *regmap_hhi;
 	struct meson_canvas *canvas;
 	struct clk *dos_clk;
 	struct clk *hcodec_clk;
-	/* Serializes child access to shared DOS power and reset controls. */
 	struct mutex *hw_lock;
+	struct mutex *dos_reg_lock;
 	struct device *dma_dev;
 	enum meson_codec_revision revision;
 	int irq;

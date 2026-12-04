@@ -12,8 +12,9 @@
   当前无自适应 QP、CBR filler 或 HEVC 固件码控。详见 [驱动源码](../kernel/drivers/media/platform/amlogic/meson-venc/meson-venc.c)。
 - 固件 DMA、分辨率相关工作区、动态 Canvas、每作业 DMA 范围检查、
   有界命令等待，以及失败后的 HCODEC 断电重启、固件重载和参考状态恢复。
-- GX 解码/编码共享 DOS 资源及硬件互斥锁；Meson8b 使用独立 HCODEC DT 节点。
-- 完整集成系列包含 36 个补丁；后面的补丁修正早期行为，部署需应用整个系列。
+- GX 解码和编码共享 DOS 资源及硬件互斥锁。S805 玩客云的 VDEC1 和 HCODEC
+  共用 DOS 映射，分别锁定各自的流，可并行解码 MJPEG 和编码 H.264。
+- 完整集成系列包含 37 个补丁；后面的补丁修正早期行为，部署需应用整个系列。
 
 ## 平台覆盖
 
@@ -25,6 +26,7 @@
 
 ## 已知限制
 
-- S805 的 One-KVM MJPEG 解码使用 libyuv/libjpeg。
+- S805 的 MJPEG 硬解输出为 NV12M 或 YUV420M。One-KVM 默认使用软件解码，可在
+  视频设置中显式启用硬件解码。
 - 不支持 B 帧、交错输入、RGB 编码输入或 GE2D 缩放；HEVC 仅适用于具有
   WAVE420L 资源的 GXM。

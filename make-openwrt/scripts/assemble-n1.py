@@ -478,8 +478,7 @@ def assemble(rootfs, kernel_dir, workspace, output, os_version=None, release_sou
             for old_modules in (root / 'etc/modules.d').glob('30-one-kvm-*'):
                 old_modules.unlink()
             put(root, 'etc/modules.d/30-one-kvm-' + board['id'],
-                (('meson-vdec\n' if board['kernel_arch'] == 'arm64' else '') + 'meson-venc\n'
-                 if board['platform'] == 'amlogic' else
+                ('meson-vdec\nmeson-venc\n' if board['platform'] == 'amlogic' else
                  '' if board['platform'] == 'allwinner' else 'dwc3-of-simple\n') +
                 ('brcmfmac\n' if board['id'] == 'seeve-rk3399' else '') +
                 'libcomposite\nusb_f_hid\nusb_f_mass_storage\n')

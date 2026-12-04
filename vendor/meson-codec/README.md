@@ -2,7 +2,8 @@
 
 适用于 Linux 6.12 的 Amlogic Meson V4L2 M2M 编码驱动，包含
 Meson8b/S805、GXL/S905D/S905X 和 GXM/S912 后端。H.264 接受 NV12/YUYV，
-GXM 的 WAVE420L 后端另支持 NV12 → HEVC Main。
+GXM 的 WAVE420L 后端另支持 NV12 → HEVC Main。玩客云 S805 可同时使用
+VDEC1 解码 MJPEG 和 HCODEC 编码 H.264。
 
 当前 H.264/HEVC 均在 STREAMON 时锁定 I-frame QP，整个会话使用同一 QP。
 GOP 和强制关键帧有效；码率、CBR/VBR 和 P-frame QP 请求只保留兼容接口。
@@ -20,7 +21,7 @@ GOP 和强制关键帧有效；码率、CBR/VBR 和 P-frame QP 请求只保留�
 ```text
 docs/       功能说明和集成文档
 kernel/     驱动、设备树绑定和 Linux 6.12 补丁
-rootfs/     构建时安装的编码固件
+rootfs/     构建时安装的编解码固件
 ```
 
 集成时按顺序应用完整补丁系列，具体步骤见 [使用说明](docs/USAGE.md)。
