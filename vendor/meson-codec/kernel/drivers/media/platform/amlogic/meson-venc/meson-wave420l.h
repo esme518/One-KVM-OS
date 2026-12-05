@@ -508,13 +508,13 @@ static int meson_wave_encode(struct meson_venc_ctx *ctx,
 	struct meson_venc_dev *v = ctx->venc;
 	struct meson_venc_q_data *out = &ctx->q_data[MESON_VENC_QUEUE_OUTPUT];
 	dma_addr_t dma = vb2_dma_contig_plane_dma_addr(&src->vb2_buf, 0);
-	u32 stride = out->bytesperline, reg, pic_param;
+	u32 stride = out->plane[0].bytesperline, reg, pic_param;
 	size_t headers = 0, bytes;
 	int ret;
 
 	if (!ctx->wave)
 		return -EIO;
-	if (upper_32_bits(dma + out->sizeimage - 1))
+	if (upper_32_bits(dma + out->plane[0].sizeimage - 1))
 		return -ERANGE;
 	if (keyframe) {
 		wave_stream(ctx);

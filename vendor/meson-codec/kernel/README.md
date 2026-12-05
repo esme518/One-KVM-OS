@@ -1,7 +1,7 @@
 # Linux 6.12 内核集成
 
 本目录包含 Meson V4L2 M2M 编码驱动、内部资源接口、Meson8b DT 绑定及
-完整的 [38 个补丁](patches/linux-6.12/README.md)。集成与部署步骤见
+完整的 [39 个补丁](patches/linux-6.12/README.md)。集成与部署步骤见
 [USAGE](../docs/USAGE.md)，格式和控制项见 [状态说明](../docs/STATUS.md)。
 
 GX 和 S805 玩客云的 meson-vdec 父设备负责管理共享的 DOS MMIO。

@@ -1,0 +1,362 @@
+From: mofeng-git <mofeng654321@hotmail.com>
+Subject: [PATCH] media: meson-venc: import Meson8b YUV420M planes
+
+Accept planar YUV420 only for the Meson8b H.264 backend. Program MFDIN
+format 4 with separate linear canvases for luma, Cb and Cr. Negotiate
+per-plane strides and sizes, including the coded height, and validate
+each imported plane before programming its DMA address. This allows
+the encoder to import the MJPEG decoder planes directly through dmabuf.
+
+---
+diff --git a/drivers/media/platform/amlogic/meson-venc/meson-venc.c b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+index 89ede26..188b425 100644
+--- a/drivers/media/platform/amlogic/meson-venc/meson-venc.c
++++ b/drivers/media/platform/amlogic/meson-venc/meson-venc.c
+@@ -60,7 +60,7 @@
+ #define MESON_VENC_CBR_TABLE_COUNT	16U
+ #define MESON_VENC_CBR_TABLE_STRIDE	128U
+ #define MESON_VENC_WORK_ALIGN	SZ_64K
+-#define MESON_VENC_CANVAS_COUNT	8
++#define MESON_VENC_CANVAS_COUNT	9
+ #define MESON_VENC_INPUT_CANVAS_Y 6
+ #define MESON_VENC_INPUT_CANVAS_UV 7
+ #define MESON_VENC_CQP		26U
+@@ -235,8 +235,8 @@ struct meson_venc_q_data {
+ 	u32 fourcc;
+ 	u32 width;
+ 	u32 height;
+-	u32 bytesperline;
+-	u32 sizeimage;
++	struct v4l2_plane_pix_format plane[3];
++	u32 num_planes;
+ 	u32 sequence;
+ };
+ 
+@@ -286,6 +286,7 @@ struct meson_venc_variant {
+ 	bool has_gx_protocol;
+ 	bool full_power_reset;
+ 	bool direct_hhi_clock;
++	bool planar_input;
+ };
+ 
+ struct meson_venc_dev {
+@@ -331,6 +332,7 @@ static const struct meson_venc_variant meson_venc_meson8b_variant = {
+ 	.ao_pwr_mask = 0x18,
+ 	.full_power_reset = true,
+ 	.direct_hhi_clock = true,
++	.planar_input = true,
+ 	.mfdin = {
+ 		.ctrl = HCODEC_MFDIN_CTRL_MESON8B,
+ 		.canvas = HCODEC_MFDIN_CANVAS_MESON8B,
+@@ -558,9 +560,15 @@ static void meson_venc_program_mfdin(struct meson_venc_ctx *ctx)
+ 		meson_venc_write(venc, regs->linear0, 0);
+ 		meson_venc_write(venc, regs->linear1, 0);
+ 	} else {
+-		/* Canvas-backed NV12 input (iformat 3). */
++		bool planar = out->fourcc == V4L2_PIX_FMT_YUV420M;
++
++		/* I420 uses three canvases and half-width chroma samples. */
++		if (planar) {
++			canvas &= ~BIT(26);
++			height = ws->height;
++		}
+ 		canvas |= ws->input_canvas;
+-		meson_venc_write(venc, regs->ctrl, 3);
++		meson_venc_write(venc, regs->ctrl, planar ? 4 : 3);
+ 		meson_venc_write(venc, regs->canvas, canvas);
+ 		meson_venc_write(venc, regs->linear0, 0);
+ 		meson_venc_write(venc, regs->linear1, 0);
+@@ -792,9 +800,12 @@ static int meson_venc_workspace_config_canvas(struct meson_venc_ctx *ctx)
+ 	struct meson_canvas *canvas = ctx->venc->core->canvas;
+ 	unsigned int frame;
+ 	unsigned int plane;
++	unsigned int count = ctx->q_data[MESON_VENC_QUEUE_OUTPUT].fourcc ==
++			     V4L2_PIX_FMT_YUV420M ? MESON_VENC_CANVAS_COUNT :
++			     MESON_VENC_INPUT_CANVAS_UV + 1;
+ 	int ret;
+ 
+-	for (plane = 0; plane < MESON_VENC_CANVAS_COUNT; plane++) {
++	for (plane = 0; plane < count; plane++) {
+ 		ret = meson_canvas_alloc(canvas, &ws->canvas[plane]);
+ 		if (ret)
+ 			return ret;
+@@ -947,6 +958,37 @@ static void meson_venc_workspace_program(struct meson_venc_ctx *ctx)
+ 	meson_venc_write(venc, HCODEC_VLC_HCMD_CONFIG, 0);
+ }
+ 
++static int meson_venc_program_planar_input(struct meson_venc_ctx *ctx,
++					   struct vb2_buffer *vb)
++{
++	struct meson_venc_workspace *ws = &ctx->workspace;
++	const struct meson_venc_q_data *out = &ctx->q_data[MESON_VENC_QUEUE_OUTPUT];
++	const u8 *canvas = &ws->canvas[MESON_VENC_INPUT_CANVAS_Y];
++	unsigned int i;
++	int ret;
++
++	for (i = 0; i < out->num_planes; i++) {
++		dma_addr_t addr = vb2_dma_contig_plane_dma_addr(vb, i);
++		u32 height = i ? ws->height / 2 : ws->height;
++
++		if (upper_32_bits(addr) ||
++		    upper_32_bits((u64)addr + out->plane[i].sizeimage - 1) ||
++		    !IS_ALIGNED(addr, 8))
++			return -ERANGE;
++
++		ret = meson_canvas_config(ctx->venc->core->canvas, canvas[i],
++					  lower_32_bits(addr),
++					  out->plane[i].bytesperline, height,
++					  MESON_CANVAS_WRAP_NONE,
++					  MESON_CANVAS_BLKMODE_LINEAR, 0);
++		if (ret)
++			return ret;
++	}
++
++	ws->input_canvas = canvas[0] | canvas[1] << 8 | canvas[2] << 16;
++	return 0;
++}
++
+ static int meson_venc_job_program_buffers(struct meson_venc_ctx *ctx,
+ 					  struct vb2_v4l2_buffer *src,
+ 					  struct vb2_v4l2_buffer *dst,
+@@ -966,31 +1008,39 @@ static int meson_venc_job_program_buffers(struct meson_venc_ctx *ctx,
+ 	int ret;
+ 
+ 	out = &ctx->q_data[MESON_VENC_QUEUE_OUTPUT];
+-	src_dma = vb2_dma_contig_plane_dma_addr(&src->vb2_buf, 0);
+ 	dst_dma = vb2_dma_contig_plane_dma_addr(&dst->vb2_buf, 0);
+-	src_y_size = (size_t)out->bytesperline * out->height;
+-	src_size = out->fourcc == V4L2_PIX_FMT_YUYV ? src_y_size :
+-		   src_y_size * 3 / 2;
+ 	dst_size = vb2_plane_size(&dst->vb2_buf, 0);
+ 
+-	if (vb2_plane_size(&src->vb2_buf, 0) < src_size ||
+-	    dst_size < ctx->q_data[MESON_VENC_QUEUE_CAPTURE].sizeimage ||
++	if (dst_size < ctx->q_data[MESON_VENC_QUEUE_CAPTURE].plane[0].sizeimage ||
+ 	    dst_offset >= dst_size)
+ 		return -EINVAL;
+ 
+ 	dst_write_dma = dst_dma + dst_offset;
+ 
+-	if (upper_32_bits(src_dma) ||
+-	    upper_32_bits(src_dma + src_size - 1) ||
+-	    upper_32_bits(dst_dma) ||
+-	    upper_32_bits(dst_dma + dst_size - 1) ||
++	if (upper_32_bits(dst_dma) || upper_32_bits(dst_dma + dst_size - 1) ||
+ 	    upper_32_bits(dst_write_dma))
+ 		return -ERANGE;
+ 
++	if (out->fourcc == V4L2_PIX_FMT_YUV420M) {
++		ret = meson_venc_program_planar_input(ctx, &src->vb2_buf);
++		if (ret)
++			return ret;
++		goto program_capture;
++	}
++
++	src_dma = vb2_dma_contig_plane_dma_addr(&src->vb2_buf, 0);
++	src_y_size = (size_t)out->plane[0].bytesperline * out->height;
++	src_size = out->fourcc == V4L2_PIX_FMT_YUYV ? src_y_size :
++		   src_y_size * 3 / 2;
++	if (vb2_plane_size(&src->vb2_buf, 0) < src_size)
++		return -EINVAL;
++	if (upper_32_bits(src_dma) || upper_32_bits(src_dma + src_size - 1))
++		return -ERANGE;
++
+ 	if (out->fourcc == V4L2_PIX_FMT_YUYV) {
+ 		ret = meson_canvas_config(venc->core->canvas, canvas_y,
+ 					  lower_32_bits(src_dma),
+-					  out->bytesperline, out->height,
++					  out->plane[0].bytesperline, out->height,
+ 					  MESON_CANVAS_WRAP_NONE,
+ 					  MESON_CANVAS_BLKMODE_LINEAR, 0);
+ 		if (ret)
+@@ -1622,17 +1672,19 @@ static void meson_venc_set_default_formats(struct meson_venc_ctx *ctx)
+ 
+ 	out = &ctx->q_data[MESON_VENC_QUEUE_OUTPUT];
+ 	out->fourcc = V4L2_PIX_FMT_NV12;
++	out->num_planes = 1;
+ 	out->width = MESON_VENC_DEF_WIDTH;
+ 	out->height = MESON_VENC_DEF_HEIGHT;
+-	out->bytesperline = ALIGN(out->width, MESON_VENC_STRIDE_ALIGN);
+-	out->sizeimage = meson_venc_raw_size(out->bytesperline, out->height);
++	out->plane[0].bytesperline = ALIGN(out->width, MESON_VENC_STRIDE_ALIGN);
++	out->plane[0].sizeimage = meson_venc_raw_size(out->plane[0].bytesperline, out->height);
+ 
+ 	cap = &ctx->q_data[MESON_VENC_QUEUE_CAPTURE];
+ 	cap->fourcc = V4L2_PIX_FMT_H264;
++	cap->num_planes = 1;
+ 	cap->width = out->width;
+ 	cap->height = out->height;
+-	cap->bytesperline = 0;
+-	cap->sizeimage = meson_venc_coded_size(cap->width, cap->height);
++	cap->plane[0].bytesperline = 0;
++	cap->plane[0].sizeimage = meson_venc_coded_size(cap->width, cap->height);
+ }
+ 
+ static int meson_venc_s_ctrl(struct v4l2_ctrl *ctrl)
+@@ -1780,6 +1832,8 @@ static int meson_venc_enum_fmt(struct file *file, void *priv,
+ 		f->pixelformat = V4L2_PIX_FMT_NV12;
+ 	else if (f->index == 1 && !meson_venc_is_hevc(ctx))
+ 		f->pixelformat = V4L2_PIX_FMT_YUYV;
++	else if (f->index == 2 && ctx->venc->variant->planar_input)
++		f->pixelformat = V4L2_PIX_FMT_YUV420M;
+ 	else
+ 		return -EINVAL;
+ 
+@@ -1796,6 +1850,8 @@ static int meson_venc_enum_framesizes(struct file *file, void *priv,
+ 	if (fsize->pixel_format != V4L2_PIX_FMT_NV12 &&
+ 	    fsize->pixel_format != V4L2_PIX_FMT_YUYV &&
+ 	    fsize->pixel_format != V4L2_PIX_FMT_H264 &&
++	    !(fsize->pixel_format == V4L2_PIX_FMT_YUV420M &&
++	      ctx->venc->variant->planar_input) &&
+ 	    !(fsize->pixel_format == V4L2_PIX_FMT_HEVC &&
+ 	      ctx->venc->core->wave_base))
+ 		return -EINVAL;
+@@ -1848,6 +1904,23 @@ static int meson_venc_try_fmt(struct file *file, void *priv,
+ 	pix->flags = 0;
+ 
+ 	if (V4L2_TYPE_IS_OUTPUT(f->type)) {
++		if (!pix->colorspace)
++			pix->colorspace = V4L2_COLORSPACE_REC709;
++		if (pix->pixelformat == V4L2_PIX_FMT_YUV420M &&
++		    ctx->venc->variant->planar_input) {
++			const u32 height = ALIGN(pix->height, 16);
++			unsigned int i;
++
++			pix->num_planes = 3;
++			bytesperline = ALIGN(pix->width, MESON_VENC_STRIDE_ALIGN);
++			for (i = 0; i < pix->num_planes; i++) {
++				u32 stride = i ? bytesperline / 2 : bytesperline;
++
++				pix->plane_fmt[i].bytesperline = stride;
++				pix->plane_fmt[i].sizeimage = stride * (i ? height / 2 : height);
++			}
++			return 0;
++		}
+ 		if (meson_venc_is_hevc(ctx) ||
+ 		    (pix->pixelformat != V4L2_PIX_FMT_NV12 &&
+ 		     pix->pixelformat != V4L2_PIX_FMT_YUYV))
+@@ -1865,8 +1938,6 @@ static int meson_venc_try_fmt(struct file *file, void *priv,
+ 		if (meson_venc_is_hevc(ctx))
+ 			pix->plane_fmt[0].sizeimage =
+ 				meson_venc_raw_size(bytesperline, ALIGN(pix->height, 8));
+-		if (!pix->colorspace)
+-			pix->colorspace = V4L2_COLORSPACE_REC709;
+ 	} else {
+ 		if (pix->pixelformat != V4L2_PIX_FMT_HEVC ||
+ 		    !ctx->venc->core->wave_base)
+@@ -1895,9 +1966,9 @@ static int meson_venc_g_fmt(struct file *file, void *priv,
+ 	pix->height = q_data->height;
+ 	pix->pixelformat = q_data->fourcc;
+ 	pix->field = V4L2_FIELD_NONE;
+-	pix->num_planes = 1;
+-	pix->plane_fmt[0].bytesperline = q_data->bytesperline;
+-	pix->plane_fmt[0].sizeimage = q_data->sizeimage;
++	pix->num_planes = q_data->num_planes;
++	memcpy(pix->plane_fmt, q_data->plane,
++	       q_data->num_planes * sizeof(q_data->plane[0]));
+ 	if (V4L2_TYPE_IS_OUTPUT(f->type))
+ 		pix->colorspace = V4L2_COLORSPACE_REC709;
+ 
+@@ -1927,8 +1998,9 @@ static int meson_venc_s_fmt(struct file *file, void *priv,
+ 	q_data->fourcc = pix->pixelformat;
+ 	q_data->width = pix->width;
+ 	q_data->height = pix->height;
+-	q_data->bytesperline = pix->plane_fmt[0].bytesperline;
+-	q_data->sizeimage = pix->plane_fmt[0].sizeimage;
++	q_data->num_planes = pix->num_planes;
++	memcpy(q_data->plane, pix->plane_fmt,
++	       pix->num_planes * sizeof(q_data->plane[0]));
+ 
+ 	return 0;
+ }
+@@ -2017,17 +2089,24 @@ static int meson_venc_queue_setup(struct vb2_queue *vq,
+ {
+ 	struct meson_venc_ctx *ctx = vb2_get_drv_priv(vq);
+ 	struct meson_venc_q_data *q_data;
++	unsigned int i;
+ 
+ 	q_data = meson_venc_get_q_data(ctx, vq->type);
+ 	if (!q_data)
+ 		return -EINVAL;
+ 
+-	if (*nplanes)
+-		return *nplanes == 1 && sizes[0] >= q_data->sizeimage ? 0 :
+-		       -EINVAL;
++	if (*nplanes) {
++		if (*nplanes != q_data->num_planes)
++			return -EINVAL;
++		for (i = 0; i < *nplanes; i++)
++			if (sizes[i] < q_data->plane[i].sizeimage)
++				return -EINVAL;
++		return 0;
++	}
+ 
+-	*nplanes = 1;
+-	sizes[0] = q_data->sizeimage;
++	*nplanes = q_data->num_planes;
++	for (i = 0; i < *nplanes; i++)
++		sizes[i] = q_data->plane[i].sizeimage;
+ 
+ 	return 0;
+ }
+@@ -2046,17 +2125,24 @@ static int meson_venc_buf_prepare(struct vb2_buffer *vb)
+ {
+ 	struct meson_venc_ctx *ctx = vb2_get_drv_priv(vb->vb2_queue);
+ 	struct meson_venc_q_data *q_data;
++	unsigned int i;
+ 
+ 	q_data = meson_venc_get_q_data(ctx, vb->vb2_queue->type);
+-	if (!q_data)
+-		return -EINVAL;
+-	if (vb2_plane_size(vb, 0) < q_data->sizeimage)
++	if (!q_data || vb->num_planes != q_data->num_planes)
+ 		return -EINVAL;
+ 
+-	if (V4L2_TYPE_IS_OUTPUT(vb->vb2_queue->type))
+-		vb2_set_plane_payload(vb, 0, q_data->sizeimage);
+-	else
+-		vb2_set_plane_payload(vb, 0, 0);
++	for (i = 0; i < q_data->num_planes; i++) {
++		u32 size = q_data->plane[i].sizeimage;
++
++		if (vb2_plane_size(vb, i) < size)
++			return -EINVAL;
++		if (q_data->fourcc == V4L2_PIX_FMT_YUV420M &&
++		    (vb->planes[i].data_offset || vb2_get_plane_payload(vb, i) < size))
++			return -EINVAL;
++
++		vb2_set_plane_payload(vb, i,
++				      V4L2_TYPE_IS_OUTPUT(vb->type) ? size : 0);
++	}
+ 
+ 	return 0;
+ }
+@@ -2099,7 +2185,7 @@ static int meson_venc_start_streaming(struct vb2_queue *vq,
+ 	    (out->fourcc != V4L2_PIX_FMT_NV12 || out->width != cap->width ||
+ 	     out->height != cap->height || out->width < 256 || out->height < 128 ||
+ 	     (out->width & 7) ||
+-	     out->sizeimage < meson_venc_raw_size(out->bytesperline,
++	     out->plane[0].sizeimage < meson_venc_raw_size(out->plane[0].bytesperline,
+ 						ALIGN(out->height, 8)))) {
+ 		while ((vbuf = V4L2_TYPE_IS_OUTPUT(vq->type) ?
+ 			v4l2_m2m_src_buf_remove(ctx->fh.m2m_ctx) :
+diff --git a/drivers/media/platform/amlogic/meson-venc/meson-wave420l.h b/drivers/media/platform/amlogic/meson-venc/meson-wave420l.h
+index 6f4158f..b7a0141 100644
+--- a/drivers/media/platform/amlogic/meson-venc/meson-wave420l.h
++++ b/drivers/media/platform/amlogic/meson-venc/meson-wave420l.h
+@@ -508,13 +508,13 @@ static int meson_wave_encode(struct meson_venc_ctx *ctx,
+ 	struct meson_venc_dev *v = ctx->venc;
+ 	struct meson_venc_q_data *out = &ctx->q_data[MESON_VENC_QUEUE_OUTPUT];
+ 	dma_addr_t dma = vb2_dma_contig_plane_dma_addr(&src->vb2_buf, 0);
+-	u32 stride = out->bytesperline, reg, pic_param;
++	u32 stride = out->plane[0].bytesperline, reg, pic_param;
+ 	size_t headers = 0, bytes;
+ 	int ret;
+ 
+ 	if (!ctx->wave)
+ 		return -EIO;
+-	if (upper_32_bits(dma + out->sizeimage - 1))
++	if (upper_32_bits(dma + out->plane[0].sizeimage - 1))
+ 		return -ERANGE;
+ 	if (keyframe) {
+ 		wave_stream(ctx);
