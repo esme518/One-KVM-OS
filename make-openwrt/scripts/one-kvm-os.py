@@ -184,6 +184,10 @@ def default_kernel_dir(board):
     name = board['id']
     if source := kernel_source(board):
         name += '-bsp-' + source['commit'][:12]
+    elif name == 'onecloud':
+        # The older export shares the release string but lacks the VDEC1 driver.
+        profile = (ROOT / board['kernel_profile']).read_bytes()
+        name += '-vdec-' + hashlib.sha256(profile).hexdigest()[:12]
     return ROOT / 'output/kernel' / name
 
 

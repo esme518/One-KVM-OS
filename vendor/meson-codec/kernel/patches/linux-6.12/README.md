@@ -1,6 +1,6 @@
 # Linux 6.12 补丁系列
 
-本目录包含 0001～0037。目标 Linux 6.12 源码树中按文件名顺序应用完整系列：
+本目录包含 0001～0038。目标 Linux 6.12 源码树中按文件名顺序应用完整系列：
 
 ```sh
 git am /path/to/meson-codec/kernel/patches/linux-6.12/*.patch
@@ -16,6 +16,7 @@ git am /path/to/meson-codec/kernel/patches/linux-6.12/*.patch
 | 0030～0033 | GXM WAVE420L 资源及 HEVC、QP anchor、667 MHz 时钟 |
 | 0034～0036 | 全会话固定 QP、GXM IDR/P 分开调度及实际桌面 P-picture stall 修复 |
 | 0037 | Meson8b VDEC1 MJPEG 与 HCODEC H.264 并发 |
+| 0038 | Meson8b MJPEG 三平面输出与输入采样校验 |
 
 当前控制行为见 [状态说明](../../../docs/STATUS.md)。历史补丁的标题保留其当时的变更含义，
 不能当作最终功能说明。

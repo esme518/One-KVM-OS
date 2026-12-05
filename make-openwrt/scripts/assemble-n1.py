@@ -199,6 +199,41 @@ def inputs(rootfs, kernel_dir, workspace, destination, board_name="n1"):
     return board, kernel, manifest
 
 
+def verify_onecloud_codec(dtb, module_tree, firmware):
+    for name in ('meson-vdec.ko', 'meson-venc.ko', 'v4l2-jpeg.ko'):
+        module = module_tree / name
+        if not module.is_file() or not module.stat().st_size:
+            raise ValueError(f'OneCloud kernel export is missing {name}; rebuild the kernel export')
+
+    def property_string(node, name, default=None):
+        command = ['fdtget', '-t', 's']
+        if default is not None:
+            command += ['-d', default]
+        return subprocess.check_output(
+            command + [str(dtb), node, name], text=True, stderr=subprocess.DEVNULL).strip()
+
+    parent = '/video-codec@d0050000'
+    legacy = '/bus@d0000000/video-codec@50000'
+    try:
+        compatible = property_string(parent, 'compatible').split()
+        parent_status = property_string(parent, 'status', 'okay')
+        interrupts = property_string(parent, 'interrupt-names').split()
+        clocks = property_string(parent, 'clock-names').split()
+        legacy_enabled = (property_string(legacy, 'compatible', '')
+                          and property_string(legacy, 'status', 'okay') != 'disabled')
+    except subprocess.CalledProcessError as error:
+        raise ValueError('OneCloud DTB is missing shared Meson8b codec resources; rebuild the kernel export') from error
+    if ('amlogic,meson8b-vdec' not in compatible or parent_status not in ('okay', 'ok')
+            or not {'vdec', 'esparser', 'venc'}.issubset(interrupts)
+            or not {'dos_parser', 'dos', 'vdec_1', 'hcodec'}.issubset(clocks)
+            or legacy_enabled):
+        raise ValueError('OneCloud DTB must provide VDEC1 and HCODEC through the shared DOS node')
+
+    if (not firmware.is_file()
+            or digest(firmware) != 'fa99f5a7b12f95577c2ba9ff1697d8aa50524ec682df418f80de9f813dd87d34'):
+        raise ValueError('OneCloud MJPEG firmware is missing or invalid: ' + str(firmware))
+
+
 def firmware_basename(value):
     """Accept a stem or a regular disk image filename."""
     if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,159}', value):
@@ -232,6 +267,8 @@ def assemble(rootfs, kernel_dir, workspace, output, os_version=None, release_sou
                        'mount', 'umount', 'depmod', 'xz', 'mkimage', 'btrfs', 'cpio', 'readelf'):
         if not shutil.which(executable):
             raise ValueError(f'required host tool missing: {executable}')
+    if selected_board['id'] == 'onecloud' and not shutil.which('fdtget'):
+        raise ValueError('required host tool missing: fdtget')
     root_initramfs.qemu_for_arch(selected_board['kernel_arch'])
     output.mkdir(parents=True, exist_ok=True)
     board, kernel, manifest = inputs(rootfs, kernel_dir, workspace, output / 'build-inputs.json', board_name)
@@ -369,6 +406,9 @@ def assemble(rootfs, kernel_dir, workspace, output, os_version=None, release_sou
             if board['id'] != 'seeve-rk3399' and board['platform'] != 'allwinner':
                 shutil.copytree(ROOT / 'vendor/meson-codec/rootfs', root, dirs_exist_ok=True)
             regulatory_db = stage(root, board)
+            if board['id'] == 'onecloud':
+                verify_onecloud_codec(boot / dtb_directory / board['dtb'], module_tree,
+                                      root / 'lib/firmware/meson/vdec/meson8b_mjpeg.bin')
             print('[组装] 配置平台服务、设备固件和存储布局', flush=True)
             # Full kmod resolves device alias patterns; ubox kmodloader still
             # handles OpenWrt startup lists. Share the legacy options/blacklist

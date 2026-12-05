@@ -1,0 +1,169 @@
+From: mofeng-git <mofeng654321@hotmail.com>
+Subject: [PATCH] media: meson: fix Meson8b MJPEG output layout
+
+The Meson8b MJPEG firmware produces separate chroma planes. Advertising
+NV12M lets clients select an interleaved layout, giving correct luma
+but severely corrupted chroma. Advertise only YUV420M on Meson8b MJPEG.
+
+Validate compressed buffers with the V4L2 JPEG parser before queueing
+them. The firmware accepts 8-bit 4:2:0 and 4:2:2 with 1x1 chroma
+sampling. Other sampling layouts can produce corrupted frames without
+a decode error. Check that JPEG dimensions match the configured queue.
+
+Read JPEG header words bytewise: the S805 ARM DMA mapping requires
+aligned accesses whereas JPEG marker and segment positions can be odd.
+
+---
+diff --git a/drivers/media/v4l2-core/v4l2-jpeg.c b/drivers/media/v4l2-core/v4l2-jpeg.c
+--- a/drivers/media/v4l2-core/v4l2-jpeg.c
++++ b/drivers/media/v4l2-core/v4l2-jpeg.c
+@@ -9,7 +9,7 @@
+  * [1] https://www.w3.org/Graphics/JPEG/itu-t81.pdf
+  */
+ 
+-#include <linux/unaligned.h>
++#include <linux/compiler.h>
+ #include <linux/errno.h>
+ #include <linux/kernel.h>
+ #include <linux/module.h>
+@@ -187,6 +187,12 @@
+ 	return *stream->curr++;
+ }
+ 
++/* JPEG headers may be read from DMA memory that requires aligned accesses. */
++static u16 jpeg_peek_word_be(const u8 *data)
++{
++	return ((u16)READ_ONCE(data[0]) << 8) | READ_ONCE(data[1]);
++}
++
+ /* returns a value that fits into u16, or negative error */
+ static int jpeg_get_word_be(struct jpeg_stream *stream)
+ {
+@@ -195,7 +201,7 @@
+ 	if (stream->curr + sizeof(__be16) > stream->end)
+ 		return -EINVAL;
+ 
+-	word = get_unaligned_be16(stream->curr);
++	word = jpeg_peek_word_be(stream->curr);
+ 	stream->curr += sizeof(__be16);
+ 
+ 	return word;
+@@ -235,7 +241,7 @@
+ 	if (stream->curr + sizeof(__be16) > stream->end)
+ 		return -EINVAL;
+ 
+-	len = get_unaligned_be16(stream->curr);
++	len = jpeg_peek_word_be(stream->curr);
+ 	if (stream->curr + len > stream->end)
+ 		return -EINVAL;
+ 
+diff --git a/drivers/staging/media/meson/vdec/Kconfig b/drivers/staging/media/meson/vdec/Kconfig
+--- a/drivers/staging/media/meson/vdec/Kconfig
++++ b/drivers/staging/media/meson/vdec/Kconfig
+@@ -6,6 +6,7 @@
+ 	depends on ARCH_MESON || COMPILE_TEST
+ 	select VIDEOBUF2_DMA_CONTIG
+ 	select V4L2_MEM2MEM_DEV
++	select V4L2_JPEG_HELPER
+ 	select MESON_CANVAS
+ 	help
+ 	Support for the video decoder found in Meson8b, GXBB, GXL and GXM chips.
+diff --git a/drivers/staging/media/meson/vdec/codec_mjpeg.c b/drivers/staging/media/meson/vdec/codec_mjpeg.c
+--- a/drivers/staging/media/meson/vdec/codec_mjpeg.c
++++ b/drivers/staging/media/meson/vdec/codec_mjpeg.c
+@@ -6,6 +6,7 @@
+  * V4L2, vb2 and elementary-stream parser plumbing is provided by meson-vdec.
+  */
+ 
++#include <media/v4l2-jpeg.h>
+ #include <media/v4l2-mem2mem.h>
+ 
+ #include "codec_mjpeg.h"
+@@ -157,7 +158,38 @@
+ 	return IRQ_WAKE_THREAD;
+ }
+ 
++static int codec_mjpeg_validate_input(struct amvdec_session *sess,
++				      struct vb2_buffer *vb)
++{
++	struct v4l2_jpeg_scan_header scan;
++	struct v4l2_jpeg_header header = { .scan = &scan };
++	const struct v4l2_jpeg_frame_header *frame = &header.frame;
++	size_t payload = vb2_get_plane_payload(vb, 0);
++	void *data = vb2_plane_vaddr(vb, 0);
++	int ret;
++
++	if (!data || !payload || vb->planes[0].data_offset ||
++	    payload > vb2_plane_size(vb, 0))
++		return -EINVAL;
++
++	ret = v4l2_jpeg_parse_header(data, payload, &header);
++	if (ret)
++		return ret;
++
++	/* The firmware expects 8-bit 4:2:0 or 4:2:2 with 1x1 chroma. */
++	if (!header.sos.start || header.ecs_offset >= payload ||
++	    scan.num_components != 3 ||
++	    frame->precision != 8 || frame->num_components != 3 ||
++	    frame->width != sess->width || frame->height != sess->height ||
++	    (frame->subsampling != V4L2_JPEG_CHROMA_SUBSAMPLING_420 &&
++	     frame->subsampling != V4L2_JPEG_CHROMA_SUBSAMPLING_422))
++		return -EINVAL;
++
++	return 0;
++}
++
+ struct amvdec_codec_ops codec_mjpeg_ops = {
++	.validate_input = codec_mjpeg_validate_input,
+ 	.start = codec_mjpeg_start,
+ 	.stop = codec_mjpeg_stop,
+ 	.isr = codec_mjpeg_isr,
+diff --git a/drivers/staging/media/meson/vdec/vdec.c b/drivers/staging/media/meson/vdec/vdec.c
+--- a/drivers/staging/media/meson/vdec/vdec.c
++++ b/drivers/staging/media/meson/vdec/vdec.c
+@@ -466,8 +466,13 @@
+ static int vdec_vb2_buf_prepare(struct vb2_buffer *vb)
+ {
+ 	struct vb2_v4l2_buffer *vbuf = to_vb2_v4l2_buffer(vb);
++	struct amvdec_session *sess = vb2_get_drv_priv(vb->vb2_queue);
++	struct amvdec_codec_ops *codec_ops = sess->fmt_out->codec_ops;
+ 
+ 	vbuf->field = V4L2_FIELD_NONE;
++	if (V4L2_TYPE_IS_OUTPUT(vb->type) && codec_ops->validate_input)
++		return codec_ops->validate_input(sess, vb);
++
+ 	return 0;
+ }
+ 
+diff --git a/drivers/staging/media/meson/vdec/vdec.h b/drivers/staging/media/meson/vdec/vdec.h
+--- a/drivers/staging/media/meson/vdec/vdec.h
++++ b/drivers/staging/media/meson/vdec/vdec.h
+@@ -124,6 +124,7 @@
+ /**
+  * struct amvdec_codec_ops - codec operations
+  *
++ * @validate_input: optional validation of a compressed OUTPUT buffer
+  * @start: mandatory call when the codec needs to initialize
+  * @stop: mandatory call when the codec needs to stop
+  * @load_extended_firmware: optional call to load additional firmware bits
+@@ -140,6 +141,7 @@
+  * @threaded_isr: mandatory call for the threaded ISR
+  */
+ struct amvdec_codec_ops {
++	int (*validate_input)(struct amvdec_session *sess, struct vb2_buffer *vb);
+ 	int (*start)(struct amvdec_session *sess);
+ 	int (*stop)(struct amvdec_session *sess);
+ 	int (*load_extended_firmware)(struct amvdec_session *sess,
+diff --git a/drivers/staging/media/meson/vdec/vdec_platform.c b/drivers/staging/media/meson/vdec/vdec_platform.c
+--- a/drivers/staging/media/meson/vdec/vdec_platform.c
++++ b/drivers/staging/media/meson/vdec/vdec_platform.c
+@@ -24,7 +24,8 @@
+ 		.vdec_ops = &vdec_1_ops,
+ 		.codec_ops = &codec_mjpeg_ops,
+ 		.firmware_path = "meson/vdec/meson8b_mjpeg.bin",
+-		.pixfmts_cap = { V4L2_PIX_FMT_NV12M, V4L2_PIX_FMT_YUV420M, 0 },
++		/* This firmware writes separate Cb and Cr planes. */
++		.pixfmts_cap = { V4L2_PIX_FMT_YUV420M, 0 },
+ 		.flags = V4L2_FMT_FLAG_COMPRESSED,
+ 	},
+ };

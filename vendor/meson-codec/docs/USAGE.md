@@ -26,6 +26,17 @@ S805 玩客云使用一个 VDEC 父设备映射 `0xd0050000..0xd005ffff`，并�
 syscon 及 VDEC1、HCODEC 所需的时钟和中断。GX 编码器也通过 VDEC 父设备
 获取共享 DOS 资源。设备树细节见板级和内核补丁。
 
+从 One-KVM-OS 构建玩客云镜像时，`./remake build --board onecloud` 会使用
+独立的 VDEC 内核导出目录。组装时会检查 `meson-vdec`、`meson-venc`、`v4l2-jpeg`、
+共享 DOS 设备树节点和 MJPEG 固件。
+用相邻 One-KVM 仓库中已提交的应用代码构建，可指定该仓库的 Git 提交：
+
+```sh
+./remake build --board onecloud \
+  --application-url "file://$(realpath ../One-KVM)" \
+  --application-ref "$(git -C ../One-KVM rev-parse HEAD)"
+```
+
 ## 2. 安装与启动
 
 内核镜像、DTB 和模块必须来自同一构建，模块安装到
