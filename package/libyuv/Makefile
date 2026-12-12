@@ -25,6 +25,14 @@ endef
 
 CMAKE_OPTIONS += -DUNIT_TEST=OFF
 
+ifeq ($(ARCH),aarch64)
+  # libyuv's CMakeLists adds per-target -march flags on aarch64 which conflict
+  # with OpenWrt's -mcpu=generic; none of the supported boards have SVE2/SME.
+  TARGET_CFLAGS := $(filter-out -mcpu=%,$(TARGET_CFLAGS))
+  TARGET_CPPFLAGS += -DLIBYUV_DISABLE_SVE
+  CMAKE_OPTIONS += -DCAN_COMPILE_SME=OFF
+endif
+
 define Build/InstallDev
 	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/. $(1)/usr/include/
