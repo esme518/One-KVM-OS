@@ -179,12 +179,20 @@ fi
             self.assertEqual(result.returncode, 0, result.stderr)
             return log.read_text().splitlines()
 
-    def test_factory_sets_dhcp_and_separate_ui_ports(self):
+    def test_factory_sets_static_lan_dhcp_server_and_separate_ui_ports(self):
         calls = self.run_profile("0")
-        self.assertIn("set network.lan.proto=dhcp", calls)
+        self.assertIn("set network.lan.proto=static", calls)
+        self.assertIn("set network.lan.ipaddr=192.168.114.1", calls)
+        self.assertIn("set network.lan.netmask=255.255.255.0", calls)
         self.assertIn("-q delete network.cfg0", calls)
         self.assertNotIn("-q delete network.cfg1", calls)
-        self.assertIn("set dhcp.lan.ignore=1", calls)
+        self.assertIn("-q delete dhcp.lan.ignore", calls)
+        self.assertNotIn("set dhcp.lan.ignore=1", calls)
+        self.assertIn("set dhcp.lan.limit=2", calls)
+        self.assertIn("set dhcp.lan.leasetime=10m", calls)
+        self.assertIn("add_list dhcp.lan.dhcp_option=3", calls)
+        self.assertIn("add_list dhcp.lan.dhcp_option=6", calls)
+        self.assertIn("set dhcp.@dnsmasq[0].authoritative=0", calls)
         self.assertIn("set dhcp.lan.ra=disabled", calls)
         self.assertIn("set dhcp.lan.dhcpv6=disabled", calls)
         self.assertIn("add_list uhttpd.main.listen_http=0.0.0.0:8081", calls)
